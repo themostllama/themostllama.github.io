@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 24 -->
+<!-- playtest build 24b -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1635,25 +1635,29 @@ function apiUrl(path) {
   const pth = path.startsWith('/') ? path : '/' + path;
   return API_BASE ? (API_BASE + pth) : pth;
 }
-async function initApiBase() {
+async function refreshApiBase() {
   try {
     const q = new URLSearchParams(location.search).get('api');
-    if (q) { API_BASE = String(q).replace(/\/$/, ''); return; }
+    if (q) { API_BASE = String(q).replace(/\/$/, ''); return API_BASE; }
   } catch (e) {}
   try {
     const host = location.hostname || '';
     if (host === '127.0.0.1' || host === 'localhost' || /trycloudflare\.com$/.test(host)) {
       API_BASE = '';
-      return;
+      return API_BASE;
     }
   } catch (e) {}
   try {
-    const r = await fetch('api-base.json', { cache: 'no-store' });
+    const r = await fetch('api-base.json?t=' + Date.now(), { cache: 'no-store' });
     if (r.ok) {
       const j = await r.json();
       if (j && j.apiBase) API_BASE = String(j.apiBase).replace(/\/$/, '');
     }
   } catch (e) {}
+  return API_BASE;
+}
+async function initApiBase() {
+  await refreshApiBase();
 }
 function isLocalOnly() {
   try { return localStorage.getItem('paperflip.localOnly:' + (localStorage.getItem('paperflip.user') || '')) === '1'; } catch (e) { return false; }
@@ -2668,7 +2672,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '24';
+const BUILD = '24b';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -2736,30 +2740,88 @@ function apiHeaders() {
   const tok = localStorage.getItem(SESSION_KEY(CUR_USER));
   return tok ? { Authorization: 'Bearer ' + tok, 'X-Paperflip-User': CUR_USER } : null;
 }
+function apiTransportFail(err, status) {
+  if (err) return true;
+  return !status || status === 0 || status === 502 || status === 503 || status === 504
+    || status === 521 || status === 522 || status === 523 || status === 524 || status === 530;
+}
 async function api(path, opts = {}) {
-  const h = { 'Content-Type': 'application/json', ...(apiHeaders() || {}), ...(opts.headers || {}) };
-  const url = (typeof apiUrl === 'function' ? apiUrl(path) : path);
-  const signal = opts.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined);
-  const r = await fetch(url, { ...opts, headers: h, signal, body: opts.body && typeof opts.body !== 'string' ? JSON.stringify(opts.body) : opts.body });
-  let j = null;
-  try { j = await r.json(); } catch (e) { j = { ok: false, error: 'bad response' }; }
-  if (r.status === 401 && path !== '/api/session' && path !== '/api/pin' && !isLocalOnly()) { localStorage.removeItem(SESSION_KEY(CUR_USER)); LOCK.need = true; render(); }
-  return { status: r.status, ...j };
+  const once = async () => {
+    const h = { 'Content-Type': 'application/json', ...(apiHeaders() || {}), ...(opts.headers || {}) };
+    const url = (typeof apiUrl === 'function' ? apiUrl(path) : path);
+    const signal = opts.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined);
+    const r = await fetch(url, { ...opts, headers: h, signal, body: opts.body && typeof opts.body !== 'string' ? JSON.stringify(opts.body) : opts.body });
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = { ok: false, error: 'bad response' }; }
+    if (r.status === 401 && path !== '/api/session' && path !== '/api/pin' && !isLocalOnly()) { localStorage.removeItem(SESSION_KEY(CUR_USER)); LOCK.need = true; render(); }
+    return { status: r.status, ...j };
+  };
+  try {
+    const first = await once();
+    if (!apiTransportFail(null, first.status) || opts.noRetry) return first;
+  } catch (e) {
+    if (opts.noRetry) throw e;
+  }
+  if (typeof refreshApiBase === 'function') await refreshApiBase();
+  return once();
 }
 
 /* ---------- lock screen: pick a person, enter a 4-digit PIN ---------- */
-const LOCK = { need: !(apiHeaders() || isLocalOnly()), users: null, pick: null, pin: '', first: '', adding: false, name: '', err: '', busy: false, offline: false };
+const LOCK = { need: !(apiHeaders() || isLocalOnly()), users: null, pick: null, pin: '', first: '', adding: false, name: '', err: '', busy: false, offline: false, reconnecting: false, loading: false, _bg: 0 };
 function lockActive() { return LOCK.need; }
+function clearOfflineRetry() {
+  if (LOCK._bg) { clearInterval(LOCK._bg); LOCK._bg = 0; }
+}
+function armOfflineRetry() {
+  if (LOCK._bg) return;
+  LOCK._bg = setInterval(async () => {
+    if (!LOCK.need || !LOCK.offline || LOCK.loading || LOCK.reconnecting) return;
+    try {
+      if (typeof refreshApiBase === 'function') await refreshApiBase();
+      const r = await api('/api/users', { noRetry: true });
+      if (r && r.ok !== false && Array.isArray(r.users)) {
+        clearOfflineRetry();
+        LOCK.users = r.users; LOCK.offline = false; LOCK.reconnecting = false;
+        drawLock();
+      }
+    } catch (e) {}
+  }, 15000);
+}
 async function loadUsers() {
+  if (LOCK.loading) return;
+  LOCK.loading = true;
+  const delays = [0, 4000, 8000, 10000];
   try {
-    const r = await api('/api/users');
-    if (r && r.ok !== false && Array.isArray(r.users)) { LOCK.users = r.users; LOCK.offline = false; }
-    else { LOCK.users = []; LOCK.offline = true; }
-  } catch (e) { LOCK.users = []; LOCK.offline = true; }
-  drawLock();
+    for (let i = 0; i < delays.length; i++) {
+      if (i > 0) {
+        LOCK.reconnecting = true;
+        LOCK.offline = false;
+        drawLock();
+        await new Promise((ok) => setTimeout(ok, delays[i]));
+        if (typeof refreshApiBase === 'function') await refreshApiBase();
+      }
+      try {
+        const r = await api('/api/users', i === 0 ? {} : { noRetry: true });
+        if (r && r.ok !== false && Array.isArray(r.users)) {
+          clearOfflineRetry();
+          LOCK.users = r.users; LOCK.offline = false; LOCK.reconnecting = false;
+          return drawLock();
+        }
+      } catch (e) {}
+    }
+    LOCK.users = []; LOCK.offline = true; LOCK.reconnecting = false;
+    armOfflineRetry();
+    drawLock();
+  } finally {
+    LOCK.loading = false;
+  }
 }
 function drawLock() {
   const root = $('#wizroot');
+  if (LOCK.reconnecting) {
+    root.innerHTML = `<div class="wiz lock"><div class="safe-top"></div><div class="lock-c">${bird(56)}<div class="lock-t">Reconnecting…</div><div class="lock-s">Looking for the Paperflip server.</div></div></div>`;
+    return;
+  }
   if (LOCK.users === null) { root.innerHTML = `<div class="wiz lock"><div class="safe-top"></div><div class="lock-c">${bird(64)}<div class="muted">Loading…</div></div></div>`; loadUsers(); return; }
   const u = LOCK.pick && LOCK.users.find((x) => x.id === LOCK.pick);
   let body;
@@ -2791,7 +2853,14 @@ function drawLock() {
 async function lockTap(a, v) {
   if (LOCK.busy) return;
   LOCK.err = '';
-  if (a === 'retry') { LOCK.users = null; return drawLock(); }
+  if (a === 'retry') {
+    LOCK.offline = false; LOCK.reconnecting = false; LOCK.users = null;
+    clearOfflineRetry();
+    const root = $('#wizroot');
+    if (root) root.innerHTML = `<div class="wiz lock"><div class="safe-top"></div><div class="lock-c">${bird(64)}<div class="muted">Loading…</div></div></div>`;
+    (typeof refreshApiBase === 'function' ? refreshApiBase() : Promise.resolve()).finally(() => loadUsers());
+    return;
+  }
   if (a === 'sample') {
     localStorage.setItem('paperflip.user', 'sample');
     localStorage.setItem('paperflip.mode:sample', 'playtest');
