@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <title>Paperflip</title>
-<!-- playtest build 19 -->
+<!-- playtest build 20 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -55,12 +55,14 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 .hdr .wt { display: flex; flex-direction: column; line-height: 1; }
 .hdr .w { font-size: 21px; font-weight: 700; letter-spacing: -0.045em; }
 .hdr .s { font-size: 11px; font-weight: 620; color: var(--muted); margin-top: 3px; }
-.bots-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.bots-wrap { display: flex; align-items: center; flex-shrink: 0; max-width: 58%; }
+.bots-switch { display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.bots-lab { font-size: 11px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: var(--dim); line-height: 1.1; }
+.bots-wrap.off .bots-lab.left, .bots-wrap.offline .bots-lab.left { color: var(--warn); }
+.bots-wrap.on .bots-lab.right { color: var(--gain); }
+.bots-wrap.offline .bots-lab.left { color: var(--muted); }
 .bots { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 650; color: var(--gain); }
 .bots.off { color: var(--warn); }
-.bots-st { font-size: 12px; font-weight: 650; color: var(--gain); letter-spacing: -0.01em; white-space: nowrap; }
-.bots-wrap.off .bots-st { color: var(--warn); }
-.bots-wrap.offline .bots-st { color: var(--muted); }
 
 .toggle { width: 44px; height: 26px; border-radius: 100px; background: var(--track); position: relative; flex-shrink: 0; transition: background .18s; direction: ltr; }
 .toggle.on { background: #30B87A; }
@@ -565,6 +567,7 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 
 .trip-sheet .radio-row { padding: 8px 12px; margin-top: 6px; }
 .trip-sheet .cnote { margin-bottom: 8px; }
+.trip-sheet .r { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
 
 .cost-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); text-align: left; width: 100%; }
 .cost-row:first-of-type { border-top: 0; }
@@ -596,7 +599,7 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 @media (min-width: 360px) {
   .veh-cols { grid-template-columns: 1fr 1.2fr; align-items: start; }
 }
-.day-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: center; margin-top: 8px; }
+.day-row { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 8px; align-items: center; margin-top: 8px; }
 .day-row .veh-check { margin: 0; }
 .wiz-step { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--dim); padding: 8px 20px 0; text-transform: uppercase; }
 .agree-file { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 13px; }
@@ -629,6 +632,43 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .ml-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 #niches-settings .cnote, #settings-end .sh { max-width: 100%; }
 #settings-end .btn { width: 100%; }
+
+/* Build 20 */
+.day-row { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 8px; align-items: center; margin-top: 8px; }
+.day-row .field, .day-row .day-hours { min-width: 0; }
+.day-row input { width: 100%; min-width: 0; }
+.veh-line { display: flex; align-items: center; gap: 8px; }
+.veh-line .field { flex: 1; min-width: 0; }
+.mpg-mini { flex: 0 0 92px; max-width: 92px; flex-direction: column; align-items: stretch; gap: 0; padding: 4px 8px; min-height: 44px; }
+.mpg-mini input { font-size: 14px; padding: 2px 0 6px; }
+.loc-add.field, .stor-add.field { display: flex; gap: 8px; align-items: center; }
+.loc-add input, .stor-add input { flex: 1; min-width: 0; }
+.pct-ends, .pct-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); font-weight: 620; margin-top: 4px; }
+.pct-ticks { margin-top: 2px; }
+.limit-note { font-size: 12px; color: var(--warn); }
+#search-params .sblock { margin: 0; }
+.inv-outliers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.inv-chip { font-size: 12px; font-weight: 640; padding: 6px 10px; border-radius: 100px; background: var(--elev); border: 1px solid var(--line2); }
+.stat.toggle-stat { cursor: pointer; text-align: left; width: 100%; }
+.recs-link, .exp-link { width: 100%; }
+.sale-plus { color: var(--gain); font-weight: 760; }
+#surface-tour { position: absolute; left: 0; right: 0; bottom: 64px; z-index: 85; pointer-events: none; }
+#surface-tour .surface-tour-card { pointer-events: auto; margin: 0 14px; }
+.pdots { display: flex; justify-content: center; gap: 8px; align-items: center; padding: 8px 0 10px; }
+.pdots .pdot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); opacity: .45; border: 0; padding: 0; }
+.pdots .pdot.on { width: 9px; height: 9px; opacity: 1; background: var(--text); }
+.tree-move-ask { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 40; background: var(--card); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow-sm); min-width: 220px; }
+.sug-card { border: 1px solid var(--line2); border-radius: 12px; padding: 8px 10px; margin-top: 6px; text-align: left; background: var(--card); width: 100%; }
+.sug-card.on { border-color: var(--btn); background: var(--elev); }
+.sug-card .sk { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+.sug-card .sv { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+.sug-card .shw { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.card#topcard { overflow: hidden; }
+.card .cbody { overflow: hidden; }
+.loc-bubbles, .trip-bubs { display: flex; flex-wrap: wrap; gap: 8px; }
+.trip-bub { padding: 8px 12px; border-radius: 100px; border: 1px solid var(--line2); background: var(--card); font-size: 13px; font-weight: 620; }
+.trip-bub.on { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
+.meet-edit { font-size: 12px; font-weight: 620; color: var(--muted); margin-top: 8px; background: none; border: 0; }
 </style>
 </head>
 <body>
@@ -1686,7 +1726,7 @@ function toast(msg) {
 
 const PROFILE_KEY = 'paperflip.profile.v1' + (typeof CUR_USER !== 'undefined' && CUR_USER ? `:${CUR_USER}:${CUR_MODE}` : '');
 const SCHEMA_VERSION = 2;
-const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd'];
+const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'calendar', 'reminders', 'storages'];
 const SAMPLE_SETTINGS = {
   home: 'Sampletown · ZIP 12345', radius: 15, age: 1, size: 1,
   sizes: [false, true, false, true, true, false, false],
@@ -1887,6 +1927,7 @@ function migrateState() {
     };
   }
 
+  if (typeof migrateBuild20 === 'function') migrateBuild20();
   S.updatedAt = t;
 }
 
@@ -2537,7 +2578,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '19';
+const BUILD = '20';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -2850,8 +2891,8 @@ async function setBotsActive(on) {
   } catch (e) { S.apiOffline = true; toast("Can't reach the server · bots are offline"); if (S.setupDone) render(); }
   if (isReal()) {
     queueAction(on ? 'bots_resume' : 'bots_pause', { state }, { summary: on ? 'Activate my agents' : 'Pause all my agents' });
-    toast(on ? 'Bots on · your agent can work now' : 'Bots off · your agent will do nothing');
-  } else toast(on ? 'Bots on · scanning and messaging (sample)' : 'Bots off');
+    toast(on ? 'Bots active · your agent can work now' : 'Bots inactive · your agent will do nothing');
+  } else toast(on ? 'Bots active · your agent can work now' : 'Bots inactive');
   if (on && !S.settings.availabilitySet) setTimeout(() => availPrompt(null), 300);
 }
 
@@ -2955,23 +2996,11 @@ function realFinalize(c, act, labels) {
 
 /* ---------- settings blocks ---------- */
 function bridgeSettingsHTML() {
-  if (typeof ensureDefaultAgents === 'function') ensureDefaultAgents();
-  const ag = S.agents || {};
-  const coord = ag.coordinator || {};
-  const plats = DEFAULT_PLATFORM_AGENTS.map((p) => (ag.platforms && ag.platforms[p.id]) || p);
-  const agentCard = (title, name, role, hint) => `<div class="agent-card">
-      <div class="agent-k">${esc(title)}</div>
-      <div class="agent-n">${esc(name || title)}</div>
-      <div class="agent-r">${esc(role)}</div>
-      ${hint ? `<div class="agent-h">${esc(hint)}</div>` : ''}
-    </div>`;
-  return `<div class="sblock"><div class="lh"><span class="k">${esc((S.me && S.me.name) || 'You')}</span><span class="v">Demo</span></div>
-      <div class="sh">This app stays in Demo until you say you are ready to go live.</div>
-      <div class="chips mt8"><button class="chip" data-act="locknow">Lock</button><button class="chip" data-act="changepin">Change PIN</button></div></div>
-    <div class="sblock" id="agents-settings"><div class="lh"><span class="k">Agents</span></div>
-      <div class="sh">One coordinator, plus one agent per platform. Platform agents crawl and negotiate on their own app. Where the marketplace has the data, they also gather price comps and days on market.</div>
-      ${agentCard('Coordinator', coord.name, coord.role || coordinatorRole(), 'Works across every platform.')}
-      ${plats.map((p) => agentCard(p.platform, p.name, p.role || platformAgentRole(p))).join('')}
+  const phone = (S.settings && S.settings.phone) || '';
+  return `<div class="sblock" id="security-settings"><div class="lh"><span class="k">${esc((S.me && S.me.name) || 'You')}</span></div>
+      <button class="btn sec mt8" data-act="changepin">Change PIN</button>
+      <div class="lab mt12">Phone number <span class="small muted">(optional)</span></div>
+      <div class="field"><input data-set="phone" type="tel" placeholder="Include a phone number?" value="${esc(phone)}"></div>
     </div>`;
 }
 function bindBridgeSettings() {
@@ -3106,10 +3135,10 @@ function pursueCardHTML(c) {
   let offerTxt = tl ? `Will offer <b>${esc(tl.text)}</b>` : `Will offer <b>~${money(N.off)}</b> · ${c.reasons.length} reasons`;
   if (c.real && !tl) offerTxt = c.offer == null ? 'Will ask a question first · <b>no price</b>' : `Will offer <b>${money(N.off)}</b> · your price`;
   const realBar = c.real ? `<div class="realbar"><button class="chip" data-act="setoffer">${c.offer == null ? 'Set my offer' : 'Change offer'}</button>${c.listingUrl ? '<button class="chip" data-act="openlisting">Open listing</button>' : ''}${c.stale ? '<span class="chip warn">May be gone</span>' : ''}${c.noComps ? '<span class="chip warn">No comps yet</span>' : ''}</div>` : '';
-  const modes = ['Cash', 'Trade', 'Hybrid'].map((m) => `<button class="${c.mode === m ? 'on' : ''}" data-act="mode" data-v="${m}">${c.mode === m ? ICONS.eye : ''}${m}</button>`).join('');
+  const modes = '';
   const riskPop = c.showRisk ? `<div class="riskpop" data-act="riskclose"><div class="speech"><div class="t"><span class="dot ${c.risk}"></span>Why ${RISK_LABEL[c.risk].toLowerCase()}?</div><ul>${c.riskReasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul><div class="tail d"></div></div>${bird(40)}</div>` : '';
   return `<article class="card" id="topcard" data-id="${c.id}">
-    <div class="stamp l">SKIP</div><div class="stamp r">NEGOTIATE</div><div class="stamp u">FULL PRICE</div>
+    <div class="stamp l">SKIP</div><div class="stamp r">NEGOTIATE</div><div class="stamp u">AS IS</div>
     ${photo}
     <div class="cbody">
       <div class="iname">${esc(c.name)}${fitBadgeHTML(c)}</div>
@@ -3119,10 +3148,10 @@ function pursueCardHTML(c) {
       <div class="rowl"><span class="k">Asking price${c.kind === 'bundle' ? (c.locked || N.share === 1 ? ' (bundle)' : ' (your picks)') : ''}</span><span class="v">${money(N.ask)}</span></div>
       <div class="rowl"><span class="k">Est. resale</span><span class="v">${rng(N.res)}</span></div>
       <div class="gain"><span class="k">Potential gain</span><span class="v">${c.noComps ? 'Needs comps' : grng(N.gain)}</span></div>
-      ${realBar}<div class="offer"><div class="o1">${ICONS.tag}<span>${offerTxt}</span></div>
+      ${realBar}
+      ${typeof suggestionsHTML === 'function' ? suggestionsHTML(c) : `<div class="offer"><div class="o1">${ICONS.tag}<span>${offerTxt}</span></div>
         <button class="how" data-act="how" style="width:100%"><span>How I picked this offer</span><span>${c.expanded ? '▴' : '▾'}</span></button>${how}</div>
-      <div class="modeh"><span>Pursue as</span><span class="auto">${c.modeAuto ? ICONS.eye + ' Auto-picked · tap to change' : 'You picked'}</span></div>
-      <div class="seg2">${modes}</div>
+      <div class="seg2">${modes}</div>`}
       <div class="risk"><button class="tapdot" data-act="risk"><span class="dot ${c.risk}"></span>${RISK_LABEL[c.risk]}</button><span class="hint">Tap for reasons</span></div>
       ${meetupBtnsHTML(c)}
     </div>
@@ -3140,20 +3169,22 @@ function finalCardHTML(c) {
   const tIn = c.tSel === 3 ? `<input class="otherin" data-in="tOther" placeholder="e.g. Fri 6:15 PM" value="${esc(c.tOther)}">` : '';
   const pIn = c.pSel === 3 ? `<input class="otherin" data-in="pOther" placeholder="e.g. Target lot" value="${esc(c.pOther)}">` : '';
   const [tl, pl] = finalLabels(c);
+  const salePay = c.kind === 'sale' || c.saleProceeds != null;
+  const rightAmt = salePay ? `<span class="sale-plus">+${money(c.saleProceeds != null ? c.saleProceeds : c.price)}</span>` : money(c.price);
   return `<article class="card" id="topcard" data-id="${c.id}">
     <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div><div class="stamp u">POSTPONE</div>
-    <div class="photo" style="height:${smallScreen() ? 52 : 66}px"><span class="em" style="font-size:40px">${c.emoji}</span>${c.sampleDemo ? '<div class="photo-chip sample-chip">Sample</div>' : ''}</div>
+    <div class="photo" style="height:${smallScreen() ? 40 : 48}px"><span class="em" style="font-size:32px">${c.emoji}</span>${c.sampleDemo ? '<div class="photo-chip sample-chip">Sample</div>' : ''}</div>
     <div class="cbody">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="iname">${esc(c.name)}${fitBadgeHTML(c)}</div><button class="small muted" data-act="postpone" style="font-size:11px">↑ Swipe up or tap to postpone</button></div>
-      <div class="rowl"><span class="k">Agreed price</span><span class="v">${money(c.price)}</span></div>
+      <div class="iname">${esc(c.name)}${fitBadgeHTML(c)}</div>
+      <div class="rowl"><span class="k">${salePay ? 'Sale' : 'Agreed price'}</span><span class="v">${rightAmt}</span></div>
       <div class="cols2">
-        <div><div class="mlab"><span>Time</span><span>seller offered</span></div><div class="copts">${times}</div>${tIn}</div>
-        <div><div class="mlab"><span>Place</span><span>seller offered</span></div><div class="copts">${places}</div>${pIn}</div>
+        <div><div class="mlab"><span>Time</span></div><div class="copts">${times}</div>${tIn}</div>
+        <div><div class="mlab"><span>Place</span></div><div class="copts">${places}</div>${pIn}</div>
       </div>
       <div class="selsum"><span class="k">Meetup</span><span class="v">${esc(tl)} · ${esc(pl)}</span></div>
-      <div class="snote">${bird(22)}<span>${c.real ? 'Your agent posted the times and places the seller offered. Your tap picks one; nothing is confirmed until your agent sends it.' : 'Before this card, I sent them your general availability and usual spots and asked for their best times and location.'}</span></div>
       ${meetupBtnsHTML(c)}
-      <div class="gain" style="margin-top:auto"><span class="k">Updated potential gain</span><span class="v">${grng([c.resale[0] - c.price, c.resale[1] - c.price])}</span></div>
+      ${salePay ? '' : `<div class="gain" style="margin-top:6px"><span class="k">Updated potential gain</span><span class="v">${grng([c.resale[0] - c.price, c.resale[1] - c.price])}</span></div>`}
+      ${typeof addToCalendarRowHTML === 'function' ? addToCalendarRowHTML('fin-') : ''}
     </div>
   </article>`;
 }
@@ -3171,7 +3202,7 @@ function startDeckDemo() {
   S.deckDemo = {
     on: true,
     pursue: [0, 1, 2, 3, 4].map((i) => markSampleCard(mkPursue(i))),
-    finalize: [markSampleCard(mkFinal('Office chair', '🪑', 70, [140, 180])), markSampleCard(mkFinal('Desk lamp', '💡', 20, [40, 55]))],
+    finalize: [markSampleCard(mkFinal('Office chair', '🪑', 70, [140, 180])), markSampleCard(mkFinal('Desk lamp', '💡', 20, [40, 55])), markSampleCard(Object.assign(mkFinal('Toolbox', '🧰', 20, [20, 20]), { kind: 'sale', saleProceeds: 20 }))],
     feedIdx: 5,
   };
   S.tab = 'deals';
@@ -3220,12 +3251,7 @@ function ensureCardMeetups(c) {
 }
 function meetupBtnsHTML(c) {
   ensureCardMeetups(c);
-  const nt = (c.meetTimes || []).length, ns = (c.meetSpots || []).length;
-  return `<div class="meet-btns">
-    <button type="button" class="btn sm sec" data-act="cardtimes">Meetup times${nt ? ' · ' + nt : ''}</button>
-    <button type="button" class="btn sm sec" data-act="cardspots">Meetup spots${ns ? ' · ' + ns : ''}</button>
-  </div>
-  <div class="small muted mt8">Bots suggest from this list for this item. They never confirm a time or place without your tap.</div>`;
+  return `<button type="button" class="meet-edit" data-act="cardtimes">Edit times & spots</button>`;
 }
 function openCardTimesSheet(c) {
   ensureCardMeetups(c);
@@ -3302,15 +3328,9 @@ function dealsView() {
         : `<div class="empty">${bird(56)}<div>Looking for deals…</div></div>`));
   } else body = `<div class="ghost g2"></div><div class="ghost"></div>${S.deck === 'pursue' ? pursueCardHTML(top) : finalCardHTML(top)}`;
   const hints = S.deck === 'pursue'
-    ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  Full price</button><button class="r" data-act="swipe" data-d="right">Negotiate  →</button></div>`
+    ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  As is</button><button class="r" data-act="swipe" data-d="right">Negotiate  →</button></div>`
     : `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Decline</button><button class="m" data-act="swipe" data-d="up">↑  Postpone</button><button class="r" data-act="swipe" data-d="right">Accept  →</button></div>`;
-  const tipKey = S.deck === 'pursue' ? 'swipePursue' : 'swipeFinalize';
-  const tipCopy = S.deck === 'pursue'
-    ? 'Swipe right to start a conversation. Swipe left to skip. Swipe up to offer the full asking price.'
-    : 'Swipe right to accept the meetup. Swipe left to decline. Swipe up to postpone. When you accept, I\'ll ask how the trip will look so we can estimate miles and gas.';
-  const swipeTip = (top && !(S.tips && S.tips[tipKey])) ? `<div class="deck-tip cnote">${bird(28)}<div class="speech"><div class="tail l"></div><p>${tipCopy}</p><button class="btn sm mt8" data-act="dismissswipetip" data-k="${tipKey}">Got it</button></div></div>` : '';
-  const tripTip = (S.deck === 'finalize' && top && S.tips && S.tips[tipKey] && !S.tips.tripPlan) ? `<div class="deck-tip cnote">${bird(28)}<div class="speech"><div class="tail l"></div><p>When you Accept, I'll ask how the trip will look — where you start, whether you stop at storage, and an estimated drive and gas cost.</p><button class="btn sm mt8" data-act="dismissswipetip" data-k="tripPlan">Got it</button></div></div>` : '';
-  const tip = swipeTip || tripTip;
+  const tip = '';
   return `${paused}<div class="deckbar" id="deckbar"><div class="seg2"><button class="${S.deck === 'pursue' ? 'on' : ''}" data-act="deck" data-v="pursue">Pursue <span class="cnt">${pursue.length}</span></button><button class="${S.deck === 'finalize' ? 'on' : ''}" data-act="deck" data-v="finalize">Finalize <span class="cnt">${finalize.length}</span></button></div></div>
     ${tip}<div class="deck ${live ? '' : 'faded'}" id="deck">${body}</div>${top ? `<div class="${live ? '' : 'faded'}">${hints}</div>` : '<div style="height:20px"></div>'}`;
 }
@@ -3319,32 +3339,51 @@ function dealsView() {
 const NOSWIPE = 'button, input, select, textarea, .riskpop, [data-act]';
 function bindCard() {
   const el = $('#topcard'); if (!el || (!S.botsActive && !isReal() && !isDeckDemo())) return;
-  let sx = 0, sy = 0, dx = 0, dy = 0, active = false, pid = null;
+  let sx = 0, sy = 0, dx = 0, dy = 0, active = false, dragging = false, pid = null;
   const st = { l: $('.stamp.l', el), r: $('.stamp.r', el), u: $('.stamp.u', el) };
   el.addEventListener('pointerdown', (e) => {
-    if (e.target.closest(NOSWIPE) && !e.target.closest('.photo[data-act="flip"]')) return;
-    active = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0;
-    el.classList.remove('anim'); el.setPointerCapture(pid);
+    active = true; dragging = false; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+    el.classList.remove('anim');
   });
   el.addEventListener('pointermove', (e) => {
     if (!active || e.pointerId !== pid) return;
     dx = e.clientX - sx; dy = e.clientY - sy;
+    if (!dragging && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+      dragging = true;
+      try { el.setPointerCapture(pid); } catch (err) {}
+    }
+    if (!dragging) return;
     el.style.transform = `translate(${dx}px, ${Math.min(dy, 40)}px) rotate(${dx / 18}deg)`;
-    st.r.style.opacity = clamp(dx / 100, 0, 1); st.l.style.opacity = clamp(-dx / 100, 0, 1);
-    st.u.style.opacity = Math.abs(dx) < 60 ? clamp(-dy / 110, 0, 1) : 0;
+    if (st.r) st.r.style.opacity = clamp(dx / 100, 0, 1);
+    if (st.l) st.l.style.opacity = clamp(-dx / 100, 0, 1);
+    if (st.u) st.u.style.opacity = Math.abs(dx) < 60 ? clamp(-dy / 110, 0, 1) : 0;
   });
   const end = (e) => {
     if (!active || e.pointerId !== pid) return; active = false;
-    const moved = Math.abs(dx) > 8 || Math.abs(dy) > 8;
-    if (dx > 100) return flyOut('right');
-    if (dx < -100) return flyOut('left');
-    if (dy < -110 && Math.abs(dx) < 80) return flyOut('up');
-    el.classList.add('anim'); el.style.transform = ''; Object.values(st).forEach((s) => (s.style.opacity = 0));
-    if (!moved && e.target.closest('.photo[data-act="flip"]')) handleAct('flip', e.target.closest('.photo'));
+    const swiped = dragging && (Math.abs(dx) > 100 || dy < -110);
+    if (dx > 100 && dragging) return flyOut('right');
+    if (dx < -100 && dragging) return flyOut('left');
+    if (dy < -110 && Math.abs(dx) < 80 && dragging) return flyOut('up');
+    el.classList.add('anim'); el.style.transform = ''; Object.values(st).forEach((s) => { if (s) s.style.opacity = 0; });
+    if (!dragging && e.target.closest('.photo[data-act="flip"]')) handleAct('flip', e.target.closest('.photo'));
+    dragging = false;
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('input', (e) => {
+    const inp = e.target.closest('[data-sugcash]');
+    if (!inp) return;
+    const c = (typeof activePursue === 'function' ? activePursue() : S.pursue)[0];
+    if (!c || !c.suggestions) return;
+    const s = c.suggestions.find((x) => x.id === inp.dataset.sugcash);
+    if (s) { s.offer = Number(inp.value) || 0; c.offer = s.offer; }
+  });
 }
 function flyOut(dir) {
+  if (S.deck === 'finalize' && dir === 'up' && activeFinalize()[0] && typeof postponeSheet === 'function') {
+    const card = activeFinalize()[0];
+    postponeSheet(card, (msg) => finalizeAct(card.id, 'postpone', { message: msg }));
+    return;
+  }
   if (!isDeckDemo() && S.deck === 'finalize' && dir === 'right' && activeFinalize()[0] && typeof tripPlanSheet === 'function') {
     vibe(15);
     finalizeAct(activeFinalize()[0].id, 'accept');
@@ -3362,7 +3401,7 @@ function commitDemoSwipe(dir) {
   if (S.deck === 'pursue') {
     const c = (S.deckDemo.pursue || []).shift(); if (!c) return render();
     if (dir === 'left') toast('Skipped · practice only, nothing was sent');
-    else toast((dir === 'up' ? 'Full price' : 'Negotiate') + ' · practice only, nothing was sent');
+    else toast((dir === 'up' ? 'As is' : 'Negotiate') + ' · practice only, nothing was sent');
     if (!S.deckDemo.pursue.length) {
       for (let i = 0; i < 4; i++) S.deckDemo.pursue.push(markSampleCard(mkPursue(S.deckDemo.feedIdx++)));
     }
@@ -3403,7 +3442,7 @@ function negotiate(c, full) {
   if (c.kind === 'bundle' && !c.locked && N.share < 1) t.msgs.push({ f: 'bot', t: `Only interested in: ${c.items.filter((_, i) => c.included[i]).map((x) => x.n).join(', ')}.` });
   S.threads.unshift(t);
   S.sim.push({ tid: t.id, at: Date.now() + 9000, step: 'reply' });
-  toast(full ? 'Offered the full asking price · see Chats › Pursue' : 'Offer sent · see Chats › Pursue');
+  toast(full ? 'Offered as is · see Chats › Pursue' : 'Offer sent · see Chats › Pursue');
   if (!S.settings.availabilitySet && (!S.todayAvail || S.todayAvail.date !== todayKey())) setTimeout(() => availPrompt(c.name), 350);
 }
 
@@ -3455,21 +3494,32 @@ function finalizeAct(id, act, opts) {
 
 /* ---------- trade picker ---------- */
 function tradePicker(c, preCash) {
-  const owned = ownedNodes();
-  const sel = new Set(c.trade ? c.trade.ids : owned.length ? [owned[0].id] : []);
+  const pages = (S.tree && S.tree.pages) || [];
+  let pageI = S.tree && S.tree.page != null ? S.tree.page : 0;
+  const pageOwned = () => {
+    const p = pages[pageI] || { nodes: [] };
+    return (p.nodes || []).filter((n) => n.st === 'owned' && !n.dontOfferForTrade);
+  };
+  const allOwned = ownedNodes().filter((n) => !n.dontOfferForTrade);
+  const sel = new Set(c.trade ? c.trade.ids : (pageOwned()[0] ? [pageOwned()[0].id] : (allOwned[0] ? [allOwned[0].id] : [])));
   let cash = c.trade ? c.trade.cash : preCash || 0;
   let applied = false;
   const draw = () => {
     const N = cardNums(c);
-    const rows = owned.map((n) => `<button class="irow ${sel.has(n.id) ? 'on' : ''}" data-pk="${n.id}"><span class="ib glow">${n.emoji}</span><div><div class="in">${esc(n.label)}</div><div class="iv">Est. resale/trade value ${rng(n.value)}</div></div><span class="pkc ${sel.has(n.id) ? 'on' : ''}">${sel.has(n.id) ? '✓' : ''}</span></button>`).join('') || '<div class="muted small mt8">No items in your inventory yet. Add a bubble on the Tree tab.</div>';
-    const items = owned.filter((n) => sel.has(n.id));
+    const owned = pageOwned();
+    const opts = pages.map((p, i) => `<option value="${i}" ${i === pageI ? 'selected' : ''}>${esc(p.name || ('Page ' + (i + 1)))}</option>`).join('');
+    const rows = owned.map((n) => `<button class="irow ${sel.has(n.id) ? 'on' : ''}" data-pk="${n.id}"><span class="ib glow">${n.emoji}</span><div><div class="in">${esc(n.label)}</div><div class="iv">Est. resale/trade value ${rng(n.value)}</div></div><span class="pkc ${sel.has(n.id) ? 'on' : ''}">${sel.has(n.id) ? '✓' : ''}</span></button>`).join('') || '<div class="muted small mt8">No owned items on this page.</div>';
+    const items = allOwned.filter((n) => sel.has(n.id));
     const v = items.reduce((a, n) => [a[0] + n.value[0], a[1] + n.value[1]], [Number(cash || 0), Number(cash || 0)]);
     openSheet(`<div class="sh-t">Offer a trade</div><div class="sh-s">For ${esc(c.name)} · asking ${money(N.ask)}</div>
-      <div class="cnote mt12">${bird(36)}<div class="speech"><div class="tail l"></div><p>${ICONS.eye} By default I pick automatically, based on the listing, the seller's profile and past listings, and anything they say they want.</p></div></div>
-      <div class="lab">Your inventory · latest bubbles</div>${rows}
+      <div class="lab">Tree page</div>
+      <select class="vsel" id="pk-page">${opts}</select>
+      <div class="lab mt8">Owned items on this page</div>
+      <div class="pk-list" style="max-height:220px;overflow:auto">${rows}
       <div class="irow" style="margin-top:8px"><div style="flex:1"><div class="in">Add cash</div><div class="iv">For Cash or Hybrid offers</div></div><div class="field" style="width:110px;min-height:38px"><span class="pre">$</span><input id="pkcash" inputmode="decimal" value="${cash || ''}" placeholder="0"></div></div>
       <div class="small muted mt12" style="text-align:center">${items.map((n) => esc(n.label)).join(' + ') || 'Nothing'}${cash ? ` + $${cash} cash` : ''} <b style="color:var(--gain)">≈ ${rng(v)}</b> · their ask ${money(N.ask)}</div>
       <button class="btn" data-act="pkuse">Use this offer</button>`, { onClose: () => { if (!applied) { save(); render(); } } });
+    const pg = document.getElementById('pk-page'); if (pg) pg.onchange = () => { pageI = Number(pg.value) || 0; draw(); };
     $$('[data-pk]').forEach((b) => b.onclick = () => { const id = b.dataset.pk; sel.has(id) ? sel.delete(id) : sel.add(id); draw(); });
     const ci = $('#pkcash'); ci.onchange = () => { cash = Math.max(0, Number(ci.value) || 0); draw(); };
     $('[data-act="pkuse"]').onclick = () => {
@@ -3546,7 +3596,7 @@ function chatsView() {
       <div class="tsub"><div class="l"><span class="tagp meetup">${esc(f.when)}</span><span class="place">${esc(f.place)}</span></div>${f.journey ? '<span class="jtag">Journey logged ✓</span>' : `<span style="color:var(--dim)">${ICONS.chev}</span>`}</div></div></button>`).join('')
       || `<div class="empty" style="position:relative;padding:40px 30px">No finalized matches yet. Swipe right on a Finalize card to accept a meetup.</div>`;
     return seg + `<div class="scroll" style="display:flex;flex-direction:column"><div class="flab">Finalized matches · deals you accepted</div>${rows}
-      <div class="cnote" style="margin:auto 14px 14px;padding-top:20px">${bird(44)}<div class="speech"><div class="tail l"></div><p style="color:var(--text)">About to head out for a deal? Tap it here first so I can track the trip.</p></div></div></div>`;
+      </div>`;
   }
   const live = S.threads.filter((t) => !t.archived).sort((a, b) => b.time - a.time);
   const arch = S.threads.filter((t) => t.archived);
@@ -3631,7 +3681,6 @@ function journeySheet(fid) {
     openSheet(`<div class="sh-t">Start journey</div><div class="sh-s">${esc(f.name)} · ${esc(f.when)} · ${esc(f.place)}</div>
       <div class="lab" style="margin-top:12px">Legs · pick the ones you're driving</div>${legHTML}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span style="font-size:13.5px;font-weight:640">Current gas price <span class="small muted" style="font-weight:500">optional</span></span><div class="field" style="width:130px;min-height:38px"><span class="pre">$</span><input id="jgas" inputmode="decimal" placeholder="3.45" value="${esc(gas)}"><span class="small muted">/gal</span></div></div>
-      <div class="cnote mt8">${bird(34)}<div class="speech"><div class="tail l"></div><p style="font-size:11.5px">Optional, but it helps track what you spend on gas, for taxes on a car you own (gas, repairs) or as a business expense on a rental (gas + rental cost).</p></div></div>
       ${anyRental ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span style="font-size:13.5px;font-weight:640">Rental cost for this trip</span><div class="field" style="width:130px;min-height:38px"><span class="pre">$</span><input id="jrent" inputmode="decimal" placeholder="0" value="${esc(rental)}"></div></div>` : ''}
       <div class="bx"><div class="h"><span>Business expense</span><span>Mileage log · not counted in profit</span></div>
         <div class="r"><span>${sel.length} leg${sel.length === 1 ? '' : 's'} · <b>${miles.toFixed(1)} mi</b></span><span>Est. gas <b>${gasCost == null ? 'add price' : '≈ ' + money2(gasCost)}</b></span></div>
@@ -3868,6 +3917,26 @@ function tripStops(plan, pts) {
   return legs;
 }
 
+
+function tripLocationBubbles(meetupLabel) {
+  const out = [];
+  const seen = new Set();
+  const add = (id, label, addr) => {
+    if (!id || seen.has(id) || !label) return;
+    if (typeof isPlaceholderLocation === 'function' && isPlaceholderLocation({ nickname: label, address: addr, name: label })) return;
+    seen.add(id);
+    out.push({ id, label, address: addr || '' });
+  };
+  add('here', 'Where I am now', '');
+  if (typeof homeBaseAddress === 'function' && homeBaseAddress()) add('home', 'Home base', homeBaseAddress());
+  else if (S.settings && S.settings.home) add('home', 'Home base', S.settings.home);
+  ((S.settings && S.settings.locations) || []).forEach((l) => add(l.id, l.nickname || l.name, l.address));
+  ((S.settings && S.settings.storages) || []).forEach((s) => add(s.id, s.name || 'Storage', s.address));
+  if (S.settings && S.settings.storage && (S.settings.storage.name || S.settings.storage.location)) add('storage', S.settings.storage.name || 'Storage', S.settings.storage.location);
+  add('meetup', meetupLabel || 'Seller meetup', meetupLabel || '');
+  return out;
+}
+
 function tripPlanSheet(card, done) {
   const labels = typeof finalLabels === 'function' ? finalLabels(card) : [card.when || '', card.place || ''];
   const meetupLabel = labels[1] || card.place || 'Meetup';
@@ -3885,12 +3954,17 @@ function tripPlanSheet(card, done) {
     vehicleId: vs[0] && vs[0].id,
     showAddHome: false,
     showAddStor: false,
+    legsManual: [],
+    picked: [],
+    rentalOn: false,
+    rentalAmt: '',
+    reminder: !!(S.settings && S.settings.reminders && S.settings.reminders.defaultOn),
+    lead: (S.settings && S.settings.reminders && S.settings.reminders.leadMinutes) || 60,
   };
   TRIP.vehicleId = plan.vehicleId;
   TRIP.pending = { card, plan, done };
   let pts = { start: null, meetup: null, storage: null };
   let estErr = '';
-  let first = !(S.tips && S.tips.tripPlanSeen);
   S.tips = S.tips || {}; S.tips.tripPlanSeen = true;
 
   const startPoint = async () => {
@@ -3950,23 +4024,26 @@ function tripPlanSheet(card, done) {
     let journey = null;
     if (!skip) {
       applyInline();
-      const legs = tripStops(plan, pts).filter((l) => l.mi != null);
+      const autoLegs = tripStops(plan, pts).filter((l) => l.mi != null);
+      const legs = (plan.legsManual && plan.legsManual.length) ? plan.legsManual : autoLegs;
       const miles = legs.reduce((a, l) => a + Number(l.mi || 0), 0);
       const gas = tripGasCost(miles);
       const veh = tripVehicle();
+      const rental = plan.rentalOn ? (Number(plan.rentalAmt) || 0) : 0;
       journey = {
         miles, gas, at: Date.now(), estimate: true, roadFactor: ROAD_FACTOR,
         start: { kind: plan.startKind, label: plan.startLabel },
         storageStop: plan.storage, backToStart: !!plan.back,
-        legs: legs.map((l) => ({ a: l.a, b: l.b, mi: l.mi })),
+        legs: legs.map((l) => ({ a: l.a || l.from, b: l.b || l.to, mi: Number(l.mi) || 0 })),
         vehicle: veh && veh.name, gasPrice: effectiveGasPrice(), gasSource: (S.settings.gasUser ? 'user' : (GASQ.quote && GASQ.quote.source) || null),
+        rental, reminder: !!plan.reminder, leadMinutes: plan.lead,
       };
       if (typeof S.settings.gas === 'string' && S.settings.gas) { /* already stored */ }
       if (veh && miles) {
         S.money.mileage.unshift(touchUser({
           what: `${c.name} pickup`, em: c.emoji, date: shortDate(),
           mi: Math.round(miles * 10) / 10, fuel: gas == null ? 0 : gas,
-          rental: 0, vehicles: veh ? [veh.name] : [], biz: true,
+          rental: rental, vehicles: veh ? [veh.name] : [], biz: true,
           legs: journey.legs, estimate: true,
         }));
       }
@@ -3974,6 +4051,9 @@ function tripPlanSheet(card, done) {
     S.tips = S.tips || {}; S.tips.tripPlan = true;
     TRIP.pending = null;
     closeOverlay(true);
+    if (!skip && plan.reminder && journey && typeof addMeetupToCalendar === 'function') {
+      addMeetupToCalendar(c, { reminder: true, leadMinutes: plan.lead });
+    }
     cb({ journey, skipped: !!skip });
   };
 
@@ -3988,55 +4068,36 @@ function tripPlanSheet(card, done) {
     const eff = effectiveGasPrice();
     const gasPrice = (eff != null ? String(Math.round(eff * 1000) / 1000) : (S.settings.gas || ''));
 
-    const needHome = plan.startKind === 'home' && !hasHomeBase();
-    const needStor = plan.storage !== 'no' && !hasStorageLoc();
-    const intro = first ? `<div class="cnote" style="margin-bottom:10px">${bird(32)}<div class="speech"><div class="tail l"></div><p>I'll use your home base and storage to sketch the drive and estimate miles and gas. You can skip this.</p></div></div>` : '';
-    const startOpts = [
-      ['here', 'Where I am now'],
-      ['home', hasHomeBase() ? 'Home base' : 'Home base (add one)'],
-      ['other', 'Another spot'],
-    ];
-    const storOpts = [
-      ['no', 'No'],
-      ['before', 'Before the meetup', 'start → storage → meetup'],
-      ['after', 'After the meetup', 'start → meetup → storage'],
-      ['at', 'The meetup is at storage', 'start → storage and back'],
-    ];
-    const legRows = known.length
-      ? known.map((l) => `<div class="trip-leg"><span>${esc(l.a)} → ${esc(l.b)}</span><b>${l.mi.toFixed(1)} mi</b></div>`).join('')
-      : `<div class="muted small">${TRIP.busy ? 'Estimating…' : (estErr || 'Pick a start and I’ll estimate the drive.')}</div>`;
+    const bubs = tripLocationBubbles(meetupLabel);
+    const vehOpts = vsNow.map((v) => `<option value="${v.id}" ${v.id === (veh && veh.id) ? 'selected' : ''}>${esc(v.name)}${v.mpg ? ' · ' + v.mpg + ' mpg' : ''}</option>`).join('');
+    const manual = plan.legsManual || [];
+    const shownLegs = manual.length ? manual : known.map((l) => ({ a: l.a, b: l.b, mi: l.mi, vehicleId: plan.vehicleId }));
+    const sumMi = shownLegs.reduce((a, l) => a + Number(l.mi || 0), 0);
+    const gasEst = tripGasCost(sumMi);
+    const lead = Number(plan.lead) || 60;
+    const leads = (typeof REMINDER_LEADS !== 'undefined' ? REMINDER_LEADS : [{ min: 60, label: '1 hour before' }]);
+    const legRows = shownLegs.map((l, i) => `<div class="trip-leg" data-legi="${i}"><span>${esc(l.a)} → ${esc(l.b)}</span>
+        <div class="field" style="width:90px;min-height:34px"><input data-legmi="${i}" inputmode="decimal" value="${l.mi != null ? Number(l.mi).toFixed(1) : ''}"><span class="small muted">mi</span></div>
+        ${vsNow.length ? `<select class="vsel" data-legveh="${i}">${vsNow.map((v) => `<option value="${v.id}" ${v.id === (l.vehicleId || plan.vehicleId) ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>` : ''}
+        <button type="button" class="x" data-legdel="${i}" aria-label="Remove leg">×</button></div>`).join('') || `<div class="muted small">Tap two location bubbles to add a leg.</div>`;
     openSheet(`<div class="sh-t">How's this trip gonna look?</div>
       <div class="sh-s">${esc(card.name)}${labels[0] ? ' · ' + esc(labels[0]) : ''}${meetupLabel ? ' · ' + esc(meetupLabel) : ''}</div>
-      ${intro}
-      <div class="lab mt8">Where will you be starting from?</div>
-      <div class="chips">${startOpts.map(([id, lab]) => `<button type="button" class="chip ${plan.startKind === id ? 'on' : ''}" data-trip="start" data-v="${id}">${esc(lab)}</button>`).join('')}</div>
-      ${plan.startKind === 'here' && TRIP.hereErr ? `<div class="small muted mt8">${esc(TRIP.hereErr)} You can type another spot instead.</div>` : ''}
-      ${plan.startKind === 'here' && !TRIP.here && !TRIP.hereErr ? '<div class="small muted mt8">Asking this phone for your location…</div>' : ''}
-      ${plan.startKind === 'home' && needHome ? `<div class="field mt8"><input id="trip-home" placeholder="Home base address or ZIP" value="${esc(plan.addHome)}"></div><div class="small muted mt8">Or skip and start from another spot.</div>` : ''}
-      ${plan.startKind === 'home' && hasHomeBase() ? `<div class="small muted mt8">${esc((typeof homeBaseAddress === 'function' ? homeBaseAddress() : S.settings.home) || '')}</div>` : ''}
-      ${plan.startKind === 'other' ? `<div class="field mt8"><input id="trip-other" placeholder="Address, ZIP, or place" value="${esc(plan.other)}"></div>` : ''}
-
-      <div class="lab mt12">Stopping at storage?</div>
-      ${storOpts.map(([id, lab, sub]) => `<button type="button" class="radio-row ${plan.storage === id ? 'on' : ''}" data-trip="stor" data-v="${id}"><span class="rd"></span><span>${esc(lab)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`).join('')}
-      ${needStor ? `<div class="field mt8"><input id="trip-stor-name" placeholder="Storage name (optional)" value="${esc(plan.addStorName)}"></div>
-        <div class="field mt8"><input id="trip-stor-loc" placeholder="Storage address or ZIP" value="${esc(plan.addStorLoc)}"></div>
-        <div class="small muted mt8">Add it now, or pick No / skip.</div>` : ''}
-      ${!needStor && hasStorageLoc() && plan.storage !== 'no' ? `<div class="small muted mt8">${esc(storageLabel())}${S.settings.storage.location && S.settings.storage.location !== storageLabel() ? ' · ' + esc(S.settings.storage.location) : ''}</div>` : ''}
-
-      <div class="trow mt12"><span style="font-size:13.5px;font-weight:640">And back to start</span><button class="toggle sm ${plan.back ? 'on' : ''}" data-trip="back"><i></i></button></div>
-
-      ${vsNow.length ? `<div class="lab mt12">Vehicle</div><select class="vsel" id="trip-veh" style="width:100%;margin-top:6px">${vsNow.map((v) => `<option value="${v.id}" ${v.id === (veh && veh.id) ? 'selected' : ''}>${esc(v.name)}${v.mpg ? ' · ' + v.mpg + ' mpg' : ''}${v.rental ? ' (rental)' : ''}</option>`).join('')}</select>` : '<div class="small muted mt8">Add a vehicle in Settings to estimate gas from MPG.</div>'}
-      <div class="lab mt12">Gas price</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="small muted" style="flex:1;line-height:1.35">${esc(gasMetaLine())}</span><div class="field" style="width:130px;min-height:38px"><span class="pre">$</span><input id="trip-gas" inputmode="decimal" placeholder="2.98" value="${esc(String(gasPrice))}"><span class="small muted">/gal</span></div></div>
-      <div class="small muted mt8">${esc(gasNoteHTML())}</div>
-
-      <div class="bx mt12"><div class="h"><span>Estimated drive</span><span>straight-line × 1.3 · not turn-by-turn</span></div>
-        <div class="mt8">${legRows}</div>
-        <div class="r" style="margin-top:8px"><span>${known.length ? known.length + ' leg' + (known.length === 1 ? '' : 's') + ' · <b>about ' + miles.toFixed(1) + ' mi</b>' : 'No estimate yet'}</span><span>Est. gas <b>${gas == null ? (gasPrice ? '—' : 'add price') : '≈ ' + money2(gas)}</b></span></div>
-        ${estErr ? `<div class="small muted" style="margin-top:4px">${esc(estErr)}</div>` : '<div class="small muted" style="margin-top:4px">This is an estimate, not a routed map.</div>'}
-      </div>
+      <div class="lab mt8">Locations</div>
+      <div class="trip-bubs">${bubs.map((b) => `<button type="button" class="trip-bub ${(plan.picked || []).includes(b.id) ? 'on' : ''}" data-tripbub="${esc(b.id)}">${esc(b.label)}</button>`).join('')}</div>
+      <div class="small muted mt8">Tap two places to add one leg. Add as many legs as you need.</div>
+      <div class="lab mt12">Legs</div>
+      <div class="mt8">${legRows}</div>
+      <div class="r" style="margin-top:8px"><span>${shownLegs.length ? shownLegs.length + ' leg' + (shownLegs.length === 1 ? '' : 's') + ' · <b>about ' + sumMi.toFixed(1) + ' mi</b>' : 'No legs yet'}</span><span>Est. gas <b>${gasEst == null ? '—' : '≈ ' + money2(gasEst)}</b></span></div>
+      <label class="veh-check mt12"><input type="checkbox" id="trip-rent" ${plan.rentalOn ? 'checked' : ''}><span>Additional rental cost</span></label>
+      ${plan.rentalOn ? `<div class="field mt8 amt-mini" style="width:auto;max-width:200px"><span>$</span><input id="trip-rentamt" inputmode="decimal" value="${esc(String(plan.rentalAmt || ''))}"></div>` : ''}
+      <div class="lab mt12">Last known gas price (optional)</div>
+      <div class="field" style="width:130px;min-height:38px"><span class="pre">$</span><input id="trip-gas" inputmode="decimal" placeholder="2.98" value="${esc(String(gasPrice))}"><span class="small muted">/gal</span></div>
+      <div class="small muted mt8">Used with your vehicle MPG to estimate fuel. You can leave this blank.</div>
+      <label class="veh-check mt12"><input type="checkbox" id="trip-rem" ${plan.reminder ? 'checked' : ''}><span>Set a reminder</span></label>
+      ${plan.reminder ? `<select class="vsel mt8" id="trip-lead">${leads.map((r) => `<option value="${r.min}" ${lead === r.min ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select>` : ''}
       <button class="btn mt12" id="trip-go">Looks good</button>
       <button class="btn sec mt8" id="trip-skip">Skip for now</button>`, { cls: 'trip-sheet', onClose: () => finish(true) });
+    if (typeof maybeSurfaceTour === 'function') maybeSurfaceTour('trip');
 
     $$('[data-trip="start"]').forEach((b) => b.onclick = () => {
       plan.startKind = b.dataset.v;
@@ -4059,6 +4120,27 @@ function tripPlanSheet(card, done) {
       if (typeof markSetting === 'function') markSetting('gas');
       draw();
     };
+    $$('[data-tripbub]').forEach((b) => b.onclick = () => {
+      plan.picked = plan.picked || [];
+      const id = b.dataset.tripbub;
+      if (plan.picked.includes(id)) plan.picked = plan.picked.filter((x) => x !== id);
+      else plan.picked.push(id);
+      if (plan.picked.length >= 2) {
+        const [aId, bId] = plan.picked.splice(0, 2);
+        const la = bubs.find((x) => x.id === aId), lb = bubs.find((x) => x.id === bId);
+        const auto = known.find((l) => (l.a === (la && la.label) && l.b === (lb && lb.label)) || (l.a === (lb && lb.label) && l.b === (la && la.label)));
+        plan.legsManual = plan.legsManual || [];
+        plan.legsManual.push({ a: (la && la.label) || aId, b: (lb && lb.label) || bId, mi: auto ? auto.mi : '', vehicleId: plan.vehicleId });
+      }
+      draw();
+    });
+    $$('[data-legmi]').forEach((inp) => inp.onchange = () => { const i = Number(inp.dataset.legmi); if (plan.legsManual[i]) plan.legsManual[i].mi = Number(inp.value) || 0; });
+    $$('[data-legveh]').forEach((sel) => sel.onchange = () => { const i = Number(sel.dataset.legveh); if (plan.legsManual[i]) plan.legsManual[i].vehicleId = sel.value; TRIP.vehicleId = plan.vehicleId = sel.value; });
+    $$('[data-legdel]').forEach((b) => b.onclick = () => { plan.legsManual.splice(Number(b.dataset.legdel), 1); draw(); });
+    const rent = document.getElementById('trip-rent'); if (rent) rent.onchange = () => { plan.rentalOn = rent.checked; draw(); };
+    const ra = document.getElementById('trip-rentamt'); if (ra) ra.oninput = () => { plan.rentalAmt = ra.value; };
+    const rem = document.getElementById('trip-rem'); if (rem) rem.onchange = () => { plan.reminder = rem.checked; draw(); };
+    const leadEl = document.getElementById('trip-lead'); if (leadEl) leadEl.onchange = () => { plan.lead = Number(leadEl.value) || 60; };
     $('#trip-go').onclick = () => finish(false);
     $('#trip-skip').onclick = () => finish(true);
   };
@@ -4189,6 +4271,9 @@ function pageEdgesHTML(p) {
       svg += veinPath({ x: n.x, y: n.y }, e, 4, 1.6);
       pills += `<div class="vein-pill cash${n.cashPop ? ' pop' : ''}" style="left:${e.x}px;top:${e.y}px">${money(n.sold)}</div>`;
     }
+    if (n.st === 'moved' && n.movedToPage) {
+      pills += `<div class="vein-pill" style="left:${n.x}px;top:${n.y}px">${esc(n.movedToPage)}</div>`;
+    }
   });
   const niches = {};
   p.nodes.forEach((n) => { if (n.st === 'trade') return; const k = n.niche || 'Other'; (niches[k] = niches[k] || []).push(n); });
@@ -4202,6 +4287,7 @@ function pageEdgesHTML(p) {
 function pageHTML(p, cur) {
   const { svg, pills } = pageEdgesHTML(p);
   const nodes = p.nodes.map((n) => {
+    if (n.st === 'moved') return '';
     if (n.st === 'trade') return `<div class="node trade join" data-node="${n.id}" style="left:${n.x}px;top:${n.y - 14}px"><div class="bub join-knot"></div></div>`;
     return `<div class="node ${n.st}" data-node="${n.id}" style="left:${n.x}px;top:${n.y - 30}px"><div class="bub">${n.emoji || '📦'}</div><div class="nl">${esc(n.label)}</div></div>`;
   }).join('');
@@ -4237,7 +4323,7 @@ function layoutTree() {
     html += `<div class="tpage ${o ? 'peek' : 'cur'}" data-o="${o}" style="left:0;width:${W}px;transform:translateX(${o * (W - peek)}px)"><div class="tworld" style="transform:translate(${ox}px,${oy}px) scale(${s})">${pageHTML(p, o === 0)}</div></div>`;
   });
   $('#ttrack').innerHTML = html;
-  $('#pdots').innerHTML = P.map((pg, i) => `<button type="button" class="ptab ${i === cur ? 'on' : ''}" data-act="treepage" data-i="${i}">${esc(pg.name || ('Tree ' + (i + 1)))}</button>`).join('');
+  $('#pdots').innerHTML = P.map((pg, i) => `<button type="button" class="pdot ${i === cur ? 'on' : ''}" data-act="treepage" data-i="${i}" aria-label="${esc(pg.name || ('Page ' + (i + 1)))}"></button>`).join('');
   const title = (P[cur] && P[cur].name) || ('Tree ' + (cur + 1));
   $('#ptitle').innerHTML = `<button type="button" class="ptitle-btn" data-act="renamepage">${esc(title)} · ${cur + 1} of ${P.length}</button>`;
   TV.geo = { W, H, bs, s: bs * TV.z, ox: (W - WW * bs * TV.z) / 2 + TV.px, oy: (H - 30 - WH * bs * TV.z) / 2 + TV.py };
@@ -4409,6 +4495,12 @@ function bindTree() {
       TV.pop = TV.pop === node.dataset.node ? null : node.dataset.node; drawPop();
     } else if (mode === 'drag') {
       if (node) node.classList.remove('drag');
+      const r = tw.getBoundingClientRect();
+      if (node && (e.clientX < r.left + 36 || e.clientX > r.right - 36)) {
+        const p = S.tree.pages[S.tree.page];
+        const n = p && p.nodes.find((x) => x.id === node.dataset.node);
+        if (n) { save(); askMoveNodeToPage(n, S.tree.page); mode = null; node = null; if (pts.size === 0) {}; return; }
+      }
       save();
     } else if (mode === 'pageswipe') {
       const tr = $('#ttrack'); const dx = e.clientX - sx;
@@ -4484,6 +4576,60 @@ function nextTreePageName() {
   while (names.has('Tree ' + i)) i++;
   return 'Tree ' + i;
 }
+
+function seedSlot(page) {
+  const seeds = (page.nodes || []).filter((n) => n.st !== 'trade' && n.st !== 'moved' && n.y >= 500);
+  const i = seeds.length;
+  return { x: clamp(48 + (i % 6) * 62, 40, WW - 40), y: 560 };
+}
+function moveNodeToPage(n, fromI, toI) {
+  const from = S.tree.pages[fromI], to = S.tree.pages[toI];
+  if (!from || !to || from === to) return;
+  const parents = treeParents(from, n.id);
+  from.nodes = (from.nodes || []).filter((x) => x.id !== n.id);
+  from.edges = (from.edges || []).filter((e) => e[0] !== n.id && e[1] !== n.id);
+  const destName = to.name || ('Page ' + (toI + 1));
+  const stubId = 'moved-' + n.id + '-' + Date.now().toString(36);
+  const stubX = n.x, stubY = WH - 28;
+  if (parents.length) {
+    parents.forEach((par, i) => {
+      const stub = touchUser({ id: stubId + '-' + i, st: 'moved', label: destName, movedToPage: destName, x: stubX, y: stubY, emoji: '' });
+      from.nodes.push(stub);
+      from.edges.push([par.id, stub.id]);
+    });
+  } else {
+    from.nodes.push(touchUser({ id: stubId, st: 'moved', label: destName, movedToPage: destName, x: stubX, y: stubY, emoji: '' }));
+  }
+  const slot = seedSlot(to);
+  n.x = slot.x; n.y = slot.y;
+  n.movedFromPage = from.name || ('Page ' + (fromI + 1));
+  to.nodes.push(n);
+  if (typeof placeFree === 'function') placeFree(to, n);
+  S.tree.page = toI;
+  TV.pop = null;
+  save();
+  layoutTree();
+  toast('Moved to ' + destName);
+}
+function askMoveNodeToPage(n, fromI) {
+  const pages = (S.tree.pages || []).map((p, i) => ({ p, i })).filter((x) => x.i !== fromI);
+  if (!pages.length) { toast('Add another page first'); return; }
+  const tw = document.getElementById('tw');
+  let box = document.getElementById('tree-move-ask');
+  if (!box && tw) {
+    box = document.createElement('div');
+    box.id = 'tree-move-ask';
+    box.className = 'tree-move-ask';
+    tw.appendChild(box);
+  }
+  if (!box) return;
+  box.innerHTML = `<div class="sh-t" style="margin:0 0 8px">Move to which page?</div>
+    ${pages.map((x) => `<button type="button" class="btn sm sec mt8" data-moveto="${x.i}">${esc(x.p.name || ('Page ' + (x.i + 1)))}</button>`).join('')}
+    <button type="button" class="btn sm mt8" id="move-cancel">Cancel</button>`;
+  box.querySelectorAll('[data-moveto]').forEach((b) => b.onclick = () => { box.remove(); moveNodeToPage(n, fromI, Number(b.dataset.moveto)); });
+  const c = document.getElementById('move-cancel'); if (c) c.onclick = () => box.remove();
+}
+
 function addTreePage() {
   if (!S.tree) S.tree = { page: 0, pages: [] };
   if (!Array.isArray(S.tree.pages)) S.tree.pages = [];
@@ -4537,7 +4683,11 @@ function addBubbleSheet() {
       <div class="lab">Niche</div><div class="field"><input id="ab-niche" list="ab-nl" placeholder="e.g. Electronics"><datalist id="ab-nl">${niches.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div>
       ${typeof itemSizeFieldsHTML === 'function' ? itemSizeFieldsHTML('ab-', null, draw.vals) : ''}
       ${typeof pickupExpenseFieldsHTML === 'function' ? pickupExpenseFieldsHTML('ab-', draw.vals.pickupEx) : ''}
-      <div class="lab mt8">Notes <span class="small muted">(optional)</span></div><div class="field"><textarea id="ab-notes" rows="2" placeholder="Condition, brand, anything that helps an estimate"></textarea></div>
+      <div class="lab mt8">Notes <span class="small muted">(optional)</span></div><div class="field"><textarea id="ab-notes" rows="2" placeholder="Brand, anything that helps an estimate"></textarea></div>
+      ${typeof conditionFieldsHTML === 'function' ? conditionFieldsHTML('ab-', draw.vals) : ''}
+      ${typeof listingKindFieldsHTML === 'function' ? listingKindFieldsHTML('ab-', draw.vals) : ''}
+      ${typeof itemPolicyFieldsHTML === 'function' ? itemPolicyFieldsHTML('ab-', draw.vals) : ''}
+      ${st === 'sold' && typeof saleSplitHTML === 'function' ? saleSplitHTML('ab', Number((draw.vals && draw.vals.sold) || 0) || Number((document.getElementById('ab-sold')||{}).value)||0) : ''}
       <div class="lab">Came from (trade) · pick 2+ to join branches</div>
       <div class="chips">${cands.map((n) => `<button class="chip ${from.has(n.id) ? 'on' : ''}" data-from="${n.id}">${n.emoji} ${esc(n.label)}</button>`).join('')}</div>
       <div class="small muted mt8">${from.size ? '' : 'Nothing picked: starts a new seed tree on its own page.'}</div>
@@ -4547,6 +4697,8 @@ function addBubbleSheet() {
       ['gas', 'fees', 'other'].forEach((k) => { const el = $('#ab-' + k); if (!el) return; el.oninput = () => { draw.vals.pickupEx = draw.vals.pickupEx || {}; draw.vals.pickupEx[k] = el.value; }; if (draw.vals.pickupEx && draw.vals.pickupEx[k] != null) el.value = draw.vals.pickupEx[k]; });
     }
     if (typeof bindItemSizeFields === 'function') bindItemSizeFields('ab-', draw.vals);
+    if (typeof bindItemExtra === 'function') bindItemExtra('ab-', draw.vals, draw);
+    if (typeof bindSplitSlider === 'function') bindSplitSlider();
     $$('[data-st]').forEach((b) => b.onclick = () => { st = b.dataset.st; draw(); });
     $$('[data-from]').forEach((b) => b.onclick = () => { const id = b.dataset.from; from.has(id) ? from.delete(id) : from.add(id); draw(); });
     const estBtn = $('#ab-est');
@@ -4565,6 +4717,7 @@ function addBubbleSheet() {
       const lo = Number($('#ab-lo').value) || 0, hi = Number($('#ab-hi').value) || lo;
       const nd = touchUser({ label: name, emoji: $('#ab-em').value.trim() || '📦', st, niche: $('#ab-niche').value.trim() || 'Other', value: [lo, Math.max(lo, hi)], notes: (($('#ab-notes') || {}).value || '').trim(), estimateBasis: (($('#ab-est-basis') || {}).textContent || '').trim() });
       if (typeof applyItemSize === 'function' && size.rec) applyItemSize(nd, size.rec);
+      if (typeof readItemExtra === 'function') Object.assign(nd, readItemExtra('ab-', draw.vals));
       if (typeof readPickupExpenses === 'function' && typeof logPickupExpenses === 'function') {
         const ex = readPickupExpenses('ab-');
         nd.pickupExpenses = logPickupExpenses(name, ex, nd.pickupExpenses);
@@ -4594,6 +4747,7 @@ function addBubbleSheet() {
   };
   draw.vals = {};
   draw();
+  if (typeof maybeSurfaceTour === 'function') maybeSurfaceTour('add-bubble');
 }
 
 function editBubbleSheet(id) {
@@ -4622,9 +4776,14 @@ function editBubbleSheet(id) {
       <div class="lab">Niche</div><div class="field"><input id="eb-niche" placeholder="e.g. Electronics" value="${esc(n.niche || '')}"></div>
       ${typeof itemSizeFieldsHTML === 'function' ? itemSizeFieldsHTML('eb-', rec, vals) : ''}
       ${typeof pickupExpenseFieldsHTML === 'function' ? pickupExpenseFieldsHTML('eb-', n.pickupExpenses) : ''}
-      <div class="lab mt8">Notes <span class="small muted">(optional)</span></div><div class="field"><textarea id="eb-notes" rows="2" placeholder="Condition, brand, anything that helps an estimate">${esc(n.notes || '')}</textarea></div>
-      <button class="btn mt8" id="eb-go">Save item</button>`);
+      <div class="lab mt8">Notes <span class="small muted">(optional)</span></div><div class="field"><textarea id="eb-notes" rows="2" placeholder="Brand, anything that helps an estimate">${esc(n.notes || '')}</textarea></div>
+      ${typeof conditionFieldsHTML === 'function' ? conditionFieldsHTML('eb-', n) : ''}
+      ${typeof listingKindFieldsHTML === 'function' ? listingKindFieldsHTML('eb-', n) : ''}
+      ${typeof itemPolicyFieldsHTML === 'function' ? itemPolicyFieldsHTML('eb-', n) : ''}
+      <button class="btn mt8" id="eb-go">Save item</button>
+      <button class="btn sec mt8" id="eb-del" style="color:var(--bad)">Delete item</button>`);
     if (typeof bindItemSizeFields === 'function') bindItemSizeFields('eb-', vals);
+    if (typeof bindItemExtra === 'function') bindItemExtra('eb-', n, draw);
     const estBtn = $('#eb-est');
     if (estBtn) estBtn.onclick = () => {
       const size = typeof readItemSizeFields === 'function' ? readItemSizeFields('eb-', vals) : { rec: {} };
@@ -4659,9 +4818,12 @@ function editBubbleSheet(id) {
       if (typeof readPickupExpenses === 'function' && typeof logPickupExpenses === 'function') {
         n.pickupExpenses = logPickupExpenses(name, readPickupExpenses('eb-'), n.pickupExpenses);
       }
+      if (typeof readItemExtra === 'function') Object.assign(n, readItemExtra('eb-', n));
       if (typeof touchUser === 'function') touchUser(n);
       save(); closeOverlay(true); render(); toast('Item saved');
     };
+    const del = document.getElementById('eb-del');
+    if (del) del.onclick = () => confirmDeleteItem(n, p);
   };
   draw();
 }
@@ -4772,6 +4934,14 @@ function bindSplitSlider(root) {
         const th = box.querySelector('[data-spl="th"]');
         if (re) re.textContent = sp.reinvest + '%';
         if (th) th.textContent = sp.takeHome + '%';
+        const madeEl = box.querySelector('[id$="-made"]');
+        const made = madeEl ? (Number(madeEl.value) || 0) : Number(box.dataset.saleamt || 0);
+        const reAmt = Math.round(made * sp.reinvest) / 100;
+        const thAmt = Math.round((made - reAmt) * 100) / 100;
+        const re$ = box.querySelector('[data-spl="re$"]');
+        const th$ = box.querySelector('[data-spl="th$"]');
+        if (re$) re$.textContent = money(reAmt);
+        if (th$) th$.textContent = money(thAmt);
       }
       save();
     };
@@ -4797,17 +4967,14 @@ function ensureLevels() {
 function tradeLevelInfo() {
   const cash = budget();
   const inv = invValue();
-  const lo = cash + Number(inv[0] || 0);
-  const hi = cash + Number(inv[1] || 0);
   const start = Number(S.money.start) || 0;
   const l1 = start > 0 ? start * 2 : 100;
   const levelOf = (v) => (v >= l1 - 1e-9 ? Math.floor(Math.log(Math.max(v, l1) / l1) / Math.log(2)) + 1 : 0);
-  const n = levelOf(lo);
-  const nHi = levelOf(hi);
+  const n = levelOf(cash);
   const prev = n <= 0 ? 0 : l1 * Math.pow(2, n - 1);
   const next = n <= 0 ? l1 : l1 * Math.pow(2, n);
-  const pct = clamp(((lo - prev) / Math.max(next - prev, 1e-9)) * 100, 0, 100);
-  return { kind: 'trade', n, nHi, lo, hi, mid: (lo + hi) / 2, cash, inv, prev, next, pct, l1, start };
+  const pct = clamp(((cash - prev) / Math.max(next - prev, 1e-9)) * 100, 0, 100);
+  return { kind: 'trade', n, nHi: n, lo: cash, hi: cash, mid: cash, cash, inv, prev, next, pct, l1, start };
 }
 function maybeAnnounceTradeLevel() {
   if (!S || !S.setupDone) return 0;
@@ -4870,50 +5037,74 @@ function expensesSinceInfo() {
 
 function moneyView() {
   ensureLevels();
-  const b = budget(), inv = invValue(), lv = tradeLevelInfo();
+  const b = budget(), lv = tradeLevelInfo();
+  const br = (typeof inventoryBreakdown === 'function') ? inventoryBreakdown() : { total: invValue(), outliers: [], counted: [] };
+  const inv = br.total || br.included || invValue();
   const profit = Number(S.money.profit) || 0;
   const invested = investmentSoFar();
   const growth = invested > 0 ? Math.round((profit / invested) * 100) : null;
   const pLo = profit + Number(inv[0] || 0), pHi = profit + Number(inv[1] || 0);
   const inclInv = (Math.abs(pHi - pLo) < 0.005) ? ((pLo >= 0 ? '+' : '') + money(pLo)) : ((pLo >= 0 && pHi >= 0) ? grng([pLo, pHi]) : rng([pLo, pHi]));
-  const miles = S.money.mileage.reduce((a, m) => a + Number(m.mi || 0), 0), fuel = S.money.mileage.reduce((a, m) => a + Number(m.fuel || 0), 0);
-  const recs = S.money.records.slice(0, 6);
   const hit = S.levels.trade.justHit;
-  const hitCard = hit ? `<div class="lvl-hit cardbox" style="margin-top:12px"><div class="lvl-hit-k">You made it to Level ${hit}!</div><div class="lvl-hit-s">Your cash plus inventory trade value doubled past the Level ${hit} mark.</div><button class="btn sm mt8" data-act="dismisslevel">Nice</button></div>` : '';
-  const highNote = (lv.nHi > lv.n) ? ` High estimate could reach Level ${lv.nHi}.` : '';
+  const hitCard = hit ? `<div class="lvl-hit cardbox" style="margin-top:12px"><div class="lvl-hit-k">You made it to Level ${hit}!</div><div class="lvl-hit-s">Your budget balance doubled past the Level ${hit} mark.</div><button class="btn sm mt8" data-act="dismisslevel">Nice</button></div>` : '';
   const levelSub = lv.n === 0
-    ? `Level 0 is the start. Level 1 is ${money(lv.l1)} — ${lv.start > 0 ? 'double your initial investment' : 'the first $100, since you started at $0'}.`
-    : `Next level at ${money(lv.next)} (double again). Cash plus inventory trade value.${highNote}`;
+    ? `Level 0 is the start. Level 1 is ${money(lv.l1)} — ${lv.start > 0 ? 'double your starting budget' : 'the first $100, since you started at $0'}.`
+    : `Next level at ${money(lv.next)} (double again). Based on your budget balance.`;
+  const showG = !!(S.ui && S.ui.showProfitGrowth);
+  const profitMain = showG
+    ? (growth == null ? '—' : ((growth >= 0 ? '+' : '') + growth + '%'))
+    : ((profit >= 0 ? '+' : '−') + money(Math.abs(profit)));
+  const profitSub = showG
+    ? ((profit >= 0 ? '+' : '−') + money(Math.abs(profit)) + ' cash profit · tap to hide %')
+    : (growth == null ? 'Tap to show growth %' : 'Tap to show growth %');
+  const chips = (br.outliers || []).map((n) => { const lab = (typeof shortItemName === 'function') ? shortItemName(n, 22) : String((n && (n.label || n.name)) || 'item'); return `<button type="button" class="inv-chip" data-act="openitem" data-id="${esc(n.id)}">+ ${esc(lab)}</button>`; }).join('');
+  const invSub = ownedNodes().length + ' items' + (br.outliers && br.outliers.length ? ' · wide ranges listed separately' : ' · tap for details');
   return `<div class="scroll"><div class="money">
     <button data-act="balbreak" style="text-align:left;width:100%"><div class="bal-k">Budget balance ${ICONS.chev}</div>
       <div class="bal-row"><div class="big">${money(b)}</div></div>
       <div class="hint">Tap to edit. Edits ask for a reason so you can keep track of your profit history.</div></button>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" data-act="payself" style="flex:1;padding:11px 0">Pay yourself</button><button class="btn sm sec" data-act="balbreak" style="flex:1;padding:11px 0">Edit budget</button></div>
     <div class="statrow">
-      <div class="stat"><div class="k"><span>Cash profit so far</span></div><div class="n">${profit >= 0 ? '+' : '−'}${money(Math.abs(profit))}</div><div class="s">Growth ${growth == null ? '—' : ((growth >= 0 ? '+' : '') + growth + '%')} vs investment</div></div>
+      <button type="button" class="stat toggle-stat" data-act="toggleprofit"><div class="k"><span>Cash profit so far</span></div><div class="n">${profitMain}</div><div class="s">${profitSub}</div></button>
       <div class="stat"><div class="k"><span>Investment so far</span></div><div class="n rng">${money(invested)}</div><div class="s">${invested ? 'Starting buying power + added funds' : 'No investment logged yet'}</div></div>
     </div>
     <div class="statrow">
       <div class="stat"><div class="k"><span>Profit incl. inventory</span></div><div class="n rng">${inclInv}</div><div class="s">Cash profit plus estimated inventory${Math.abs(pHi - pLo) >= 0.005 ? ' (a range)' : ''}</div></div>
-      <button class="stat" data-act="invbreak"><div class="k"><span>Est. inventory</span><span>${ICONS.chev}</span></div><div class="n rng">${rng(inv)}</div><div class="s">${ownedNodes().length} items you own · tap</div></button>
+      <button class="stat" data-act="invbreak"><div class="k"><span>Estimated inventory value</span><span>${ICONS.chev}</span></div><div class="n rng">${rng(inv)}</div><div class="s">${invSub}</div></button>
     </div>
+    ${chips ? `<div class="inv-outliers">${chips}</div>` : ''}
     ${(() => { const ex = expensesSinceInfo(); return `<div class="statrow">
-      <div class="stat" id="expenses-stat"><div class="k"><span>Expenses</span></div><div class="n rng">${money2(ex.total)}</div><div class="s">Since ${esc(ex.pretty)} · Avg per month ${ex.avgReady ? money2(ex.avg) : '—'}</div></div>
+      <button type="button" class="stat exp-link" id="expenses-stat" data-act="opencosts"><div class="k"><span>Expenses</span><span>${ICONS.chev}</span></div><div class="n rng">${money2(ex.total)}</div><div class="s">Since ${esc(ex.pretty)} · Avg per month ${ex.avgReady ? money2(ex.avg) : '—'} · tap</div></button>
     </div>`; })()}
     ${hitCard}
-    <div class="cardbox level-card" style="margin-top:12px"><div class="phase-top"><span>Trade value · Level ${lv.n}</span><span class="k">${money(Math.max(0, lv.lo - lv.prev))} of ${money(lv.next - lv.prev)}</span></div>
-      <div class="pbar"><i style="width:${lv.pct}%"></i></div><div class="phase-sub">${levelSub} Progress uses cash plus the low inventory estimate.</div></div>
-    <div class="cardbox" style="margin-top:12px"><div class="mh"><span class="k">Mileage &amp; gas</span><span class="note">${miles.toFixed(1)} mi · ${money2(fuel)} fuel</span></div>
-      <div class="mt8">${S.money.mileage.map((m) => {
-        const vehs = tripVehicles(m);
-        const icons = vehs.map((name) => `<button type="button" class="mveh" data-act="vehname" data-name="${esc(name)}" aria-label="${esc(name)}">${vehIcon(vehicleIsRental(name), 28)}</button>`).join('');
-        return `<div class="mrow">${icons}<span class="em">${m.em}</span><div class="what"><div class="a">${esc(m.what)}</div><div class="b">${esc(m.date)}${m.estimate ? ' · estimate' : ''}</div></div><div class="nums"><div class="mi2">${Number(m.mi).toFixed(1)} mi</div><div class="fuel">${money2(m.fuel)}${m.rental ? ' · rental ' + money2(m.rental) : (m.biz ? ' · biz ' + money2(m.biz) : '')}</div></div></div>`;
-      }).join('') || '<div class="muted small">No trips yet. Start a journey from Chats › Finalize.</div>'}</div></div>
-    ${typeof costsSummaryHTML === 'function' ? costsSummaryHTML() : ''}
-    ${typeof splitEditorHTML === 'function' ? `<div class="cardbox" id="money-split" style="margin-top:12px"><div class="mh"><span class="k">When you sell</span></div>${splitEditorHTML('mo')}</div>` : ''}
-    <div class="cardbox" style="margin-top:12px"><div class="mh"><span class="k">Records</span><span class="note">Kept for your books</span></div>
-      <div class="hist mt8">${recs.map((r) => `<div class="hr"><div>${esc(r.kind)}<small>${esc(r.note || '')} · ${esc(r.date)}</small></div><b>${r.amt < 0 ? '−' : ''}${money(Math.abs(r.amt))}</b></div>`).join('') || '<div class="muted small">Pay-yourself, budget edits and purchases show up here.</div>'}</div></div>
+    <div class="cardbox level-card" style="margin-top:12px"><div class="phase-top"><span>Level ${lv.n}</span><span class="k">${money(Math.max(0, lv.lo - lv.prev))} of ${money(lv.next - lv.prev)}</span></div>
+      <div class="pbar"><i style="width:${lv.pct}%"></i></div><div class="phase-sub">${levelSub}</div></div>
+    <button type="button" class="btn sec mt12 recs-link" data-act="openrecords">Records</button>
   </div></div>`;
+}
+
+function saleSplitHTML(prefix, amount) {
+  const sp = moneySplit();
+  const made = Math.max(0, Number(amount) || 0);
+  const reAmt = Math.round(made * sp.reinvest) / 100;
+  const thAmt = Math.round((made - reAmt) * 100) / 100;
+  return `<div class="split" data-splitbox="${prefix}" data-saleamt="${made}">
+      <div class="lab">You made</div>
+      <div class="field amt-mini" style="width:auto;max-width:200px"><span>$</span><input id="${prefix}-made" inputmode="decimal" value="${made || ''}" placeholder="0"></div>
+      <div class="splith"><span>Reinvest <b data-spl="re">${sp.reinvest}%</b> · <b data-spl="re$">${money(reAmt)}</b></span><span>Take-home <b data-spl="th">${sp.takeHome}%</b> · <b data-spl="th$">${money(thAmt)}</b></span></div>
+      <input type="range" class="rng" data-split="${prefix}" min="0" max="100" step="5" value="${sp.reinvest}" style="--p:${sp.reinvest}%">
+    </div>`;
+}
+
+function openRecordsPage() {
+  const recs = (S.money && S.money.records) || [];
+  const body = `<div class="page records-page"><div class="safe-top"></div>
+    <div class="pghdr"><button class="back" data-act="closerecords">‹</button><div class="tt"><b>Records</b><span>Kept for your books</span></div></div>
+    <div class="scroll" style="padding:12px 16px 28px">
+      <div class="hist">${recs.map((r) => `<div class="hr"><div>${esc(r.kind)}<small>${esc(r.note || '')} · ${esc(r.date)}</small></div><b>${r.amt < 0 ? '−' : ''}${money(Math.abs(r.amt))}</b></div>`).join('') || '<div class="muted small">Pay-yourself, budget edits and purchases show up here.</div>'}</div>
+    </div></div>`;
+  const page = document.getElementById('page');
+  if (page) page.innerHTML = body;
 }
 
 function setBudgetTotal(v, why) {
@@ -5465,14 +5656,14 @@ function openCostsPage() {
   const list = (S.money.costs || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const rows = expenseRows().slice(0, 12);
   const body = `<div class="page costs-page"><div class="safe-top"></div>
-    <div class="pghdr"><button class="back" data-cost="back">‹</button><div class="tt"><b>Recurring costs</b><span>Business expenses for your tax records</span></div></div>
+    <div class="pghdr"><button class="back" data-cost="back">‹</button><div class="tt"><b>Expenses</b><span>Business expenses for your tax records</span></div></div>
     <div class="scroll" style="padding:12px 16px 28px">
       <div class="statrow">
         <div class="stat"><div class="k"><span>This month paid</span></div><div class="n">${money2(t.monthPaid)}</div><div class="s">${money2(t.monthExpected)} expected</div></div>
         <div class="stat"><div class="k"><span>${t.year} paid</span></div><div class="n">${money2(t.ytdPaid)}</div><div class="s">${t.due ? money2(t.due) + ' still due' : money2(t.ytdExpected) + ' expected'}</div></div>
       </div>
       ${cats.length ? `<div class="cardbox mt12"><div class="mh"><span class="k">By tax category · ${t.year}</span></div><div class="hist mt8">${cats.map(([k, v]) => `<div class="hr"><div>${esc(k)}<small>${money2(v.expected)} expected</small></div><b>${money2(v.paid)}</b></div>`).join('')}</div></div>` : ''}
-      <div class="mh mt12"><span class="k">Your costs</span><button class="chip" id="cost-add-btn" data-cost="add">＋ Add a cost</button></div>
+      <div class="mh mt12"><span class="k">Your costs</span><button class="chip" id="cost-add-btn" data-cost="add">＋ Add expense</button></div>
       <div class="sh">Each period is auto-logged as a business expense. Log what you actually paid if it differs.</div>
       ${list.map((c) => {
         const last = (c.payments || []).slice().sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
@@ -5485,7 +5676,13 @@ function openCostsPage() {
           <div class="nums"><div class="mi2">${money2(c.amount)}</div><div class="fuel">${esc(c.taxCategory || taxForCategory(c.category))}</div></div>
         </div>`;
       }).join('') || '<div class="muted small mt8">No recurring costs yet. Add storage, a vehicle rental, or another expense.</div>'}
-      <div class="mh mt12"><span class="k">Logged expenses</span><button class="chip" data-cost="csv">Export CSV</button></div>
+      <div class="mh mt12"><span class="k">Mileage &amp; gas</span></div>
+      <div class="mt8">${((S.money.mileage)||[]).map((m) => {
+        const vehs = typeof tripVehicles === 'function' ? tripVehicles(m) : (m.vehicles||[]);
+        const icons = vehs.map((name) => `<button type="button" class="mveh" data-act="vehname" data-name="${esc(name)}" aria-label="${esc(name)}">${typeof vehIcon === 'function' ? vehIcon(typeof vehicleIsRental === 'function' && vehicleIsRental(name), 28) : ''}</button>`).join('');
+        return `<div class="mrow">${icons}<span class="em">${m.em || ''}</span><div class="what"><div class="a">${esc(m.what)}</div><div class="b">${esc(m.date)}${m.estimate ? ' · estimate' : ''}</div></div><div class="nums"><div class="mi2">${Number(m.mi).toFixed(1)} mi</div><div class="fuel">${money2(m.fuel)}${m.rental ? ' · rental ' + money2(m.rental) : (m.biz ? ' · biz ' + money2(m.biz) : '')}</div></div></div>`;
+      }).join('') || '<div class="muted small">No trips yet. Start a journey from Finalize.</div>'}
+      <div class="mh mt12"><span class="k">Logged expenses</span><button class="chip" data-cost="add">＋ Add expense</button><button class="chip" data-cost="csv">Export CSV</button></div>
       <div class="hist">${rows.map((r) => `<div class="hr"><div>${esc(r.name)}<small>${esc(prettyISODate(r.date) || r.date)} · ${esc(r.taxCategory)}${r.paid ? (r.actual != null && r.actual !== r.expected ? ' · paid ' + money2(r.actual) : ' · paid') : ' · expected ' + money2(r.expected)}</small></div><b>${money2(r.actual != null ? r.actual : r.expected)}</b></div>`).join('') || '<div class="muted small">Nothing logged yet.</div>'}</div>
     </div>
   </div>`;
@@ -5498,14 +5695,15 @@ function costFormSheet(id) {
   const freq = (c && c.frequency) || 'monthly';
   const cat = (c && c.category) || 'storage';
   const pays = ((c && c.payments) || []).slice().sort((a, b) => String(b.period).localeCompare(String(a.period)));
-  openSheet(`<div class="sh-t">${c ? 'Edit cost' : 'Add a recurring cost'}</div>
+  openSheet(`<div class="sh-t">${c ? 'Edit expense' : 'Add expense'}</div>
     <div class="sh-s">Logged as a business expense for taxes. Not taken out of your budget unless you record that separately.</div>
     <div class="lab">Name</div><div class="field"><input id="c-name" placeholder="e.g. Storage Star unit 2110" value="${esc((c && c.name) || '')}"></div>
     <div class="lab mt8">Category</div>
     <div class="chips">${COST_CATS.map((x) => `<button type="button" class="chip ${cat === x.id ? 'on' : ''}" data-cf="cat" data-v="${x.id}">${esc(x.label)}</button>`).join('')}</div>
     <div class="lab mt8">Amount</div>
     <div class="field amt-mini" style="width:auto;max-width:200px"><span>$</span><input id="c-amt" inputmode="decimal" placeholder="0.00" value="${c ? esc(String(c.amount)) : ''}"></div>
-    <div class="lab mt8">Frequency</div>
+    <label class="veh-check mt8"><input type="checkbox" id="c-recurring" ${freq !== 'once' || c ? 'checked' : ''}><span>This is a recurring expense</span></label>
+    <div class="lab mt8" id="c-freq-lab">Frequency</div>
     <div class="chips">${COST_FREQ.map((x) => `<button type="button" class="chip ${freq === x.id ? 'on' : ''}" data-cf="freq" data-v="${x.id}">${esc(x.label)}</button>`).join('')}</div>
     <div class="row2 mt8"><div class="field"><span class="small muted">Start</span><input id="c-start" type="date" value="${esc((c && c.start) || chicagoISODate())}"></div>
       <div class="field"><span class="small muted">End (optional)</span><input id="c-end" type="date" value="${esc((c && c.end) || '')}"></div></div>
@@ -5530,7 +5728,7 @@ function costFormSheet(id) {
       name: $('#c-name').value,
       category: (($('#overlay [data-cf="cat"].on') || {}).dataset || {}).v || 'other',
       amount: $('#c-amt').value,
-      frequency: (($('#overlay [data-cf="freq"].on') || {}).dataset || {}).v || 'monthly',
+      frequency: (($('#c-recurring') || {}).checked ? ((($('#overlay [data-cf="freq"].on') || {}).dataset || {}).v || 'monthly') : 'once'),
       start: $('#c-start').value,
       end: $('#c-end').value,
       note: $('#c-note').value,
@@ -5709,12 +5907,12 @@ const PLAT_CONNECT = {
   facebook: {
     how: 'Meta does not give regular apps a Marketplace listings or messaging API. The Graph API has no Marketplace search. Meta’s Content Library API is for approved researchers only. Catalog/partner APIs are for posting inventory you already own, not reading other people’s listings.',
     login: 'Facebook Login would not grant Marketplace access. A real connection would need a Meta partner program, which is rarely granted for this use.',
-    will: ['Show you sample Marketplace-style listings in this playtest', 'Keep a “connected as” label so we can design the account state', 'Respect the messaging permissions you set'],
-    wont: ['Use Facebook Login as if it unlocked Marketplace', 'Automate your Facebook session or store your password', 'Message sellers on Facebook in this playtest', 'Scrape Marketplace'],
+    will: ['Show Marketplace-style listings from your agent', 'Keep a “connected as” label so we can design the account state', 'Respect the messaging permissions you set'],
+    wont: ['Use Facebook Login as if it unlocked Marketplace', 'Automate your Facebook session or store your password', 'Message sellers on Facebook without your tap', 'Scrape Marketplace'],
   },
   craigslist: {
     how: 'Craigslist has no official third-party listings or messaging API. Their terms prohibit robots, scraping, automated posting, and unsolicited commercial email. There is no sanctioned integration path for a flipping bot today.',
-    login: 'There is nothing official to sign into. A browser session would violate the terms. This playtest only pretends you “connected” so we can design the screens.',
+    login: 'There is nothing official to sign into. A browser session would violate the terms. Your agent signs in on its own browser. Paperflip never stores your marketplace password.',
     will: ['Show sample Craigslist-style listings here', 'Let you practice area, categories, and message permissions'],
     wont: ['Post, email, or scrape Craigslist', 'Automate the email-relay or the posting form', 'Ask for a Craigslist password', 'Claim this is allowed in a real product'],
   },
@@ -5727,8 +5925,8 @@ const PLAT_CONNECT = {
   mercari: {
     how: 'Mercari US has no public, self-serve developer API for browsing listings or messaging sellers. Integrations are limited to approved partners (shipping, payments). Mercari’s terms ban scrapers and other automated access. (Mercari Shops APIs are a separate Japan merchant product.)',
     login: 'A real connection would be a partner agreement, not a password typed into Paperflip.',
-    will: ['Show sample Mercari-style listings in this playtest', 'Keep connection status and your area/categories'],
-    wont: ['Call a hidden Mercari API or scrape the site', 'Ask for your Mercari password', 'Message sellers in this playtest'],
+    will: ['Show Mercari-style listings from your agent', 'Keep connection status and your area/categories'],
+    wont: ['Call a hidden Mercari API or scrape the site', 'Ask for your Mercari password', 'Message sellers without your tap'],
   },
   nextdoor: {
     how: 'Nextdoor has a beta Search API (case-by-case approval, OAuth client credentials) that can return For Sale & Free listings by lat/lon, radius, and keyword — typically last 7 days. There is no public API for a neighbor to send marketplace messages as themselves. A Publish API exists for posting your own content after a user links their Nextdoor account.',
@@ -5739,7 +5937,7 @@ const PLAT_CONNECT = {
   other: {
     how: 'A custom platform has no built-in connector. We’d design a manual path first (you paste listings or we open a checklist), and only add automation if that platform has an official API and terms that allow it.',
     login: 'Simulated only — no password, no real session.',
-    will: ['Remember the name, area, and permissions you set', 'Show sample listings so we can design the feed'],
+    will: ['Remember the name, area, and permissions you set', 'Show listings from your agent'],
     wont: ['Guess at an unofficial API', 'Store a password', 'Contact any real site'],
   },
 };
@@ -5814,29 +6012,32 @@ function marketsBlock() {
       <div class="pe">${cat.emoji}</div>
       <div class="pm">
         <div class="pt"><span>${esc(platName(p))}</span><span class="pstat ${st.cls}">${st.l}</span></div>
-        <div class="ps">${p.status === 'waiting-agent' ? 'Your agent signs in on its own browser' : 'Connected as ' + esc(p.handle || 'you (playtest)')}${p.connectedAt ? ' · ' + shortDate(new Date(p.connectedAt)) : ''}</div>
+        <div class="ps">${p.status === 'waiting-agent' ? 'Your agent signs in on its own browser' : 'Connected as ' + esc(p.handle || 'you')}${p.connectedAt ? ' · ' + shortDate(new Date(p.connectedAt)) : ''}</div>
         <div class="ps">Handled by ${esc(platAgentText(p))}${p.actionId ? ' · ' + actionChip(p.actionId) : ''}</div>
         <div class="ps">${esc(area)}</div>
         <div class="ps">${esc((p.categories || []).join(', ') || 'All categories')} · ${esc(permL)}</div>
         <div class="pacts">
           ${p.status === 'paused' ? `<button class="chip" data-act="platstatus" data-id="${p.uid}" data-v="connected">Resume</button>` : `<button class="chip" data-act="platstatus" data-id="${p.uid}" data-v="paused">Pause</button>`}
-          ${p.status === 'needs-relogin' ? `<button class="chip" data-act="platrelogin" data-id="${p.uid}">Re-login</button>` : isReal() ? `<button class="chip" data-act="platrelogin" data-id="${p.uid}">Ask agent to re-check login</button>` : `<button class="chip dash" data-act="platstatus" data-id="${p.uid}" data-v="needs-relogin">Simulate expired session</button>`}
+          ${p.status === 'needs-relogin' ? `<button class="chip" data-act="platrelogin" data-id="${p.uid}">Re-login</button>` : isReal() ? `<button class="chip" data-act="platrelogin" data-id="${p.uid}">Ask agent to re-check login</button>` : `<button class="chip dash" data-act="platstatus" data-id="${p.uid}" data-v="needs-relogin">Ask agent to re-check login</button>`}
           <button class="chip" data-act="platagent" data-id="${p.uid}">Change agent</button>
           <button class="chip" data-act="platdisc" data-id="${p.uid}" style="color:var(--bad)">Disconnect</button>
         </div>
       </div>
     </div>`;
-  }).join('') || '<div class="sh mt8">No platforms connected yet. Add one to see how a real integration would be designed — this playtest never contacts a real marketplace.</div>';
+  }).join('') || '<div class="sh mt8">No platforms connected yet. Add one to see how a real integration would be designed — your agent signs in and contacts the marketplace for you.</div>';
+  const marketNames = Object.keys((S.settings && S.settings.markets) || { 'Facebook Marketplace': false, OfferUp: false, Craigslist: false, eBay: false, Mercari: false, Nextdoor: false });
+  const toggles = marketNames.map((k) => `<div class="trow"><span>${esc(k)}</span><button type="button" class="toggle sm ${S.settings.markets && S.settings.markets[k] ? 'on' : ''}" data-act="market" data-v="${esc(k)}"><i></i></button></div>`).join('');
   return `<div class="sblock" id="markets"><div class="lh"><span class="k">Marketplaces</span></div>
+    ${toggles}
     ${cards}
-    <button class="addrow" data-act="addplat">＋ Add platform</button>
-    <div class="sh">${isReal() ? 'Paperflip never contacts a marketplace and never asks for a password. Your own agent signs in on its own browser and acts at a human pace.' : 'Sample app: no real marketplace is contacted, and we never ask for a password.'}</div></div>`;
+    <button class="addrow mt8" data-act="addplat">＋ Add platform</button>
+    <div class="sh">${isReal() ? 'Paperflip never contacts a marketplace and never asks for a password. Your own agent signs in on its own browser and acts at a human pace.' : 'Paperflip never contacts a marketplace and never asks for a password. Your own agent signs in on its own browser and acts at a human pace.'}</div></div>`;
 }
 
 function openPlatformWizard(prepick, opts) {
   PW = {
-    step: 0, pick: null, custom: '', handle: 'You (playtest)', signed: false,
-    area: (S.settings && S.settings.home) || 'Sampletown · ZIP 12345',
+    step: 0, pick: null, custom: '', handle: 'You', signed: false,
+    area: (S.settings && S.settings.home && !/sampletown/i.test(S.settings.home) ? S.settings.home : '') || '',
     radius: (S.settings && S.settings.radius) || 15,
     cats: Object.fromEntries(Object.keys((S.settings && S.settings.niches) || {}).map((k) => [k, !!(S.settings.niches || {})[k]])),
     questionOpeners: true, priceNeedsTap: true, agentKind: 'main', agentName: '', agentHandle: '',
@@ -5879,7 +6080,7 @@ function drawPlatWiz() {
     body = `<div class="cnote">${bird(44)}<div class="speech"><div class="tail l"></div><div class="t">No password, ever</div><p>In a real product you'd approve access on ${esc(displayPickName())}'s own page. Here we only simulate a “Connected as” state so we can design the rest.</p></div></div>
       <div class="lab">Show connected as</div>
       <div class="field"><input id="pw-handle" value="${esc(PW.handle)}" placeholder="A name or username to show" autocomplete="off"></div>
-      ${PW.signed ? `<div class="wnote">${bird(28)}<span>Connected as <b>${esc(PW.handle)}</b> · simulated, not a real login.</span></div>` : `<button class="btn mt12" data-pw="signin">Simulate connect</button>`}`;
+      ${PW.signed ? `<div class="wnote">${bird(28)}<span>Your agent will connect after you add this platform.</span></div>` : `<button class="btn mt12" data-pw="signin">My agent will sign in</button>`}`;
   } else if (i === 3) {
     body = `<div class="lab">Search area</div><div class="field"><input id="pw-area" value="${esc(PW.area)}"></div>
       <div class="lab">Radius · <span id="pw-rv">${PW.radius} mi</span></div>
@@ -5888,7 +6089,7 @@ function drawPlatWiz() {
       <div class="lab">Categories to watch</div>
       <div class="chips">${Object.entries(PW.cats).map(([k, v]) => `<button class="chip ${v ? 'on' : ''}" data-pw="cat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
   } else if (i === 4) {
-    body = `<div class="cnote">${bird(36)}<div class="speech"><div class="tail l"></div><p>${real ? `Your agent follows these rules on ${esc(displayPickName())}. It never offers a price you didn't tap.` : `These rules apply only if a real, allowed messaging API exists for ${esc(displayPickName())}. In this playtest, no message is sent.`}</p></div></div>
+    body = `<div class="cnote">${bird(36)}<div class="speech"><div class="tail l"></div><p>${real ? `Your agent follows these rules on ${esc(displayPickName())}. It never offers a price you didn't tap.` : `These rules apply only if a real, allowed messaging API exists for ${esc(displayPickName())}. No message is sent until you Activate and confirm.`}</p></div></div>
       <button class="trow" style="width:100%;text-align:left" data-pw="qo"><span>Bots may send question-only openers</span><span class="toggle sm ${PW.questionOpeners ? 'on' : ''}"><i></i></span></button>
       <div class="sh">“Hi, is this still available?” — no price, no pressure. Off by default on some platforms if their terms are strict; you choose.</div>
       <button class="trow" style="width:100%;text-align:left" data-pw="price"><span>Need my tap for any price</span><span class="toggle sm ${PW.priceNeedsTap ? 'on' : ''}"><i></i></span></button>
@@ -5974,7 +6175,7 @@ function finishPlatform() {
     displayName: displayPickName(),
     connectedAt: new Date().toISOString(),
     status: isReal() ? 'waiting-agent' : 'connected',
-    handle: PW.handle || (isReal() ? '' : 'You (playtest)'),
+    handle: PW.handle || (isReal() ? '' : 'You'),
     agent: PW.agentKind === 'named' && (PW.agentName || '').trim() ? { kind: 'named', name: PW.agentName.trim(), handle: (PW.agentHandle || '').trim() } : { kind: 'main' },
     area: { label: PW.area, radius: PW.radius },
     categories: Object.entries(PW.cats).filter(([, v]) => v).map(([k]) => k),
@@ -6014,14 +6215,14 @@ function platformAct(act, el) {
     const p = S.platforms.find((x) => x.uid === el.dataset.id); if (!p) return true;
     if (isReal()) { const a = platQueue(p, 'platform_relogin', `Re-check ${p.displayName} login`); if (a) p.actionId = a.id; save(); render(); toast('Queued · your agent checks the login in its own browser'); return true; }
     openSheet(`<div class="cnote">${bird(44)}<div class="speech"><div class="tail l"></div><div class="t">Simulated re-login</div><p>A real ${esc(p.displayName)} reconnect would happen on their site with OAuth or a session cookie — never a password in Paperflip.</p></div></div>
-      <div class="wnote mt12">${bird(28)}<span>Reconnected as <b>${esc(p.handle)}</b> (still a playtest).</span></div>
+      <div class="wnote mt12">${bird(28)}<span>Reconnected as <b>${esc(p.handle)}</b>  .</span></div>
       <button class="btn" id="pw-reok">Done</button>`);
     $('#pw-reok').onclick = () => { p.status = 'connected'; closeOverlay(true); save(); render(); toast('Session restored · simulated'); };
     return true;
   }
   if (act === 'platdisc') {
     const p = S.platforms.find((x) => x.uid === el.dataset.id); if (!p) return true;
-    if (!confirm('Disconnect ' + p.displayName + (isReal() ? '? Your agent will stop using it.' : '? This playtest will forget the simulated connection.'))) return true;
+    if (!confirm('Disconnect ' + p.displayName + (isReal() ? '? Your agent will stop using it.' : '? Your agent will stop using it.'))) return true;
     platQueue(p, 'platform_disconnect', `Disconnect ${p.displayName}`);
     S.platforms = S.platforms.filter((x) => x.uid !== p.uid); save(); render(); toast(p.displayName + ' disconnected'); return true;
   }
@@ -6116,75 +6317,93 @@ function nichesSettingsHTML() {
   const mine = Object.keys(niches).filter((k) => niches[k]);
   const ideas = (typeof NICHE_IDEAS !== 'undefined' ? NICHE_IDEAS : []).filter((k) => !niches[k]);
   const wish = s.seeking || [];
-  const nichesCopy = (typeof WIZ_BUBBLES !== 'undefined' && WIZ_BUBBLES.niches) || 'Niches are the kinds of things you like to flip — you add your own. Pick a few, or skip; I will still show you deals.';
-  const wishCopy = (typeof WIZ_BUBBLES !== 'undefined' && WIZ_BUBBLES.wishlist) || 'A wishlist is stuff you\'d like to use for a while, then trade or sell again later, or trade it back out for something better.';
   return `<div class="sblock" id="niches-settings">
-    <div class="lh"><span class="k">Niches</span></div>
-    <div class="cnote mt8">${typeof bird === 'function' ? bird(36) : ''}<div class="speech"><div class="tail l"></div><p>${esc(nichesCopy)}</p></div></div>
+    <div class="lh"><span class="k">Niche focus</span></div>
     <div class="chips mt8" id="st-niche-list">${mine.map((k) => `<button type="button" class="chip on" data-act="delniche" data-v="${esc(k)}">${esc(k)} ×</button>`).join('') || '<span class="muted small">No niches yet. Add your own.</span>'}</div>
     <div class="field mt8"><input id="st-niche" placeholder="Add a niche, e.g. Tools"><button class="add" data-act="addniche">Add</button></div>
     ${ideas.length ? `<div class="small muted mt8">Ideas</div><div class="chips mt8">${ideas.map((k) => `<button type="button" class="chip dash" data-act="addniche" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}
     <div class="lh mt12" id="seeking"><span class="lab" style="margin:0">Wishlist / Seeking</span></div>
-    <div class="cnote mt8">${typeof bird === 'function' ? bird(36) : ''}<div class="speech"><div class="tail l"></div><p>${esc(wishCopy)}</p></div></div>
     <div class="chips">${wish.length ? wish.map((k, i) => `<button class="chip blue" data-act="delseek" data-i="${i}">${esc(seekingName(k))} ×</button>`).join('') : '<span class="muted small">Nothing on your wishlist yet.</span>'}</div>
     <div class="field mt8 wish-add"><input id="seekin" placeholder="Add a wishlist item"><button class="add" data-act="addseek">Add</button></div>
+  </div>`;
+}
+
+function searchParamsHTML() {
+  const s = S.settings;
+  if (typeof ensureItemCap === 'function') ensureItemCap();
+  const capOn = !!s.itemCapOn;
+  const bp = (typeof buyingPowerAmt === 'function' ? buyingPowerAmt() : Number(S.money.start) || 0);
+  const capn = Number(s.itemCapUsd) || Math.max(1, Math.round(bp / 2) || 50);
+  const mx = Math.max(bp, capn, 100);
+  const stops = (typeof sizeLimitStops === 'function') ? sizeLimitStops() : [{ label: 'Pocket/Backpack' }];
+  const stopI = Math.max(0, Math.min(stops.length - 1, Number(s.itemLimitStop) || 0));
+  const cur = stops[stopI] || stops[0];
+  const notice = (typeof tighterConstraintNotice === 'function') ? tighterConstraintNotice() : null;
+  const pct = Math.max(1, Math.min(100, Number(s.maxCashOfferPct) || 50));
+  return `<div class="sblock" id="search-params">
+    <div class="lh"><span class="k">Search parameters</span></div>
+    ${nichesSettingsHTML()}
+    <div class="lab mt12">Additional search parameters</div>
+    <div class="lh mt12"><span class="k">Listing age</span><span class="v" id="v-age">Up to ${AGE_STOPS[s.age]}</span></div>
+    <div class="sh">Only show listings posted within</div>
+    ${slider('age', 4, s.age)}<div id="st-age">${stopsHTML(AGE_STOPS, s.age)}</div>
+
+    <div class="sblock ${s.itemLimitOn ? '' : 'off'}" id="item-limit" style="padding:0;border:0;box-shadow:none;background:none">
+      <div class="lh"><span class="k">Limit item size</span><button class="toggle sm ${s.itemLimitOn ? 'on' : ''}" data-act="itemlimit"><i></i></button></div>
+      <div class="sh">Bots ignore items over this size.</div>
+      ${s.itemLimitOn ? `${slider('sizestop', Math.max(0, stops.length - 1), stopI)}
+        <div class="stops" id="st-sizestop">${stops.map((x, j) => `<span class="${j === stopI ? 'hi' : ''}">${esc(x.label)}</span>`).join('')}</div>
+        <div class="v" id="v-size">${esc(cur.label)}${cur.inches ? ' · up to ' + cur.inches.depth + '×' + cur.inches.width + '×' + cur.inches.height + ' in' : ''}</div>
+        ${notice ? `<div class="limit-note mt8" id="limit-note">${esc(notice)} <button type="button" class="chip" data-act="ignorelimit">Tap to ignore</button></div>` : ''}` : ''}
+    </div>
+
+    ${`<div class="sblock ${capOn ? '' : 'off'}" style="padding:0;border:0;box-shadow:none;background:none"><div class="lh"><span class="k">Per-item price cap</span><button class="toggle sm ${capOn ? 'on' : ''}" data-act="capon"><i></i></button></div>
+      <div class="sh">${capOn ? `Skip anything asking over <b id="v-cap">$${capn}</b> · buying power is ${money(bp)}` : 'Off · buying power still applies'}</div>
+      ${capOn ? `<input type="range" class="rng" data-rng="itemcapusd" min="1" max="${mx}" step="1" value="${capn}" style="--p:${((capn - 1) / Math.max(1, mx - 1)) * 100}%">` : ''}</div>`}
+
+    <div class="lh mt12"><span class="k">Max per cash offer</span><span class="v" id="v-pct">${pct}%</span></div>
+    <div class="pct-ends"><span>More trades</span><span>Bigger trades</span></div>
+    <input type="range" class="rng" data-rng="maxcashpct" min="1" max="100" step="1" value="${pct}" style="--p:${((pct - 1) / 99) * 100}%">
+    <div class="pct-ticks"><span>1%</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+    <div class="sh" id="sh-pct">= ${money(budget() * pct / 100)} with your current ${money(budget())}</div>
   </div>`;
 }
 
 function settingsView() {
   const s = S.settings;
   const th = ['light', 'dark', 'system'];
+  const deal = s.defaultDealType === 'cash' ? 'cash' : 'trade';
   return `<div class="scroll"><div class="settings">${bridgeSettingsHTML()}
-    <div class="sblock"><div class="lh"><span class="k">Meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
-      <div class="sh">${s.availabilitySet ? 'Bots share these hours with sellers. Edit each day below.' : "Off: I'll ask each morning and on each deal."}</div>
+    <div class="sblock" id="default-deal"><div class="lh"><span class="k">Default deal type</span></div>
+      <div class="seg2 mt8">
+        <button class="${deal === 'cash' ? 'on' : ''}" data-act="dealtype" data-v="cash">Cash</button>
+        <button class="${deal === 'trade' ? 'on' : ''}" data-act="dealtype" data-v="trade">Trade</button>
+      </div>
+    </div>
+    ${typeof marketsBlock === 'function' ? marketsBlock() : ''}
+    ${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('st-') : ''}
+    <div class="sblock" id="home-storage">${typeof placesFormHTML === 'function' ? placesFormHTML('st', ['origin', 'places']) : ''}</div>
+    <div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
+      <div class="sh">${s.availabilitySet ? 'Bots offer only the next couple of days from this schedule, unless a seller is out of town until a later date — then they can refer to the rest of the schedule. Edit each day below.' : "Off: I'll ask each morning and on each deal."}</div>
       ${s.availabilitySet ? ((typeof ensureDayHours === 'function' ? ensureDayHours() : null), (DAY_LABELS || ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']).map((name, i) => `
         <div class="day-row">
           <label class="veh-check"><input type="checkbox" data-dayon="${i}" ${s.days[i] ? 'checked' : ''}><span>${esc(name)}</span></label>
-          <div class="field"><input data-dayh="${i}" placeholder="e.g. 5–8 PM" value="${esc((s.dayHours && s.dayHours[i]) || '')}" ${s.days[i] ? '' : 'disabled'}></div>
+          <div class="field day-hours"><input data-dayh="${i}" placeholder="e.g. 5–8 PM" value="${esc((s.dayHours && s.dayHours[i]) || '')}" ${s.days[i] ? '' : 'disabled'}></div>
         </div>`).join('')) : ''}</div>
-
-    <div class="sblock" id="home-storage">${typeof placesFormHTML === 'function' ? placesFormHTML('st') : homeStorageHTML('st')}</div>
-
-    <div class="sblock"><div class="lh"><span class="k">Listing age</span><span class="v" id="v-age">Up to ${AGE_STOPS[s.age]}</span></div><div class="sh">Only show listings posted within</div>
-      ${slider('age', 4, s.age)}<div id="st-age">${stopsHTML(AGE_STOPS, s.age)}</div></div>
-
-    <div class="sblock ${s.itemLimitOn ? '' : 'off'}" id="item-limit"><div class="lh"><span class="k">Limit item size</span><button class="toggle sm ${s.itemLimitOn ? 'on' : ''}" data-act="itemlimit"><i></i></button></div>
-      <div class="sh">Optional filter for any reason — a backpack, a tight stairwell, or just “nothing bigger than this.” When it's on, bots also skip items over this size. Cargo space and storage unit size still apply, and the tighter limit wins.</div>
-      <div class="v" id="v-size">${s.itemLimitOn ? (((s.itemLimitIn||{}).depth && (s.itemLimitIn||{}).width && (s.itemLimitIn||{}).height) ? `Up to ${(s.itemLimitIn||{}).depth}×${(s.itemLimitIn||{}).width}×${(s.itemLimitIn||{}).height} in` : 'Set a size') : 'Off · cargo and storage still apply'}</div>
-      ${s.itemLimitOn ? `<div class="row3 mt8">
-        <div class="field"><input data-limit="depth" inputmode="decimal" placeholder="Depth" value="${esc((s.itemLimitIn&&s.itemLimitIn.depth) || '')}"><span class="small muted">in</span></div>
-        <div class="field"><input data-limit="width" inputmode="decimal" placeholder="Width" value="${esc((s.itemLimitIn&&s.itemLimitIn.width) || '')}"><span class="small muted">in</span></div>
-        <div class="field"><input data-limit="height" inputmode="decimal" placeholder="Height" value="${esc((s.itemLimitIn&&s.itemLimitIn.height) || '')}"><span class="small muted">in</span></div>
-      </div>
-      <div class="small muted mt8">Or pick a cube size</div>
-      ${slider('size', 4, s.size == null ? 1 : s.size)}<div id="st-size">${stopsHTML(SIZE_STOPS, s.size == null ? 1 : s.size)}</div>` : ''}</div>
-
-    ${(() => { if (typeof ensureItemCap === 'function') ensureItemCap(); const capOn = !!s.itemCapOn; const bp = (typeof buyingPowerAmt === 'function' ? buyingPowerAmt() : Number(S.money.start) || 0); const capn = Number(s.itemCapUsd) || Math.max(1, Math.round(bp / 2) || 50); const mx = Math.max(bp, capn, 100); return `<div class="sblock ${capOn ? '' : 'off'}"><div class="lh"><span class="k">Per-item price cap</span><button class="toggle sm ${capOn ? 'on' : ''}" data-act="capon"><i></i></button></div>
-      <div class="sh">${capOn ? `Skip anything asking over <b id="v-cap">$${capn}</b> · buying power is ${money(bp)}` : 'Off · buying power and budget % below still apply'}</div>
-      ${capOn ? `<input type="range" class="rng" data-rng="itemcapusd" min="1" max="${mx}" step="1" value="${capn}" style="--p:${((capn - 1) / Math.max(1, mx - 1)) * 100}%">` : ''}</div>`; })()}
-
-    <div class="sblock"><div class="lh"><span class="k">Max per cash offer</span><span class="v" id="v-pct">${PCT_STOPS[s.pct]}% of budget</span></div><div class="sh" id="sh-pct">= ${money(budget() * PCT_STOPS[s.pct] / 100)} with your current ${money(budget())}</div>
-      ${slider('pct', PCT_STOPS.length - 1, s.pct)}<div id="st-pct">${stopsHTML(PCT_STOPS, s.pct, (x) => x + '%')}</div></div>
-
-    ${nichesSettingsHTML()}
-
-    ${marketsBlock()}
-
+    <div class="sblock" id="vehicles-settings">${typeof placesFormHTML === 'function' ? placesFormHTML('st', ['vehicles']) : ''}</div>
+    ${searchParamsHTML()}
     <div class="sblock" id="appearance-settings"><div class="lh"><span class="k">Appearance</span></div><div class="seg2 mt8">${th.map((t) => `<button class="${S.theme === t ? 'on' : ''}" data-act="theme" data-v="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
-
     <div class="sblock" id="settings-end">
       <div class="lh"><span class="k">Setup and profile</span></div>
       <button class="btn sec mt8" data-act="rerunsetup">Run setup again</button>
-      <button class="btn sec mt8" data-act="replaytour">Replay walkthrough</button>
+      <button class="btn sec mt8" data-act="replaytour">Replay tour</button>
       <button class="btn sec mt8" data-act="resetprofile" style="color:var(--bad)">Reset profile</button>
       <div class="sh mt8">Reset profile asks five times before it erases this profile and starts setup over. Your person and PIN stay.</div>
-      <input type="file" id="impfile" accept="application/json,.json" hidden>
-      <button class="btn sec mt8" data-act="exportprofile">Export my profile</button>
-      <button class="btn sec mt8" data-act="importprofile">Import profile</button>
     </div>
-    <div class="small muted" style="text-align:center">Paperflip · v${typeof BUILD !== 'undefined' ? BUILD : '10'}</div>
+    <div class="small muted" style="text-align:center">Paperflip · v${typeof BUILD !== 'undefined' ? BUILD : '20'}</div>
   </div></div>`;
 }
+
 function bindSettings() {
   bindBridgeSettings();
   $$('[data-rng]').forEach((r) => {
@@ -6208,23 +6427,50 @@ function bindSettings() {
         if ($('#v-cap')) $('#v-cap').textContent = '$' + v;
         markSetting('itemCapUsd');
       }
-      if (k === 'pct') { s.pct = v; $('#v-pct').textContent = PCT_STOPS[v] + '% of budget'; $('#sh-pct').textContent = `= ${money(budget() * PCT_STOPS[v] / 100)} with your current ${money(budget())}`; $('#st-pct').innerHTML = stopsHTML(PCT_STOPS, v, (x) => x + '%'); }
+      if (k === 'pct') { s.pct = v; }
+      if (k === 'maxcashpct') {
+        s.maxCashOfferPct = v;
+        if ($('#v-pct')) $('#v-pct').textContent = v + '%';
+        if ($('#sh-pct')) $('#sh-pct').textContent = '= ' + money(budget() * v / 100) + ' with your current ' + money(budget());
+        markSetting('maxCashOfferPct');
+      }
+      if (k === 'sizestop') {
+        s.itemLimitStop = v;
+        const stops = (typeof sizeLimitStops === 'function') ? sizeLimitStops() : [];
+        const cur = stops[v];
+        if (cur && cur.inches) s.itemLimitIn = { depth: cur.inches.depth, width: cur.inches.width, height: cur.inches.height };
+        if ($('#v-size') && cur) $('#v-size').textContent = cur.label + (cur.inches ? ' · up to ' + cur.inches.depth + '×' + cur.inches.width + '×' + cur.inches.height + ' in' : '');
+        if ($('#st-sizestop') && stops.length) $('#st-sizestop').innerHTML = stops.map((x, j) => '<span class="' + (j === v ? 'hi' : '') + '">' + esc(x.label) + '</span>').join('');
+        markSetting('itemLimitStop'); markSetting('itemLimitIn');
+      }
       markSetting(k); save();
     };
   });
   $$('[data-set]').forEach((i) => i.oninput = () => { S.settings[i.dataset.set] = i.value; markSetting(i.dataset.set); save(); });
+  const leadSel = document.getElementById('st-lead') || document.querySelector('[data-set="remindersLead"]');
+  if (leadSel) leadSel.onchange = () => { S.settings.reminders = S.settings.reminders || {}; S.settings.reminders.leadMinutes = Number(leadSel.value) || 60; markSetting('reminders'); save(); };
   const imp = $('#impfile');
   if (imp) imp.onchange = () => { const f = imp.files && imp.files[0]; imp.value = ''; if (f) importProfileFile(f); };
   if (typeof bindSplitSlider === 'function') bindSplitSlider(document.querySelector('.settings'));
   bindStorageFields(document.querySelector('.settings'));
   if (typeof bindVehicleCostFields === 'function') bindVehicleCostFields(document.querySelector('.settings'));
   if (typeof bindPlacesForm === 'function') bindPlacesForm(document.querySelector('.settings'));
+  $$('[data-storf]').forEach((i) => {
+    i.oninput = () => {
+      const row = (S.settings.storages || []).find((x) => x.id === i.dataset.id);
+      if (!row) return;
+      const k = i.getAttribute('data-storf');
+      row[k] = i.value;
+      if (typeof touchUser === 'function') touchUser(row);
+      save();
+    };
+  });
   document.querySelectorAll('[data-dayon]').forEach((inp) => {
     inp.onchange = () => {
       if (typeof ensureDayHours === 'function') ensureDayHours();
       S.settings.days[+inp.getAttribute('data-dayon')] = inp.checked;
       if (typeof syncWindowsFromDayHours === 'function') syncWindowsFromDayHours();
-      markSetting('days'); save(); render();
+      markSetting('days'); save(); if (typeof renderKeepingScroll === 'function') renderKeepingScroll(); else render();
     };
   });
   document.querySelectorAll('[data-dayh]').forEach((inp) => {
@@ -6313,7 +6559,6 @@ function settingsAct(act, el) {
       s.seeking.splice(+el.dataset.i, 1); break;
     }
     case 'addseek': { const v = $('#seekin').value.trim(); if (!v) return true; s.seeking.push(touchUser({ name: v })); break; }
-    case 'market': s.markets[el.dataset.v] = !s.markets[el.dataset.v]; markSetting('markets'); break;
     case 'delveh': {
       const veh = s.vehicles.find((v) => v.id === el.dataset.id);
       if (veh && veh.source !== 'user') rememberRemoved('vehicle', veh.name);
@@ -6377,12 +6622,48 @@ function settingsAct(act, el) {
     case 'cargo':
       s.cargo = el.dataset.v; markSetting('cargo'); break;
     case 'rerunsetup': S.setupDone = false; S.wizStep = 0; if (typeof WIZ_UI !== 'undefined') { WIZ_UI.bubble = 'niches'; WIZ_UI.scroll = 0; } break;
+    case 'dealtype':
+      s.defaultDealType = el.dataset.v === 'cash' ? 'cash' : 'trade';
+      markSetting('defaultDealType');
+      break;
+    case 'ignorelimit':
+      s.ignoreTighterLimit = true; markSetting('ignoreTighterLimit'); break;
+    case 'calconnect': {
+      S.settings.calendar = S.settings.calendar || { google: {}, apple: {} };
+      const which = el.dataset.v;
+      const rec = S.settings.calendar[which] || {};
+      rec.connected = !rec.connected;
+      rec.connectedAt = rec.connected ? (typeof nowISO === 'function' ? nowISO() : new Date().toISOString()) : '';
+      S.settings.calendar[which] = rec;
+      markSetting('calendar');
+      if (rec.connected && typeof toast === 'function') toast(which === 'google' ? 'Google Calendar marked connected · events open in Google Calendar' : 'Apple Calendar marked connected · events download as a .ics file');
+      break;
+    }
+    case 'market': {
+      const name = el.dataset.v;
+      s.markets = s.markets || {};
+      const turnOn = !s.markets[name];
+      if (turnOn) {
+        const plat = (S.platforms || []).find((p) => (p.displayName || (typeof platName === 'function' && platName(p)) || p.id) === name || (p.id && name && p.id.toLowerCase() === String(name).toLowerCase()) || (p.id === 'ebay' && /ebay/i.test(name)));
+        const ok = plat && (plat.status === 'connected' || plat.status === 'waiting-agent');
+        if (!ok) {
+          s.markets[name] = false;
+          markSetting('markets');
+          save();
+          if (typeof openPlatformWizard === 'function') openPlatformWizard(name, { fromSettings: true });
+          return true;
+        }
+        s.markets[name] = true;
+      } else s.markets[name] = false;
+      markSetting('markets');
+      break;
+    }
     default:
       if (typeof profileAct === 'function' && profileAct(act, el)) return true;
       if (typeof platformAct === 'function' && platformAct(act, el)) return true;
       return false;
   }
-  save(); render(); return true;
+  save(); if (typeof renderKeepingScroll === 'function') renderKeepingScroll(); else render(); return true;
 }
 </script>
 <script>'use strict';
@@ -6731,13 +7012,17 @@ function placesLocationsHTML(kind) {
   ensureImportantLocations();
   const wz = kind === 'wz';
   const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
-  const locs = S.settings.locations || [];
+  const locs = (S.settings.locations || []).filter((l) => !(typeof isPlaceholderLocation === 'function' && isPlaceholderLocation(l)) && ((l.nickname || l.name || '').trim() || (l.address || '').trim()));
   return `
     <section class="place-sec" data-bubble="places" id="sec-places">
       <div class="place-h">Important locations</div>
-      <div class="place-sub">Home base, storage unit(s), and preferred meetup places. Every location needs a nickname.</div>
+      <div class="place-sub">Home base, storage, and preferred meetup places. Every location needs a nickname. A ZIP by itself is not an important location.</div>
       ${locs.map((l) => locationRowHTML(l, wz)).join('') || '<div class="muted small mt8">None yet. Add one below.</div>'}
-      <button type="button" class="addrow mt8" ${attr('addloc')}>＋ Add a location</button>
+      <div class="loc-add field mt8" id="loc-add-row">
+        <input id="loc-new-nick" placeholder="Nickname" autocomplete="off">
+        <input id="loc-new-addr" placeholder="Address" autocomplete="off">
+        <button type="button" class="add" ${attr('addloc')}>Add location</button>
+      </div>
     </section>`;
 }
 
@@ -6775,51 +7060,49 @@ function vehicleRowHTML(v, wz) {
   const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
   const trailer = v.isTrailer || v.isVehicle === false;
   const active = !!(typeof activeVehicle === 'function' && activeVehicle() && activeVehicle().id === v.id);
-  const prefix = (v.id || 'new') + '-';
   const cg = primaryCargo(v);
-  const rent = (typeof vehicleRentalCostHTML === 'function') ? vehicleRentalCostHTML(v, prefix) : '';
   return `<div class="veh-card ${active ? 'on' : ''}" data-veh="${v.id}">
-    <div class="veh-cols">
-      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Car, truck, trailer…" value="${esc(v.name || '')}"></div>
-      <div class="row3">
-        <div class="field"><input data-cs="depth" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="Depth" value="${cg.depth ? esc(String(cg.depth)) : ''}"><span class="small muted">in</span></div>
-        <div class="field"><input data-cs="width" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="Width" value="${cg.width ? esc(String(cg.width)) : ''}"><span class="small muted">in</span></div>
-        <div class="field"><input data-cs="height" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="Height" value="${cg.height ? esc(String(cg.height)) : ''}"><span class="small muted">in</span></div>
-      </div>
+    <div class="veh-line">
+      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle name" value="${esc(v.name || '')}"></div>
+      <div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
+      <button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>
     </div>
-    <div class="small muted mt8">Cargo space is optional. If it is blank, listings show as size unknown. Used to estimate the drive and log miles and gas per vehicle.</div>
+    <div class="lab mt8">Cargo space</div>
+    <div class="row3">
+      <div class="field"><input data-cs="height" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="H" value="${cg.height ? esc(String(cg.height)) : ''}"><span class="small muted">in</span></div>
+      <div class="field"><input data-cs="width" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="W" value="${cg.width ? esc(String(cg.width)) : ''}"><span class="small muted">in</span></div>
+      <div class="field"><input data-cs="depth" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="D" value="${cg.depth ? esc(String(cg.depth)) : ''}"><span class="small muted">in</span></div>
+    </div>
     <label class="veh-check mt8"><input type="checkbox" data-vehf="isTrailer" data-id="${v.id}" ${trailer ? 'checked' : ''}><span>Check here if it's a trailer</span></label>
     <div class="veh-head mt8">
       ${active ? '<span class="veh-active">Active</span>' : `<button type="button" class="chip" ${attr('activeveh', ` data-id="${v.id}"`)}>Use</button>`}
-      <div class="field" style="max-width:110px"><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="mpg" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
-      <div class="chips">
-        <button type="button" class="chip ${v.rental ? '' : 'on'}" ${attr('vehrental', ` data-id="${v.id}" data-v="owned"`)}>Owned</button>
-        <button type="button" class="chip ${v.rental ? 'on' : ''}" ${attr('vehrental', ` data-id="${v.id}" data-v="rental"`)}>Rental</button>
-      </div>
-      <button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>
     </div>
-    ${rent}
-    ${agreementHTML(v, 'vehicle', wz)}
   </div>`;
 }
 function storageUnitBlockHTML(kind) {
-  if (typeof ensureHaulSettings === 'function') ensureHaulSettings();
+  if (typeof migrateBuild20 === 'function') migrateBuild20();
   const wz = kind === 'wz';
-  const st = (S.settings && S.settings.storage) || {};
-  const loc = ((S.settings && S.settings.locations) || []).find((l) => (l.type || '') === 'storage');
-  const d = st.unitD || (loc && loc.unitD) || '';
-  const w = st.unitW || (loc && loc.unitW) || '';
-  const h = st.unitH || (loc && loc.unitH) || '';
+  const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+  const list = (S.settings && S.settings.storages) || [];
+  const row = (st) => `<div class="stor-row" data-storid="${esc(st.id)}">
+      <div class="veh-line">
+        <div class="field"><input data-storf="name" data-id="${esc(st.id)}" placeholder="Storage name, e.g. shed or unit 2110" value="${esc(st.name || '')}"></div>
+        <button type="button" class="x" ${attr('delstor', ` data-id="${esc(st.id)}"`)} aria-label="Remove">×</button>
+      </div>
+      <div class="row3 mt8">
+        <div class="field"><input data-storf="unitH" data-id="${esc(st.id)}" inputmode="decimal" placeholder="H" value="${st.unitH ? esc(String(st.unitH)) : ''}"><span class="small muted">ft</span></div>
+        <div class="field"><input data-storf="unitW" data-id="${esc(st.id)}" inputmode="decimal" placeholder="W" value="${st.unitW ? esc(String(st.unitW)) : ''}"><span class="small muted">ft</span></div>
+        <div class="field"><input data-storf="unitD" data-id="${esc(st.id)}" inputmode="decimal" placeholder="D" value="${st.unitD ? esc(String(st.unitD)) : ''}"><span class="small muted">ft</span></div>
+      </div>
+    </div>`;
   return `<section class="place-sec" data-bubble="vehicles" id="storage-size">
-    <div class="place-h">Storage unit size</div>
-    <div class="place-sub">Bots consider both your cargo space and your unit. A box truck may be bigger than the unit, so fit uses the tighter of the two when both are known.</div>
-    <div class="row3 mt8">
-      <div class="field"><input data-stor="unitD" inputmode="decimal" placeholder="5" value="${d !== '' && d != null ? esc(String(d)) : ''}"><span class="small muted">ft</span></div>
-      <div class="field"><input data-stor="unitW" inputmode="decimal" placeholder="10" value="${w !== '' && w != null ? esc(String(w)) : ''}"><span class="small muted">ft</span></div>
-      <div class="field"><input data-stor="unitH" inputmode="decimal" placeholder="Height" value="${h !== '' && h != null ? esc(String(h)) : ''}"><span class="small muted">ft</span></div>
+    <div class="place-h">Storage (unit)</div>
+    <div class="place-sub">A storage unit, shed, or other space. Fit uses the tighter of cargo and storage when both are known.</div>
+    ${list.map(row).join('')}
+    <div class="stor-add field mt8" id="stor-add-row">
+      <input id="stor-new-name" placeholder="Storage name">
+      <button type="button" class="add" ${attr('addstor')}>Add storage</button>
     </div>
-    <div class="small muted mt8">Optional. A 5×10 unit is 5 ft × 10 ft; height can be left blank (I'll assume a standard 8 ft ceiling for fit). Tip: a measuring tape or the iPhone Measure app works.</div>
-    ${agreementHTML(st, 'storage', wz)}
   </section>`;
 }
 function placesVehiclesHTML(kind) {
@@ -6913,9 +7196,11 @@ function saveCargoField(vid, sid, key, value) {
 
 function refreshPlacesUi() {
   const main = document.querySelector('.wiz-main');
-  if (main) WIZ_UI.scroll = main.scrollTop;
+  if (main && typeof WIZ_UI !== 'undefined') WIZ_UI.scroll = main.scrollTop;
+  if (typeof rememberSettingsScroll === 'function') rememberSettingsScroll();
   save();
-  render();
+  if (typeof renderKeepingScroll === 'function' && S && S.setupDone && S.tab === 'settings') renderKeepingScroll();
+  else render();
 }
 
 function bindPlacesForm(root) {
@@ -7018,15 +7303,27 @@ function placesAct(act, el) {
     return true;
   }
   if (act === 'addloc') {
-    const rec = touchUser({ nickname: '', address: '', type: 'other' });
+    const nick = ((document.getElementById('loc-new-nick') || {}).value || '').trim();
+    const addr = ((document.getElementById('loc-new-addr') || {}).value || '').trim();
+    if (!nick) { toast('Add a nickname'); return true; }
+    const rec = touchUser({ nickname: nick, address: addr, type: 'other', name: nick });
+    S.settings.locations = S.settings.locations || [];
     S.settings.locations.push(rec);
+    syncLegacyPlaces();
     refreshPlacesUi();
-    setTimeout(() => {
-      const n = document.querySelector('.loc-row[data-loc="' + rec.id + '"] [data-locf="nickname"]');
-      const a = document.querySelector('.loc-row[data-loc="' + rec.id + '"] [data-locf="address"]');
-      if (a) a.focus();
-      else if (n) n.focus();
-    }, 40);
+    return true;
+  }
+  if (act === 'addstor') {
+    S.settings.storages = S.settings.storages || [];
+    const name = ((document.getElementById('stor-new-name') || {}).value || '').trim();
+    if (!name) { toast('Name the storage'); return true; }
+    S.settings.storages.push(touchUser({ name, address: '', unitD: '', unitW: '', unitH: '' }));
+    refreshPlacesUi();
+    return true;
+  }
+  if (act === 'delstor') {
+    S.settings.storages = (S.settings.storages || []).filter((x) => x.id !== el.dataset.id);
+    refreshPlacesUi();
     return true;
   }
   if (act === 'delloc') {
@@ -7258,7 +7555,7 @@ function marketsStepHTML() {
   return `
     <section class="place-sec" data-bubble="markets" id="sec-markets">
       <div class="place-h">Where should your agent look?</div>
-      <div class="place-sub">${isReal() ? 'These are the marketplaces your own agent will use. Nothing is sent until you Activate in the header. Turn one on to open its connect step.' : 'Demo mode uses sample listings. Turn one on to see that app\'s connect step. Nothing is sent to a real marketplace.'}</div>
+      <div class="place-sub">These are the marketplaces your own agent will use. Nothing is sent until bots are active in the header. Turn one on to open its connect step.</div>
       ${names.map((k) => `<div class="trow"><span>${esc(k)}</span><button type="button" class="toggle sm ${S.settings.markets[k] ? 'on' : ''}" data-wz="market" data-v="${esc(k)}"><i></i></button></div>`).join('')}
     </section>`;
 }
@@ -7327,14 +7624,7 @@ const WIZ = [
     } },
   { id: 'vehicles', q: 'Vehicles & transportation', s: (typeof WIZ_BUBBLES !== 'undefined' && WIZ_BUBBLES.vehicles) || '',
     body: () => (typeof placesFormHTML === 'function' ? placesFormHTML('wz', ['vehicles']) : ''),
-    save: () => {
-      (S.settings.vehicles || []).forEach((v) => {
-        if (!v.rental || typeof readVehicleCostFields !== 'function' || typeof upsertVehicleCost !== 'function') return;
-        const fields = readVehicleCostFields((v.id || 'new') + '-');
-        if (fields) upsertVehicleCost(v, fields);
-      });
-      return true;
-    } },
+    save: () => true },
   { id: 'schedule', q: 'When can you usually meet?', s: (typeof WIZ_BUBBLES !== 'undefined' && WIZ_BUBBLES.schedule) || '',
     body: () => scheduleStepHTML(),
     save: () => { ensureDayHours(); syncWindowsFromDayHours(); S.settings.availabilitySet = (S.settings.days || []).some(Boolean); if (typeof markSetting === 'function') markSetting('availabilitySet'); return true; },
@@ -7363,6 +7653,15 @@ const WIZ = [
   { id: 'markets', q: 'Where should your agent look?', s: (typeof WIZ_BUBBLES !== 'undefined' && WIZ_BUBBLES.markets) || '',
     body: () => marketsStepHTML(),
     save: () => { ensureMarkets(); return true; } },
+  { id: 'contact', q: 'Calendar, reminders, and your phone', s: 'So meetups can go on your calendar and bots have a number if a seller needs to reach you.',
+    body: () => `<section class="place-sec"><div class="place-h">Phone (optional)</div>
+      <div class="field"><input data-set="phone" id="wz-phone" placeholder="Mobile number" value="${esc((S.settings && S.settings.phone) || '')}"></div>
+      ${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('wz-') : ''}</section>`,
+    save: () => {
+      const el = document.getElementById('wz-phone');
+      if (el) { S.settings.phone = el.value.trim(); if (typeof markSetting === 'function') markSetting('phone'); }
+      return true;
+    } },
 ];
 
 function wizardHTML() {
@@ -7379,7 +7678,8 @@ function wizardHTML() {
     </div>
     <div class="wiz-main">${w.body()}</div>
     <div class="wiz-foot">${i > 0 ? '<button class="btn sec" data-wz="back" style="margin-bottom:8px">Back</button>' : ''}<button class="btn" data-wz="next">${i === WIZ.length - 1 ? 'Start flipping' : 'Continue'}</button>
-    ${isReal() ? '' : '<div class="fine"><button data-wz="skipall" style="color:inherit;text-decoration:underline">Skip setup, use sample settings</button></div>'}</div></div>`;
+      ${!isReal() ? '<button type="button" data-wz="skipall" class="visually-hidden" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" tabindex="-1" aria-hidden="true">Skip setup</button>' : ''}
+    </div></div>`;
 }
 function bindWizard() {
   const root = $('.wiz'); if (!root) return;
@@ -7613,8 +7913,568 @@ function tourAct(act) {
     S.tour.i = Math.max(0, (S.tour.i || 0) - 1); save(); render(); requestAnimationFrame(drawTour); return true;
   }
   if (act === 'tourskip') { endTour(true); return true; }
-  if (act === 'replaytour') { startTour(0); return true; }
+  if (act === 'replaytour') { S.tours = {}; startTour(0); return true; }
   return false;
+}
+</script>
+<script>'use strict';
+
+/* Build 20 helpers: settings fields, inventory grouping, calendar stubs, per-surface tours. */
+
+const CONDITION_OPTS = [
+  { id: 'new', label: 'New' },
+  { id: 'like-new', label: 'Like new' },
+  { id: 'good', label: 'Good' },
+  { id: 'fair', label: 'Fair' },
+  { id: 'poor', label: 'Poor / for parts' },
+];
+const PRICE_DROP_STOPS = [
+  { id: '1d', label: '1 day', days: 1 },
+  { id: '3d', label: '3 days', days: 3 },
+  { id: '1w', label: '1 week', days: 7 },
+  { id: '1m', label: '1 month', days: 30 },
+  { id: '3m', label: '3 months', days: 90 },
+  { id: '6m', label: '6 months', days: 180 },
+];
+const REMINDER_LEADS = [
+  { min: 15, label: '15 minutes before' },
+  { min: 30, label: '30 minutes before' },
+  { min: 60, label: '1 hour before' },
+  { min: 120, label: '2 hours before' },
+  { min: 1440, label: '1 day before' },
+];
+
+let SETTINGS_SCROLL = null;
+function rememberSettingsScroll() {
+  const el = document.querySelector('#view .scroll');
+  if (S && S.tab === 'settings' && el) SETTINGS_SCROLL = el.scrollTop;
+}
+function restoreSettingsScroll() {
+  if (SETTINGS_SCROLL == null) return;
+  const y = SETTINGS_SCROLL;
+  requestAnimationFrame(() => {
+    const el = document.querySelector('#view .scroll');
+    if (el) el.scrollTop = y;
+  });
+}
+function renderKeepingScroll() {
+  rememberSettingsScroll();
+  render();
+}
+
+function migrateBuild20() {
+  if (!S || !S.settings) return;
+  const s = S.settings;
+  if (s.phone == null) s.phone = s.phone || '';
+  if (!s.defaultDealType) s.defaultDealType = 'trade';
+  if (s.maxCashOfferPct == null || s.maxCashOfferPct === '') {
+    const stops = [10, 25, 40, 50, 75, 100];
+    const idx = Number(s.pct);
+    s.maxCashOfferPct = (Number.isFinite(idx) && stops[idx] != null) ? stops[idx] : 50;
+  }
+  s.maxCashOfferPct = Math.max(1, Math.min(100, Math.round(Number(s.maxCashOfferPct) || 50)));
+  if (!s.calendar || typeof s.calendar !== 'object') s.calendar = {};
+  s.calendar.google = s.calendar.google || { connected: false, connectedAt: '' };
+  s.calendar.apple = s.calendar.apple || { connected: false, connectedAt: '' };
+  if (!s.reminders || typeof s.reminders !== 'object') s.reminders = { defaultOn: false, leadMinutes: 60 };
+  if (!s.reminders.leadMinutes) s.reminders.leadMinutes = 60;
+  if (!Array.isArray(s.storages)) {
+    s.storages = [];
+    const seen = new Set();
+    const addStor = (rec, source) => {
+      const name = (rec && (rec.name || rec.nickname) || '').trim();
+      const addr = (rec && (rec.address || rec.location) || '').trim();
+      const key = (name + '|' + addr).toLowerCase();
+      if (!name && !addr) return;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const row = (typeof stampRec === 'function' ? stampRec : (x) => x)({
+        id: (rec && rec.id) || (typeof uid === 'function' ? uid() : String(Date.now())),
+        name: name || 'Storage',
+        address: addr,
+        unitD: rec.unitD || rec.unitSize && rec.unitSize.depth || '',
+        unitW: rec.unitW || rec.unitSize && rec.unitSize.width || '',
+        unitH: rec.unitH || rec.unitSize && rec.unitSize.height || '',
+        monthly: rec.monthly || '',
+      }, source || rec.source || 'user');
+      s.storages.push(row);
+    };
+    const st = s.storage || {};
+    if (st.has || st.name || st.location || st.unitD) addStor({ name: st.name || 'Storage', address: st.location || '', unitD: st.unitD, unitW: st.unitW, unitH: st.unitH, monthly: st.monthly }, st.source);
+    (s.locations || []).forEach((l) => {
+      if ((l.type || '') === 'storage') addStor(l, l.source);
+    });
+  }
+  if (s.itemLimitStop == null) s.itemLimitStop = 0;
+  if (!S.tours || typeof S.tours !== 'object') S.tours = {};
+  if (!S.tips) S.tips = {};
+  // Do not promote a bare ZIP / sample town into important locations
+  if (Array.isArray(s.locations)) {
+    s.locations = s.locations.filter((l) => !isPlaceholderLocation(l));
+  }
+  // Item fields: leave existing, just ensure arrays/objects aren't dropped
+  const visitNode = (n) => {
+    if (!n || n.st === 'trade') return;
+    if (n.condition == null) n.condition = n.condition || '';
+    if (n.conditionNotes == null) n.conditionNotes = n.conditionNotes || '';
+    if (n.lockMeetup == null) n.lockMeetup = !!n.lockMeetup;
+    if (n.lockMeetupLocationId == null) n.lockMeetupLocationId = n.lockMeetupLocationId || '';
+    if (n.dontOfferForTrade == null) n.dontOfferForTrade = !!n.dontOfferForTrade;
+    if (n.listForCash && typeof n.listForCash !== 'object') n.listForCash = null;
+    if (n.dealType == null) n.dealType = n.sale || n.forSale ? 'sale' : (n.dealType || '');
+  };
+  ((S.tree && S.tree.pages) || []).forEach((p) => (p.nodes || []).forEach(visitNode));
+}
+
+function isPlaceholderLocation(l) {
+  if (!l) return true;
+  const blob = ((l.address || '') + ' ' + (l.nickname || '') + ' ' + (l.name || '')).trim();
+  if (/sampletown/i.test(blob) || /ZIP\s*12345/i.test(blob)) return true;
+  const addr = String(l.address || '').trim();
+  if (typeof looksLikeZip === 'function' && looksLikeZip(addr) && !(l.nickname && !/^home base$/i.test(l.nickname))) {
+    // a bare ZIP with a generic "Home base" nickname is not an important location
+    if (/^home base$/i.test(l.nickname || l.name || '') || !l.nickname) return true;
+  }
+  return false;
+}
+
+function cargoVolume(space) {
+  const d = Number(space && (space.depth || space.d)) || 0;
+  const w = Number(space && (space.width || space.w)) || 0;
+  const h = Number(space && (space.height || space.h)) || 0;
+  return d * w * h;
+}
+function sizeLimitStops() {
+  const pocket = { id: 'pocket', label: 'Pocket/Backpack', inches: { depth: 12, width: 12, height: 16 }, volume: 12 * 12 * 16 };
+  const vehStops = [];
+  ((S.settings && S.settings.vehicles) || []).forEach((v) => {
+    const cg = (typeof primaryCargo === 'function') ? primaryCargo(v) : (v.cargoSpaces && v.cargoSpaces[0]) || { depth: v.cargoD, width: v.cargoW, height: v.cargoH };
+    const vol = cargoVolume(cg);
+    if (!vol) return;
+    const trailer = !!(v.isTrailer || v.isVehicle === false);
+    vehStops.push({
+      id: 'veh:' + v.id,
+      label: (v.name || (trailer ? 'Trailer' : 'Vehicle')) + (trailer ? ' (trailer)' : ''),
+      inches: { depth: Number(cg.depth) || 0, width: Number(cg.width) || 0, height: Number(cg.height) || 0 },
+      volume: vol,
+      vehicleId: v.id,
+    });
+  });
+  vehStops.sort((a, b) => a.volume - b.volume);
+  return [pocket].concat(vehStops);
+}
+function currentSizeLimit() {
+  const s = S.settings || {};
+  if (!s.itemLimitOn) return null;
+  const stops = sizeLimitStops();
+  const i = Math.max(0, Math.min(stops.length - 1, Number(s.itemLimitStop) || 0));
+  return stops[i] || null;
+}
+function tighterConstraintNotice() {
+  const lim = currentSizeLimit();
+  if (!lim || !S.settings.itemLimitOn) return null;
+  const others = [];
+  const cargo = (typeof largestCargoSpace === 'function') ? largestCargoSpace((typeof activeVehicle === 'function') && activeVehicle()) : null;
+  if (cargo && cargoVolume(cargo) && cargoVolume(cargo) < lim.volume) {
+    others.push('your vehicle cargo space');
+  }
+  ((S.settings && S.settings.storages) || []).forEach((st) => {
+    const vol = cargoVolume({ depth: (Number(st.unitD) || 0) * 12, width: (Number(st.unitW) || 0) * 12, height: (Number(st.unitH) || 8) * 12 });
+    if (vol && vol < lim.volume) others.push((st.name || 'storage') + ' size');
+  });
+  if (!others.length) return null;
+  return 'A tighter limit already applies (' + others.join(', ') + ').';
+}
+
+function isWideRangeItem(n) {
+  if (!n || !n.value) return false;
+  const lo = Number(n.value[0]) || 0, hi = Number(n.value[1]) || 0;
+  if (hi <= 0) return false;
+  if (lo <= 0) return hi >= 200;
+  return (hi / lo) >= 5 || (hi - lo) >= 800;
+}
+function inventoryBreakdown() {
+  const nodes = (typeof ownedNodes === 'function' ? ownedNodes() : []);
+  const counted = [], outliers = [];
+  nodes.forEach((n) => (isWideRangeItem(n) ? outliers : counted).push(n));
+  const total = counted.reduce((a, n) => [a[0] + (n.value ? Number(n.value[0]) || 0 : 0), a[1] + (n.value ? Number(n.value[1]) || 0 : 0)], [0, 0]);
+  return { counted, outliers, total };
+}
+function shortItemName(n, max) {
+  const s = String((n && (n.label || n.name)) || 'Item');
+  const m = max || 16;
+  return s.length > m ? s.slice(0, m - 1) + '…' : s;
+}
+
+function lockableMeetupLocations() {
+  const out = [];
+  ((S.settings && S.settings.locations) || []).forEach((l) => {
+    if (isPlaceholderLocation(l)) return;
+    const t = (typeof placeTypeOf === 'function' ? placeTypeOf(l) : l.type) || '';
+    if (t === 'home' || t === 'storage') out.push({ id: l.id, label: l.nickname || l.name || 'Place', type: t, address: l.address || '' });
+  });
+  ((S.settings && S.settings.storages) || []).forEach((st) => {
+    if (out.some((x) => x.id === st.id || (x.label === st.name && x.type === 'storage'))) return;
+    if (st.name || st.address) out.push({ id: st.id, label: st.name || 'Storage', type: 'storage', address: st.address || '' });
+  });
+  return out;
+}
+
+function formatICSDate(d) {
+  const z = new Date(d);
+  const p = (n) => String(n).padStart(2, '0');
+  return z.getUTCFullYear() + p(z.getUTCMonth() + 1) + p(z.getUTCDate()) + 'T' + p(z.getUTCHours()) + p(z.getUTCMinutes()) + p(z.getUTCSeconds()) + 'Z';
+}
+function meetupEventTimes(whenMs, leadMin) {
+  const start = Number(whenMs) || Date.now() + 3600000;
+  const end = start + 60 * 60 * 1000;
+  const alarm = Math.max(0, Number(leadMin) || 60);
+  return { start, end, alarm };
+}
+function googleCalendarUrl(title, details, loc, start, end) {
+  const fmt = (ms) => formatICSDate(ms).replace(/Z$/, '');
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title || 'Paperflip meetup',
+    dates: fmt(start) + '/' + fmt(end),
+    details: details || '',
+    location: loc || '',
+  });
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+function downloadICS(title, details, loc, start, end, alarmMin) {
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Paperflip//EN', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:' + (typeof uid === 'function' ? uid() : Date.now()) + '@paperflip',
+    'DTSTAMP:' + formatICSDate(Date.now()),
+    'DTSTART:' + formatICSDate(start),
+    'DTEND:' + formatICSDate(end),
+    'SUMMARY:' + String(title || 'Paperflip meetup').replace(/\n/g, ' '),
+    'DESCRIPTION:' + String(details || '').replace(/\n/g, '\\n'),
+    'LOCATION:' + String(loc || '').replace(/\n/g, ' '),
+    alarmMin ? ('BEGIN:VALARM\nTRIGGER:-PT' + alarmMin + 'M\nACTION:DISPLAY\nDESCRIPTION:Reminder\nEND:VALARM') : '',
+    'END:VEVENT', 'END:VCALENDAR'
+  ].filter(Boolean).join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'paperflip-meetup.ics';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function addMeetupToCalendar(opts) {
+  const s = (S.settings && S.settings.calendar) || {};
+  const lead = (opts && opts.leadMinutes) != null ? opts.leadMinutes : ((S.settings.reminders && S.settings.reminders.leadMinutes) || 60);
+  const ev = meetupEventTimes(opts && opts.at, opts && opts.includeReminder ? lead : 0);
+  const title = (opts && opts.title) || 'Paperflip meetup';
+  const details = (opts && opts.details) || '';
+  const loc = (opts && opts.place) || '';
+  if (s.google && s.google.connected) {
+    window.open(googleCalendarUrl(title, details, loc, ev.start, ev.end), '_blank', 'noopener');
+  }
+  if ((s.apple && s.apple.connected) || !((s.google && s.google.connected))) {
+    downloadICS(title, details, loc, ev.start, ev.end, opts && opts.includeReminder ? ev.alarm : 0);
+  }
+  if (typeof toast === 'function') toast('Calendar event ready');
+}
+
+/* ---------- per-surface tours ---------- */
+const SURFACE_TOURS = {
+  deals: { title: 'Deals', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active on the right of the header switch when you want your agent working. Swipe right to pursue, left to skip, up for As is.' },
+  'deals-finalize': { title: 'Finalize', body: "My last message shared your general availability and usual spots and asked for their best time and place within those. When you accept, a confirmation with your final time and place is sent to them. You can also set your calendar and reminders right from here. Swipe right to accept, left to decline, or up to postpone." },
+  tree: { title: 'Trade tree', body: 'Your items and the trades that led to them. Swipe between pages with the dots at the bottom. Hold a bubble and drag it off the left or right edge to move it to another page.' },
+  money: { title: 'Money', body: 'Your budget, profit, and expenses. Tap Cash profit so far to toggle the growth percentage. Estimated inventory value skips items with a very wide value range — those show up as + chips you can tap. Ranges come from comps and estimates on each item.' },
+  settings: { title: 'Settings', body: 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Limit item size and max per cash offer are sliders. Keeping cash offers to a percentage lets bots move faster without tripping over each other, so you can make more deals — more trades on the left, bigger trades on the right.' },
+  costs: { title: 'Expenses', body: 'Log gas, fees, mileage, storage rent, and other costs here. Tick Recurring to have a cost repeat on a date, and attach a receipt or agreement if you have one.' },
+  'add-bubble': { title: 'Add an item', body: 'Fill in what you can, including condition. Lock meetup location if this item has to stay at one place. Don\'t offer for trade keeps it off trade offers. List for cash opens pricing and an automatic price drop. After a sale or meetup, you\'ll also split what you made between reinvest and take-home.' },
+  trip: { title: 'How this trip will look', body: 'About to head off for a deal? Log the trip here. Tap two location bubbles to add a leg, then adjust miles and pick a vehicle. Tick Set a reminder to add it to your calendar. Additional rental cost and last known gas price are optional.' },
+  postpone: { title: 'Postpone', body: 'A default message is ready to send. Edit it if you want a different note, then Send. Nothing is confirmed until you tap.' },
+};
+
+function maybeSurfaceTour(id) {
+  if (!S || !S.setupDone) return;
+  if (typeof lockActive === 'function' && lockActive()) return;
+  if (typeof tourActive === 'function' && tourActive()) return;
+  const key = (S.tab === 'deals' && S.deck === 'finalize') ? 'deals-finalize' : id;
+  const step = SURFACE_TOURS[key];
+  if (!step) return;
+  if (S.tours && S.tours[key] === 'hidden') return;
+  if (S.tours && S.tours[key] === 'shown' && !S.tours._force) return;
+  showSurfaceTour(key, step);
+}
+function showSurfaceTour(key, step) {
+  let root = document.getElementById('surface-tour');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'surface-tour';
+    (document.getElementById('app') || document.body).appendChild(root);
+  }
+  root.innerHTML = `<div class="tour-card surface-tour-card">
+    <div class="cnote">${typeof bird === 'function' ? bird(40) : ''}<div class="speech"><div class="tail l"></div>
+      <div class="t">${esc(step.title)}</div>
+      <p>${esc(step.body)}</p>
+      <div class="tour-nav">
+        <button class="btn sec sm" data-act="tourhide" data-k="${esc(key)}">Don't remind me again</button>
+        <button class="btn sm" data-act="tourack" data-k="${esc(key)}">Got it</button>
+      </div>
+    </div></div>
+  </div>`;
+}
+function hideSurfaceTour() {
+  const el = document.getElementById('surface-tour');
+  if (el) el.innerHTML = '';
+}
+function surfaceTourAct(act, el) {
+  if (act === 'tourhide') {
+    const k = el && el.dataset && el.dataset.k;
+    S.tours = S.tours || {};
+    if (k) S.tours[k] = 'hidden';
+    hideSurfaceTour();
+    if (typeof save === 'function') save();
+    return true;
+  }
+  if (act === 'tourack') {
+    const k = el && el.dataset && el.dataset.k;
+    S.tours = S.tours || {};
+    if (k) S.tours[k] = 'shown';
+    hideSurfaceTour();
+    if (typeof save === 'function') save();
+    return true;
+  }
+  return false;
+}
+
+function defaultPostponeMessage(c) {
+  const name = (c && c.name) || 'the item';
+  return 'Hi — I need to postpone our meetup for ' + name + '. I\'ll follow up with a better time. Thank you!';
+}
+
+function ensureCardSuggestions(c) {
+  if (!c) return c;
+  if (c.suggestions && c.suggestions.length === 3) return c;
+  const N = (typeof cardNums === 'function') ? cardNums(c) : { ask: c.ask || c.price || 0, off: c.offer || Math.round((c.ask || 0) * 0.85), res: c.resale || [0, 0] };
+  const ask = Number(N.ask) || 0;
+  const off = c.offer != null ? Number(c.offer) : Number(N.off) || Math.round(ask * 0.85);
+  const owned = (typeof ownedNodes === 'function' ? ownedNodes() : []).filter((n) => !n.dontOfferForTrade && n.st !== 'sold' && n.st !== 'trade');
+  const mid = (n) => n.value ? (Number(n.value[0]) + Number(n.value[1] || n.value[0])) / 2 : 0;
+  const ranked = owned.slice().sort((a, b) => Math.abs(mid(a) - ask) - Math.abs(mid(b) - ask));
+  const tradeItem = ranked[0] || null;
+  const hybridItem = ranked[1] || ranked[0] || null;
+  const cashAdd = hybridItem ? Math.max(0, Math.round(ask - mid(hybridItem))) : Math.round(ask * 0.3);
+  c.suggestions = [
+    { id: 'cash', kind: 'cash', label: 'Cash', offer: off, ask, how: 'About ' + (ask ? Math.round(((ask - off) / ask) * 100) : 0) + '% under asking, based on comps.' },
+    { id: 'trade', kind: 'trade', label: 'Trade', itemIds: tradeItem ? [tradeItem.id] : [], how: tradeItem ? ('Closest value on your tree: ' + (tradeItem.label || 'item') + '.') : 'No owned items to offer yet. Add inventory or pick items.' },
+    { id: 'hybrid', kind: 'hybrid', label: 'Hybrid', itemIds: hybridItem ? [hybridItem.id] : [], cash: cashAdd, how: hybridItem ? ((hybridItem.label || 'An item') + ' plus $' + cashAdd + ' to close the gap.') : 'Add cash on top of a trade from your inventory.' },
+  ];
+  if (c.real && c.offer == null && c.suggestions && c.suggestions[0]) {
+    c.suggestions[0].offer = null;
+    c.suggestions[0].how = 'Will ask a question first · no price until you set one.';
+  }
+  const pref = (S.settings && S.settings.defaultDealType) === 'cash' ? 'cash' : 'trade';
+  c.pickedSuggestion = c.pickedSuggestion || pref;
+  if (!c.mode || c.mode === 'Cash' || c.mode === 'Trade' || c.mode === 'Hybrid') {
+    c.mode = pref === 'cash' ? 'Cash' : 'Trade';
+  }
+  return c;
+}
+
+function calendarFieldsHTML(prefix) {
+  const cal = (S.settings && S.settings.calendar) || { google: {}, apple: {} };
+  const rem = (S.settings && S.settings.reminders) || { defaultOn: false, leadMinutes: 60 };
+  const lead = Number(rem.leadMinutes) || 60;
+  return `<div class="sblock" id="calendar-settings">
+    <div class="lh"><span class="k">Calendar and reminders</span></div>
+    <div class="sh">So the app can put meetups on your calendar and remind you before you go. Connecting opens your calendar (Google in a new tab, Apple via a calendar file on this device). Paperflip never sees your calendar password.</div>
+    <div class="trow mt8"><span>Google Calendar / Reminders</span><button type="button" class="toggle sm ${(cal.google && cal.google.connected) ? 'on' : ''}" data-act="calconnect" data-v="google"><i></i></button></div>
+    <div class="trow mt8"><span>Apple Reminders / Calendar</span><button type="button" class="toggle sm ${(cal.apple && cal.apple.connected) ? 'on' : ''}" data-act="calconnect" data-v="apple"><i></i></button></div>
+    <div class="lab mt12">Default reminder</div>
+    <select class="vsel" id="${prefix}lead" data-set="remindersLead">${REMINDER_LEADS.map((r) => `<option value="${r.min}" ${lead === r.min ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select>
+  </div>`;
+}
+
+function addToCalendarRowHTML(prefix, opts) {
+  opts = opts || {};
+  const rem = (S.settings && S.settings.reminders) || {};
+  const lead = Number(opts.lead || rem.leadMinutes || 60);
+  return `<div class="cal-row mt12" id="${prefix}cal">
+    <button type="button" class="btn sm sec" data-act="addtoccal">Add to calendar</button>
+    <label class="veh-check mt8"><input type="checkbox" id="${prefix}inc-rem" ${opts.include !== false && rem.defaultOn ? 'checked' : ''}><span>Include a reminder</span></label>
+    <select class="vsel mt8" id="${prefix}lead">${REMINDER_LEADS.map((r) => `<option value="${r.min}" ${lead === r.min ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select>
+  </div>`;
+}
+
+function conditionFieldsHTML(prefix, rec) {
+  rec = rec || {};
+  const cur = rec.condition || '';
+  return `<div class="lab mt12">Condition</div>
+    <div class="chips">${CONDITION_OPTS.map((o) => `<button type="button" class="chip ${cur === o.id ? 'on' : ''}" data-cond="${prefix}" data-v="${o.id}">${esc(o.label)}</button>`).join('')}</div>
+    <div class="field mt8"><input id="${prefix}condnotes" placeholder="Optional condition notes" value="${esc(rec.conditionNotes || '')}"></div>`;
+}
+
+function itemPolicyFieldsHTML(prefix, rec) {
+  rec = rec || {};
+  const locs = lockableMeetupLocations();
+  const locked = !!rec.lockMeetup;
+  return `<label class="veh-check mt12"><input type="checkbox" id="${prefix}lockmeet" ${locked ? 'checked' : ''}><span>Lock meetup location</span></label>
+    ${locked ? `<div class="chips mt8" id="${prefix}locklocs">${locs.map((l) => `<button type="button" class="chip ${rec.lockMeetupLocationId === l.id ? 'on' : ''}" data-lockloc="${esc(l.id)}">${esc(l.label)}</button>`).join('') || '<span class="muted small">Add a home or storage in Settings first.</span>'}</div>
+      <div class="small muted mt8">Bots will only offer this one spot. Change it anytime.</div>` : ''}
+    <label class="veh-check mt8"><input type="checkbox" id="${prefix}notrade" ${rec.dontOfferForTrade ? 'checked' : ''}><span>Don't offer for trade</span></label>
+    <button type="button" class="btn sm sec mt8" data-act="listforcash" id="${prefix}listcash">List for cash</button>`;
+}
+
+
+const PRICE_DROP_AGES = [
+  { id: '1d', label: '1 day', days: 1 },
+  { id: '3d', label: '3 days', days: 3 },
+  { id: '1w', label: '1 week', days: 7 },
+  { id: '1m', label: '1 month', days: 30 },
+  { id: '3m', label: '3 months', days: 90 },
+  { id: '6m', label: '6 months', days: 180 },
+];
+
+function listingKindFieldsHTML(prefix, rec) {
+  rec = rec || {};
+  const kind = rec.listingKind === 'sale' || rec.forSale ? 'sale' : 'trade';
+  return `<div class="lab mt12">This item is</div>
+    <div class="seg2">${[{ id: 'trade', l: 'For trade' }, { id: 'sale', l: 'For sale' }].map((x) => `<button type="button" class="${kind === x.id ? 'on' : ''}" data-kind="${prefix}" data-v="${x.id}">${x.l}</button>`).join('')}</div>`;
+}
+
+function readItemExtra(prefix, rec) {
+  rec = rec || {};
+  const onChip = (sel) => { const el = document.querySelector(sel + '.on'); return el ? el.dataset.v : ''; };
+  rec.condition = onChip('[data-cond="' + prefix + '"]') || rec.condition || '';
+  rec.conditionNotes = ((document.getElementById(prefix + 'condnotes') || {}).value || '').trim();
+  rec.lockMeetup = !!(document.getElementById(prefix + 'lockmeet') || {}).checked;
+  rec.dontOfferForTrade = !!(document.getElementById(prefix + 'notrade') || {}).checked;
+  const kindEl = document.querySelector('[data-kind="' + prefix + '"].on');
+  if (kindEl) rec.listingKind = kindEl.dataset.v;
+  rec.forSale = rec.listingKind === 'sale';
+  return rec;
+}
+
+function bindItemExtra(prefix, rec, redraw) {
+  rec = rec || {};
+  $$('[data-cond="' + prefix + '"]').forEach((b) => b.onclick = () => { rec.condition = b.dataset.v; if (redraw) redraw(); else $$('[data-cond="' + prefix + '"]').forEach((x) => x.classList.toggle('on', x === b)); });
+  $$('[data-kind="' + prefix + '"]').forEach((b) => b.onclick = () => { rec.listingKind = b.dataset.v; rec.forSale = b.dataset.v === 'sale'; if (redraw) redraw(); });
+  const lock = document.getElementById(prefix + 'lockmeet');
+  if (lock) lock.onchange = () => { rec.lockMeetup = lock.checked; if (redraw) redraw(); };
+  const nt = document.getElementById(prefix + 'notrade');
+  if (nt) nt.onchange = () => { rec.dontOfferForTrade = nt.checked; };
+  $$('[data-lockloc]').forEach((b) => b.onclick = () => { rec.lockMeetupLocationId = b.dataset.lockloc; if (redraw) redraw(); else $$('[data-lockloc]').forEach((x) => x.classList.toggle('on', x === b)); });
+  const cash = document.getElementById(prefix + 'listcash');
+  if (cash) cash.onclick = (e) => { e.preventDefault(); listForCashSheet(rec, prefix); };
+}
+
+function listForCashSheet(rec, prefix) {
+  rec = rec || {};
+  rec.listForCash = rec.listForCash || {};
+  const L = rec.listForCash;
+  const val = rec.value || [];
+  const mid = val.length === 2 ? Math.round(((Number(val[0]) || 0) + (Number(val[1]) || 0)) / 2) : (Number(val[0]) || 0);
+  const start = L.startPrice != null && L.startPrice !== '' ? L.startPrice : mid;
+  const drop = Number(L.dropPct) || 10;
+  const age = L.dropAfter || '1w';
+  const ages = PRICE_DROP_AGES.map((a, i) => `<span class="${a.id === age ? 'hi' : ''}">${esc(a.label)}</span>`).join('');
+  const ageIdx = Math.max(0, PRICE_DROP_AGES.findIndex((a) => a.id === age));
+  openSheet(`<div class="sh-t">List for cash</div>
+    <div class="sh-s">Comps and an estimated sale price help set a starting ask. No auctions.</div>
+    <div class="lab">Estimated sale price</div>
+    <div class="n">${mid ? money(mid) : '—'}</div>
+    <div class="small muted">${val.length === 2 ? 'From your range ' + money(val[0]) + '–' + money(val[1]) : 'Add a value range for a better estimate.'}</div>
+    <div class="lab mt12">Starting price</div>
+    <div class="field amt-mini" style="width:auto;max-width:200px"><span>$</span><input id="lfc-start" inputmode="decimal" value="${start || ''}"></div>
+    <label class="veh-check mt8"><input type="checkbox" id="lfc-obo" ${L.obo !== false ? 'checked' : ''}><span>Or best offer</span></label>
+    <div class="lab mt12">Auto price drop</div>
+    <div class="row2"><div class="field"><span class="pre">%</span><input id="lfc-drop" inputmode="decimal" value="${drop}"></div></div>
+    <div class="lab mt8">When the listing is this old</div>
+    <input type="range" class="rng" id="lfc-age" min="0" max="${PRICE_DROP_AGES.length - 1}" step="1" value="${ageIdx}">
+    <div class="pct-ticks" id="lfc-ages">${ages}</div>
+    <button class="btn mt12" id="lfc-go">Save listing settings</button>
+    <button class="btn sec mt8" id="lfc-cancel">Back</button>`);
+  const ageEl = document.getElementById('lfc-age');
+  if (ageEl) ageEl.oninput = () => {
+    const i = Number(ageEl.value) || 0;
+    const box = document.getElementById('lfc-ages');
+    if (box) box.innerHTML = PRICE_DROP_AGES.map((a, j) => '<span class="' + (j === i ? 'hi' : '') + '">' + esc(a.label) + '</span>').join('');
+  };
+  document.getElementById('lfc-go').onclick = () => {
+    rec.listForCash = {
+      startPrice: Number((document.getElementById('lfc-start') || {}).value) || 0,
+      obo: !!(document.getElementById('lfc-obo') || {}).checked,
+      dropPct: Number((document.getElementById('lfc-drop') || {}).value) || 0,
+      dropAfter: (PRICE_DROP_AGES[Number((document.getElementById('lfc-age') || {}).value) || 0] || PRICE_DROP_AGES[2]).id,
+    };
+    rec.listingKind = 'sale';
+    rec.forSale = true;
+    toast('Listing settings saved');
+    closeOverlay(true);
+  };
+  document.getElementById('lfc-cancel').onclick = () => closeOverlay(true);
+}
+
+function confirmDeleteItem(n, page) {
+  if (!n) return;
+  openSheet(`<div class="sh-t">Delete this item?</div>
+    <div class="sh-s">${esc(n.label || 'This item')} will be removed from the tree. This cannot be undone.</div>
+    <button class="btn mt12" id="del-yes" style="background:var(--bad);color:#fff">Delete item</button>
+    <button class="btn sec mt8" id="del-no">Cancel</button>`);
+  document.getElementById('del-yes').onclick = () => {
+    if (page) {
+      page.nodes = (page.nodes || []).filter((x) => x.id !== n.id);
+      page.edges = (page.edges || []).filter((e) => e[0] !== n.id && e[1] !== n.id);
+    }
+    save(); closeOverlay(true); render(); toast('Item deleted');
+  };
+  document.getElementById('del-no').onclick = () => closeOverlay(true);
+}
+
+
+function postponeSheet(c, onSend) {
+  const msg0 = defaultPostponeMessage(c);
+  openSheet(`<div class="sh-t">Postpone</div>
+    <div class="sh-s">A message is ready. Edit it if you want, then Send. Nothing is confirmed until you tap Send.</div>
+    <div class="field mt8"><textarea id="pp-msg" rows="4">${esc(msg0)}</textarea></div>
+    <button class="btn mt12" id="pp-send">Send</button>
+    <button class="btn sec mt8" id="pp-cancel">Cancel</button>`);
+  if (typeof maybeSurfaceTour === 'function') maybeSurfaceTour('postpone');
+  document.getElementById('pp-send').onclick = () => {
+    const msg = ((document.getElementById('pp-msg') || {}).value || msg0).trim();
+    c.postponeMessage = msg;
+    closeOverlay(true);
+    if (onSend) onSend(msg);
+  };
+  document.getElementById('pp-cancel').onclick = () => closeOverlay(true);
+}
+
+function suggestionsHTML(c) {
+  if (typeof ensureCardSuggestions === 'function') ensureCardSuggestions(c);
+  const nodeName = (id) => {
+    const n = (typeof ownedNodes === 'function' ? ownedNodes() : []).find((x) => x.id === id);
+    return n ? n.label : '';
+  };
+  const labelOf = (s) => {
+    if (s.kind === 'cash') return (typeof money === 'function' ? money(s.offer) : ('$' + s.offer));
+    const names = (s.itemIds || []).map(nodeName).filter(Boolean).join(' + ') || 'Pick items';
+    return names + (s.cash ? ' + $' + s.cash : '');
+  };
+  return `<div class="lab mt8">Will offer</div>` + (c.suggestions || []).map((s) => `<button type="button" class="sug-card ${c.pickedSuggestion === s.id ? 'on' : ''}" data-act="picksug" data-v="${esc(s.id)}">
+      <div class="sk">${esc(s.label)}</div>
+      ${s.kind === 'cash' ? (s.offer == null ? `<div class="sv">no price</div>` : `<div class="sv"><span class="pre">$</span><input class="sug-cash" data-sugcash="${esc(s.id)}" inputmode="decimal" value="${esc(String(s.offer || ''))}" style="width:90px;border:0;background:transparent;font:inherit;font-weight:700"></div>`) : `<div class="sv">${esc(labelOf(s))}</div>`}
+      <div class="shw">${s.kind === 'trade' ? 'How I picked this · ' : ''}${esc(s.how || '')}</div>
+    </button>`).join('');
+}
+
+function applyPickedSuggestion(c, id) {
+  if (typeof ensureCardSuggestions === 'function') ensureCardSuggestions(c);
+  const s = (c.suggestions || []).find((x) => x.id === id);
+  if (!s) return;
+  c.pickedSuggestion = id;
+  if (s.kind === 'cash') { c.mode = 'Cash'; c.trade = null; c.offer = Number(s.offer) || c.offer; }
+  else if (s.kind === 'trade') { c.mode = 'Trade'; c.trade = { ids: s.itemIds || [], cash: 0 }; }
+  else { c.mode = 'Hybrid'; c.trade = { ids: s.itemIds || [], cash: Number(s.cash) || 0 }; }
+  c.modeAuto = false;
 }
 </script>
 <script>'use strict';
@@ -7625,9 +8485,12 @@ function headerHTML() {
   const on = !!S.botsActive;
   const offline = !!S.apiOffline;
   return `<div class="wm">${bird(34)}<div class="wt"><span class="w">Paperflip</span><span class="s">${TAB_TITLE[S.tab]}</span></div></div>
-    <div class="bots-wrap ${on ? '' : 'off'}${offline ? ' offline' : ''}">
-      <span class="bots-st">${offline ? 'Bots offline' : (on ? 'Bots on' : 'Bots off')}</span>
-      <button class="bots ${on ? '' : 'off'}" data-act="bots"><span class="bots-act">${on ? 'Disable' : 'Activate'}</span><span class="toggle ${on ? 'on' : ''}"><i></i></span></button>
+    <div class="bots-wrap ${on ? 'on' : 'off'}${offline ? ' offline' : ''}">
+      <button type="button" class="bots-switch" data-act="bots" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="Bots ${on ? 'active' : 'inactive'}">
+        <span class="bots-lab left">Bots inactive</span>
+        <span class="toggle ${on ? 'on' : ''}"><i></i></span>
+        <span class="bots-lab right">Bots active</span>
+      </button>
     </div>`;
 }
 function tabbarHTML() {
@@ -7649,9 +8512,13 @@ function render() {
   if (S.tab === 'deals') bindCard();
   if (typeof unbindTreeDoc === 'function') unbindTreeDoc();
   if (S.tab === 'tree') requestAnimationFrame(bindTree);
-  if (S.tab === 'settings') bindSettings();
+  if (S.tab === 'settings') {
+    bindSettings();
+    if (typeof restoreSettingsScroll === 'function') restoreSettingsScroll();
+  }
   if (S.tab === 'money' && typeof bindSplitSlider === 'function') bindSplitSlider(document.querySelector('.money'));
   bindHolds();
+  if (typeof maybeSurfaceTour === 'function') requestAnimationFrame(() => maybeSurfaceTour(S.tab));
   if (typeof maybeAnnounceTradeLevel === 'function') maybeAnnounceTradeLevel();
   if (typeof tourActive === 'function' && tourActive()) requestAnimationFrame(drawTour);
   else if (typeof hideTour === 'function') hideTour();
@@ -7692,7 +8559,7 @@ function handleAct(act, el) {
       if (S.botsActive) { setBotsActive(false); return; }
       openSheet(`<div class="cnote">${bird(44)}<div class="speech"><div class="tail l"></div>
         <div class="t">Activate your agents?</div>
-        <p>This is the master switch for flipping. While <b>Bots on</b>, your own agent may work through your queue on your accounts, at a human pace. You can Disable this anytime.</p>
+        <p>This is the master switch for flipping. While <b>Bots active</b>, your own agent may work through your queue on your accounts, at a human pace. You can turn this off anytime.</p>
         <button class="btn mt12" data-act="botsgo">Activate</button>
         <button class="btn sec mt8" data-act="closeov">Not now</button>
       </div></div>`);
@@ -7713,8 +8580,23 @@ function handleAct(act, el) {
     case 'mode':
       if (!c) return;
       if (el.dataset.v === 'Cash') { c.mode = 'Cash'; c.trade = null; c.modeAuto = false; break; }
-      // Don't change mode until the picker is confirmed — closing it reverts.
       return tradePicker(c, el.dataset.v === 'Hybrid' ? ((c.trade && c.trade.cash) || 20) : 0);
+    case 'picksug':
+      if (!c) return;
+      if (typeof applyPickedSuggestion === 'function') applyPickedSuggestion(c, el.dataset.v);
+      if (el.dataset.v === 'trade' || el.dataset.v === 'hybrid') {
+        const s = (c.suggestions || []).find((x) => x.id === el.dataset.v);
+        if (s && !(s.itemIds && s.itemIds.length)) return tradePicker(c, s.cash || 0);
+      }
+      break;
+    case 'addtoccal': {
+      const card = (S.deck === 'finalize' ? (typeof activeFinalize === 'function' ? activeFinalize() : S.finalize) : (typeof activePursue === 'function' ? activePursue() : S.pursue))[0];
+      const lead = Number((document.getElementById('fin-lead') || {}).value) || 60;
+      const rem = !!(document.getElementById('fin-inc-rem') || {}).checked;
+      if (typeof addMeetupToCalendar === 'function' && card) addMeetupToCalendar(card, { reminder: rem, leadMinutes: lead });
+      else toast('Calendar file or Google Calendar will open');
+      return;
+    }
 
     case 'risk': if (c) c.showRisk = !c.showRisk; break;
     case 'riskclose': if (c) c.showRisk = false; break;
@@ -7779,6 +8661,19 @@ function handleAct(act, el) {
     case 'payself': return paySelf();
     case 'invbreak': return invBreakdown();
     case 'vehname': toast(el.dataset.name || 'Vehicle'); return;
+    case 'toggleprofit':
+      S.ui = S.ui || {};
+      S.ui.showProfitGrowth = !S.ui.showProfitGrowth;
+      break;
+    case 'openrecords': if (typeof openRecordsPage === 'function') { openRecordsPage(); return; } break;
+    case 'closerecords': { const pg = document.getElementById('page'); if (pg) pg.innerHTML = ''; render(); return; }
+    case 'openitem': {
+      const id = el.dataset.id;
+      S.tab = 'tree';
+      save(); render();
+      setTimeout(() => { if (typeof editBubbleSheet === 'function') editBubbleSheet(id); }, 40);
+      return;
+    }
     case 'dismissswipetip': S.tips = S.tips || {}; S.tips[el.dataset.k] = true; break;
     case 'nacc': case 'ndec': case 'npost': {
       hideNotif(); const id = el.dataset.id;
@@ -7786,6 +8681,7 @@ function handleAct(act, el) {
     }
     case 'nopen': hideNotif(); S.tab = 'deals'; S.deck = 'finalize'; break;
     default:
+      if (typeof surfaceTourAct === 'function' && surfaceTourAct(act, el)) return;
       if (typeof tourAct === 'function' && tourAct(act, el)) return;
       if (bridgeAct(act, el)) return;
       if (typeof costsAct === 'function' && costsAct(act, el)) return;
