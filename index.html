@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 22 -->
+<!-- playtest build 22b -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -721,6 +721,27 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 /* keep Flippy header in the wizard above scrolling content */
 .wiz { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .wiz-top, .wiz-prog, .wiz-step, .wiz-pin, .wiz-foot { flex-shrink: 0; }
+
+/* Build 22b: compact static location/vehicle lists, dropdowns, meet defaults */
+.place-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.place-item { position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 12px; background: var(--elev); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; text-align: left; width: 100%; }
+.place-item.on { box-shadow: 0 0 0 2px var(--btn); }
+.place-item-text { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 620; line-height: 1.35; }
+.place-item .x, .place-item .loc-del { position: static; flex-shrink: 0; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: var(--dim); font-size: 20px; line-height: 1; background: none; border: 0; }
+.place-item-radio { flex-shrink: 0; display: flex; align-items: center; }
+.place-item-radio input { width: 16px; height: 16px; margin: 0; accent-color: var(--btn); }
+.place-form { margin-top: 10px; }
+.field-select { width: 100%; margin-top: 8px; font-size: 15px; font-weight: 620; padding: 10px 36px 10px 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--elev) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; -webkit-appearance: none; appearance: none; color: inherit; }
+.fin-dd { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.fin-dd .fin-field { display: flex; flex-direction: column; gap: 4px; }
+.fin-dd .mlab { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.fin-dd select { width: 100%; font-size: 15px; font-weight: 650; padding: 10px 36px 10px 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--elev) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; -webkit-appearance: none; appearance: none; color: inherit; }
+.meet-defaults { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.meet-defaults .meet-copy { font-size: 11px; font-weight: 560; color: var(--muted); line-height: 1.3; }
+.offer-reason { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.4; }
+.offer-reason li { margin: 3px 0; }
+.cal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cal-row .veh-check { margin-top: 0; }
 </style>
 </head>
 <body>
@@ -1777,7 +1798,7 @@ function toast(msg) {
 
 const PROFILE_KEY = 'paperflip.profile.v1' + (typeof CUR_USER !== 'undefined' && CUR_USER ? `:${CUR_USER}:${CUR_MODE}` : '');
 const SCHEMA_VERSION = 2;
-const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource'];
+const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin'];
 const SAMPLE_SETTINGS = {
   home: 'Sampletown · ZIP 12345', radius: 15, age: 1, size: 1,
   sizes: [false, true, false, true, true, false, false],
@@ -1981,6 +2002,7 @@ function migrateState() {
   if (typeof migrateBuild20 === 'function') migrateBuild20();
   if (typeof migrateBuild21 === 'function') migrateBuild21();
   if (typeof migrateBuild22 === 'function') migrateBuild22();
+  if (typeof migrateBuild22b === 'function') migrateBuild22b();
   S.updatedAt = t;
 }
 
@@ -2631,7 +2653,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '22';
+const BUILD = '22b';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -6470,7 +6492,7 @@ function bindSettings() {
       const k = r.dataset.rng, v = Number(r.value), s = S.settings;
       const lo = Number(r.min || 0), hi = Number(r.max || 1); r.style.setProperty('--p', ((v - lo) / Math.max(1, hi - lo)) * 100 + '%');
       if (k === 'radius') { s.radius = Math.max(1, v); $('#v-radius').textContent = s.radius + ' mi'; }
-      if (k === 'age') { s.age = v; $('#v-age').textContent = 'Up to ' + AGE_STOPS[v]; $('#st-age').innerHTML = stopsHTML(AGE_STOPS, v); }
+      if (k === 'age') { s.age = v; if ($('#v-age')) $('#v-age').textContent = AGE_STOPS[v]; if ($('#st-age')) $('#st-age').innerHTML = stopsHTML(AGE_STOPS, v); }
       if (k === 'size') {
         s.size = v;
         const n = (typeof ITEM_LIMIT_CUBES !== 'undefined' && ITEM_LIMIT_CUBES[v]) || [6, 12, 24, 36, 48][v];
@@ -9634,6 +9656,753 @@ function qcChecklistSheet(c, onDone) {
   const done = (ok) => { if (typeof closeOverlay === 'function') closeOverlay(true); if (onDone) onDone(ok); };
   if (go) go.onclick = () => done(true);
   if (skip) skip.onclick = () => done(false);
+}
+</script>
+<script>'use strict';
+
+/* Build 22b: static location/vehicle lists, size dropdown, listing age
+   min/max, compact finalize dropdowns, pursue reasoning, Profile label. */
+
+const PLACES_UI = { editLocId: null, editVehId: null };
+
+function migrateBuild22b() {
+  if (!S.settings) S.settings = {};
+  const s = S.settings;
+  if (s.ageMaxOn == null) s.ageMaxOn = true;
+  if (s.ageMinOn == null) s.ageMinOn = false;
+  if (s.ageMin == null || s.ageMin === '') s.ageMin = 2;
+  s.ageMin = Math.max(0, Math.min(4, Number(s.ageMin) || 0));
+  s.age = Math.max(0, Math.min(4, Number(s.age) || 0));
+  if (typeof sizeLimitStops === 'function' && !s.itemLimitStopId) {
+    const stops = sizeLimitStops();
+    const i = Math.max(0, Math.min(Math.max(0, stops.length - 1), Number(s.itemLimitStop) || 0));
+    if (stops[i]) s.itemLimitStopId = stops[i].id;
+  }
+}
+
+/* ---------- Locations / vehicles: static saved rows + one form ---------- */
+function locRoleFlags(loc) {
+  if (typeof locationHas === 'function') {
+    return {
+      home: locationHas(loc, 'home'),
+      storage: locationHas(loc, 'storage'),
+      meetup: locationHas(loc, 'meetup'),
+    };
+  }
+  const typ = (typeof placeTypeOf === 'function') ? placeTypeOf(loc) : loc.type;
+  return {
+    home: !!(loc.isHome || typ === 'home'),
+    storage: !!(loc.isStorage || typ === 'storage'),
+    meetup: !!(loc.isMeetup || typ === 'meetup'),
+  };
+}
+
+function locationSummary(l) {
+  const nick = String(l.nickname || l.name || '').trim() || 'Untitled';
+  const addr = String(l.address || '').trim();
+  const flags = locRoleFlags(l);
+  const tags = [];
+  if (flags.home) tags.push('Home base');
+  if (flags.storage) {
+    const w = l.unitW, h = l.unitH, d = l.unitD;
+    const dim = [w, h, d].filter((x) => x !== '' && x != null).join('×');
+    tags.push(dim ? ('Storage ' + dim + ' ft') : 'Storage');
+  }
+  if (flags.meetup) tags.push('Meetup spot');
+  return [nick, addr, tags.join('/')].filter(Boolean).join(' · ');
+}
+
+function vehicleSummary(v) {
+  const name = String(v.name || '').trim() || 'Untitled';
+  const mpg = (v.mpg !== '' && v.mpg != null) ? (String(v.mpg) + ' MPG') : '';
+  const cg = (typeof primaryCargo === 'function') ? primaryCargo(v) : ((v.cargoSpaces && v.cargoSpaces[0]) || {});
+  const dim = [cg.height, cg.width, cg.depth].filter((x) => x !== '' && x != null).join('×');
+  const cargo = dim ? ('cargo ' + dim) : '';
+  const trailer = (v.isTrailer || v.isVehicle === false) ? 'trailer' : '';
+  return [name, mpg, cargo, trailer].filter(Boolean).join(' · ');
+}
+
+function locationSavedRowHTML(loc, wz, selected) {
+  const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+  const id = loc.id;
+  return `<div class="place-item loc-saved ${selected ? 'on' : ''}" data-loc="${id}" ${attr('editloc', ` data-id="${id}"`)}>
+    <div class="place-item-text">${esc(locationSummary(loc))}</div>
+    <button type="button" class="loc-del" ${attr('delloc', ` data-id="${id}"`)} aria-label="Remove location">×</button>
+  </div>`;
+}
+
+function vehicleSavedRowHTML(v, wz, selected) {
+  const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+  const active = !!(typeof activeVehicle === 'function' && activeVehicle() && activeVehicle().id === v.id);
+  return `<div class="place-item veh-saved ${selected ? 'on' : ''}" data-veh="${v.id}" ${attr('editveh', ` data-id="${v.id}"`)}>
+    <label class="place-item-radio" ${attr('activeveh', ` data-id="${v.id}"`)}>
+      <input type="radio" name="activeveh" ${attr('activeveh', ` data-id="${v.id}"`)} ${active ? 'checked' : ''} aria-label="Active vehicle">
+    </label>
+    <div class="place-item-text">${esc(vehicleSummary(v))}</div>
+    <button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>
+  </div>`;
+}
+
+function locationRowHTML(loc, wz, isBlank, opts) {
+  const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+  const flags = locRoleFlags(loc);
+  const id = isBlank ? 'new' : (loc.id || 'new');
+  const editing = !!(opts && opts.editing);
+  const stor = flags.storage ? `
+    <div class="lab mt8">Storage size</div>
+    <div class="row3 mt8">
+      <div class="field"><input data-locf="unitH" data-id="${id}" data-bubble="storagedim" inputmode="decimal" placeholder="H" value="${esc(loc.unitH || '')}"><span class="small muted">ft</span></div>
+      <div class="field"><input data-locf="unitW" data-id="${id}" data-bubble="storagedim" inputmode="decimal" placeholder="W" value="${esc(loc.unitW || '')}"><span class="small muted">ft</span></div>
+      <div class="field"><input data-locf="unitD" data-id="${id}" data-bubble="storagedim" inputmode="decimal" placeholder="D" value="${esc(loc.unitD || '')}"><span class="small muted">ft</span></div>
+    </div>` : '';
+  const roles = (typeof PLACE_TYPES !== 'undefined' ? PLACE_TYPES : [
+    { id: 'home', label: 'Home base' }, { id: 'storage', label: 'Storage' }, { id: 'meetup', label: 'Meetup spot' },
+  ]).map((ty) => {
+    const on = !!(flags[ty.id]);
+    return `<label class="veh-check"><input type="checkbox" ${attr('loctype', ` data-id="${id}" data-v="${ty.id}"`)} ${on ? 'checked' : ''}><span>${esc(ty.label)}</span></label>`;
+  }).join('');
+  const action = isBlank
+    ? `<div class="veh-line mt8" style="justify-content:flex-start;gap:8px">
+        <button type="button" class="btn sm" ${attr('addloc')}>${editing ? 'Save' : 'Add location'}</button>
+        ${editing ? `<button type="button" class="btn sm sec" ${attr('canceleditloc')}>Cancel</button>` : ''}
+      </div>`
+    : `<button type="button" class="loc-del" ${attr('delloc', ` data-id="${id}"`)} aria-label="Remove location">×</button>`;
+  return `<div class="loc-row ${isBlank ? 'loc-blank' : ''}" data-loc="${id}">
+    <div class="field"><input data-locf="nickname" data-id="${id}" placeholder="Nickname" value="${esc(loc.nickname || loc.name || '')}" autocomplete="off"></div>
+    <div class="field mt8"><input data-locf="address" data-id="${id}" data-geo="loc" placeholder="Address" value="${esc(loc.address || '')}" autocomplete="off"></div>
+    <div class="lab mt8">Check all that apply</div>
+    <div class="loc-roles mt8">${roles}</div>
+    ${stor}
+    ${action}
+  </div>`;
+}
+
+function vehicleRowHTML(v, wz, isBlank, opts) {
+  const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+  const trailer = v.isTrailer || v.isVehicle === false;
+  const cg = (typeof primaryCargo === 'function') ? primaryCargo(v) : { id: 'cargo1', height: '', width: '', depth: '' };
+  const editing = !!(opts && opts.editing);
+  const endBtn = isBlank
+    ? `<div class="veh-line" style="justify-content:flex-start;gap:8px;margin-top:8px">
+        <button type="button" class="btn sm" ${attr('addvehrow')}>${editing ? 'Save' : 'Add vehicle'}</button>
+        ${editing ? `<button type="button" class="btn sm sec" ${attr('canceleditveh')}>Cancel</button>` : ''}
+      </div>`
+    : `<button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>`;
+  return `<div class="veh-card ${isBlank ? 'veh-blank' : ''}" data-veh="${v.id}">
+    <div class="veh-line">
+      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle name" value="${esc(v.name || '')}"></div>
+      <div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
+    </div>
+    <div class="lab mt8">Cargo space</div>
+    <div class="row3">
+      <div class="field"><input data-cs="height" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="H" value="${cg.height ? esc(String(cg.height)) : ''}"><span class="small muted">in</span></div>
+      <div class="field"><input data-cs="width" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="W" value="${cg.width ? esc(String(cg.width)) : ''}"><span class="small muted">in</span></div>
+      <div class="field"><input data-cs="depth" data-id="${v.id}" data-sid="${esc(cg.id)}" inputmode="decimal" placeholder="D" value="${cg.depth ? esc(String(cg.depth)) : ''}"><span class="small muted">in</span></div>
+    </div>
+    <label class="veh-check mt8"><input type="checkbox" data-vehf="isTrailer" data-id="${v.id}" ${trailer ? 'checked' : ''}><span>Check here if it's a trailer</span></label>
+    ${endBtn}
+  </div>`;
+}
+
+function placesLocationsHTML(kind) {
+  if (typeof ensureImportantLocations === 'function') ensureImportantLocations();
+  const wz = kind === 'wz';
+  const locs = (S.settings.locations || []).filter((l) => (typeof isSavedLocation === 'function') ? isSavedLocation(l) : ((l.nickname || l.name || '').trim() || (l.address || '').trim()));
+  const editing = PLACES_UI.editLocId && locs.find((l) => l.id === PLACES_UI.editLocId);
+  const formRec = editing
+    ? Object.assign({}, editing, { id: 'new' })
+    : { id: 'new', nickname: '', name: '', address: '', isHome: false, isStorage: false, isMeetup: false, unitH: '', unitW: '', unitD: '' };
+  return `
+    <section class="place-sec" data-bubble="places" id="sec-places">
+      <div class="place-h">Important locations</div>
+      <div class="place-list">${locs.map((l) => locationSavedRowHTML(l, wz, !!(editing && l.id === editing.id))).join('')}</div>
+      <div class="place-form">${locationRowHTML(formRec, wz, true, { editing: !!editing })}</div>
+    </section>`;
+}
+
+function placesVehiclesHTML(kind) {
+  const wz = kind === 'wz';
+  const vs = (S.settings.vehicles || []).filter((v) => (typeof isSavedVehicle === 'function') ? isSavedVehicle(v) : !!String(v.name || '').trim());
+  vs.forEach((v) => { if (typeof migrateVehicleCargoSpaces === 'function') migrateVehicleCargoSpaces(v); });
+  const editing = PLACES_UI.editVehId && vs.find((v) => v.id === PLACES_UI.editVehId);
+  const formRec = editing
+    ? Object.assign({}, editing, {
+        id: 'new',
+        cargoSpaces: (editing.cargoSpaces || []).map((s, i) => Object.assign({}, s, { id: 'new_cargo' + (i + 1) })),
+      })
+    : { id: 'new', name: '', mpg: '', isTrailer: false, cargoSpaces: [{ id: 'new_cargo1', height: '', width: '', depth: '' }] };
+  return `
+    <section class="place-sec" data-bubble="vehicles" id="vehicles">
+      <div class="place-h">Vehicles &amp; transportation</div>
+      <div class="place-list">${vs.map((v) => vehicleSavedRowHTML(v, wz, !!(editing && v.id === editing.id))).join('')}</div>
+      <div class="place-form">${vehicleRowHTML(formRec, wz, true, { editing: !!editing })}</div>
+    </section>`;
+}
+
+function readLocForm(row) {
+  if (!row) return null;
+  const nick = ((row.querySelector('[data-locf="nickname"]') || {}).value || '').trim();
+  const addr = ((row.querySelector('[data-locf="address"]') || {}).value || '').trim();
+  const flags = { isHome: false, isStorage: false, isMeetup: false };
+  row.querySelectorAll('[data-wz="loctype"], [data-act="loctype"]').forEach((box) => {
+    if (!box.checked) return;
+    if (box.dataset.v === 'home') flags.isHome = true;
+    if (box.dataset.v === 'storage') flags.isStorage = true;
+    if (box.dataset.v === 'meetup') flags.isMeetup = true;
+  });
+  const rec = Object.assign({ nickname: nick, address: addr, name: nick, unitH: '', unitW: '', unitD: '' }, flags);
+  rec.unitH = ((row.querySelector('[data-locf="unitH"]') || {}).value || '').trim();
+  rec.unitW = ((row.querySelector('[data-locf="unitW"]') || {}).value || '').trim();
+  rec.unitD = ((row.querySelector('[data-locf="unitD"]') || {}).value || '').trim();
+  rec.type = (typeof primaryLocationType === 'function') ? primaryLocationType(rec) : (flags.isHome ? 'home' : flags.isStorage ? 'storage' : 'meetup');
+  return rec;
+}
+
+function readVehForm(row) {
+  if (!row) return null;
+  const name = ((row.querySelector('[data-vehf="name"]') || {}).value || '').trim();
+  const mpg = ((row.querySelector('[data-vehf="mpg"]') || {}).value || '').trim();
+  const trailer = !!(row.querySelector('[data-vehf="isTrailer"]') && row.querySelector('[data-vehf="isTrailer"]').checked);
+  const h = ((row.querySelector('[data-cs="height"]') || {}).value || '').trim();
+  const w = ((row.querySelector('[data-cs="width"]') || {}).value || '').trim();
+  const d = ((row.querySelector('[data-cs="depth"]') || {}).value || '').trim();
+  return { name, mpg, isTrailer: trailer, isVehicle: !trailer, cargoH: h, cargoW: w, cargoD: d };
+}
+
+const _placesAct22 = placesAct;
+placesAct = function placesAct22b(act, el) {
+  if (!act || !el) return false;
+  if (act === 'editloc') {
+    if (el.closest && (el.closest('.loc-del') || el.closest('.x'))) return true;
+    PLACES_UI.editLocId = el.dataset.id;
+    if (typeof refreshPlacesUi === 'function') refreshPlacesUi();
+    return true;
+  }
+  if (act === 'editveh') {
+    if (el.closest && (el.closest('.x') || el.closest('.place-item-radio') || (el.dataset && el.dataset.act === 'activeveh') || (el.dataset && el.dataset.wz === 'activeveh'))) return false;
+    PLACES_UI.editVehId = el.dataset.id;
+    if (typeof refreshPlacesUi === 'function') refreshPlacesUi();
+    return true;
+  }
+  if (act === 'canceleditloc') {
+    PLACES_UI.editLocId = null;
+    if (typeof refreshPlacesUi === 'function') refreshPlacesUi();
+    return true;
+  }
+  if (act === 'canceleditveh') {
+    PLACES_UI.editVehId = null;
+    if (typeof refreshPlacesUi === 'function') refreshPlacesUi();
+    return true;
+  }
+  if (act === 'delloc') {
+    if (PLACES_UI.editLocId === el.dataset.id) PLACES_UI.editLocId = null;
+    return _placesAct22(act, el);
+  }
+  if (act === 'delveh') {
+    if (PLACES_UI.editVehId === el.dataset.id) PLACES_UI.editVehId = null;
+    return _placesAct22(act, el);
+  }
+  if (act === 'addloc') {
+    const row = document.querySelector('.loc-row.loc-blank') || el.closest('.loc-row');
+    const draft = readLocForm(row);
+    if (!draft || !draft.nickname) { if (typeof toast === 'function') toast('Add a nickname'); return true; }
+    if (PLACES_UI.editLocId) {
+      const loc = (typeof findLoc === 'function') ? findLoc(PLACES_UI.editLocId) : null;
+      if (loc) {
+        Object.assign(loc, draft);
+        if (typeof touchUser === 'function') touchUser(loc);
+        if (typeof applyLocationFlags === 'function') applyLocationFlags(loc);
+      }
+      PLACES_UI.editLocId = null;
+    } else {
+      const rec = (typeof touchUser === 'function') ? touchUser(draft) : Object.assign({ id: 'loc' + Date.now() }, draft);
+      S.settings.locations = S.settings.locations || [];
+      S.settings.locations.push(rec);
+    }
+    if (typeof syncLegacyPlacesFromFlags === 'function') syncLegacyPlacesFromFlags();
+    else if (typeof syncLegacyPlaces === 'function') syncLegacyPlaces();
+    if (typeof refreshPlacesUi === 'function') refreshPlacesUi();
+    return true;
+  }
+  if (act === 'addvehrow') {
+    const row = document.querySelector('.veh-card.veh-blank') || el.closest('.veh-card');
+    const draft = readVehForm(row);
+    if (!draft) return true;
+    const cargo = { id: 'cargo1', label: '', depth: draft.cargoD, width: draft.cargoW, height: draft.cargoH };
+    if (PLACES_UI.editVehId) {
+      const v = (typeof findVeh === 'function') ? findVeh(PLACES_UI.editVehId) : null;
+      if (v) {
+        v.name = draft.name || v.name;
+        v.mpg = draft.mpg;
+        v.isTrailer = draft.isTrailer;
+        v.isVehicle = draft.isVehicle;
+        cargo.id = (v.id || 'veh') + '_cargo1';
+        v.cargoSpaces = [cargo];
+        if (typeof syncVehicleCargoFromSpaces === 'function') syncVehicleCargoFromSpaces(v);
+        if (typeof touchUser === 'function') touchUser(v);
+      }
+      PLACES_UI.editVehId = null;
+    } else {
+      const rec = (typeof touchUser === 'function')
+        ? touchUser({ name: draft.name || 'Vehicle', mpg: draft.mpg, rental: false, isVehicle: draft.isVehicle, isTrailer: draft.isTrailer, cargoSpaces: [cargo] })
+        : Object.assign({ id: 'veh' + Date.now() }, draft, { cargoSpaces: [cargo] });
+      rec.cargoSpaces[0].id = rec.id + '_cargo1';
+      S.settings.vehicles = S.settings.vehicles || [];
+      S.settings.vehicles.push(rec);
+      if (!S.settings.activeVehicleId) S.settings.activeVehicleId = rec.id;
+    }
+    if (typeof refreshPlacesUi === 'function') refreshPlacesUi();
+    return true;
+  }
+  if (act === 'loctype') {
+    const id = el.dataset.id;
+    if (id === 'new') {
+      const row = el.closest('.loc-row');
+      if (row) {
+        const draft = readLocForm(row) || { id: 'new', nickname: '', address: '', isHome: false, isStorage: false, isMeetup: false, unitH: '', unitW: '', unitD: '' };
+        draft.id = 'new';
+        const wz = !!(row.closest('[data-places="wz"]') || document.querySelector('.wiz'));
+        row.outerHTML = locationRowHTML(draft, wz, true, { editing: !!PLACES_UI.editLocId });
+        if (typeof bindPlacesForm === 'function') bindPlacesForm(document.querySelector('.places-form') || document.querySelector('.wiz') || document);
+        if (draft.isStorage && typeof setWizBubble === 'function') setWizBubble('storagedim');
+      }
+      return true;
+    }
+    return _placesAct22(act, el);
+  }
+  return _placesAct22(act, el);
+};
+
+/* ---------- Item size dropdown (includes storage when sized) ---------- */
+function sizeLimitStops() {
+  const pocket = { id: 'pocket', label: 'Pocket/Backpack', inches: { depth: 12, width: 12, height: 16 }, volume: 12 * 12 * 16 };
+  const vehStops = [];
+  ((S.settings && S.settings.vehicles) || []).forEach((v) => {
+    const cg = (typeof primaryCargo === 'function') ? primaryCargo(v) : (v.cargoSpaces && v.cargoSpaces[0]) || { depth: v.cargoD, width: v.cargoW, height: v.cargoH };
+    const vol = (typeof cargoVolume === 'function') ? cargoVolume(cg) : 0;
+    const trailer = !!(v.isTrailer || v.isVehicle === false);
+    vehStops.push({
+      id: 'veh:' + v.id,
+      label: (v.name || (trailer ? 'Trailer' : 'Vehicle')) + (trailer ? ' (trailer)' : ''),
+      inches: vol ? { depth: Number(cg.depth) || 0, width: Number(cg.width) || 0, height: Number(cg.height) || 0 } : null,
+      volume: vol,
+      vehicleId: v.id,
+    });
+  });
+  vehStops.sort((a, b) => (a.volume || 0) - (b.volume || 0));
+  const storStops = [];
+  const seen = {};
+  const addStor = (st) => {
+    if (!st) return;
+    const id = 'stor:' + (st.id || st.nickname || st.name || Math.random());
+    if (seen[id]) return;
+    const inches = {
+      depth: (Number(st.unitD) || 0) * 12,
+      width: (Number(st.unitW) || 0) * 12,
+      height: (Number(st.unitH) || 0) * 12,
+    };
+    if (!(inches.depth || inches.width || inches.height)) return;
+    seen[id] = true;
+    const vol = (typeof cargoVolume === 'function') ? cargoVolume(inches) : (inches.depth * inches.width * inches.height);
+    storStops.push({
+      id,
+      label: (st.nickname || st.name || 'Storage') + ' (storage)',
+      inches,
+      volume: vol,
+    });
+  };
+  ((S.settings && S.settings.storages) || []).forEach(addStor);
+  ((S.settings && S.settings.locations) || []).forEach((l) => {
+    const isStor = (typeof locationHas === 'function') ? locationHas(l, 'storage') : !!(l.isStorage || l.type === 'storage');
+    if (isStor) addStor(l);
+  });
+  storStops.sort((a, b) => (a.volume || 0) - (b.volume || 0));
+  return [pocket].concat(vehStops, storStops);
+}
+
+function currentSizeLimit() {
+  const s = S.settings || {};
+  if (!s.itemLimitOn) return null;
+  const stops = sizeLimitStops();
+  let cur = s.itemLimitStopId && stops.find((x) => x.id === s.itemLimitStopId);
+  if (!cur) {
+    const i = Math.max(0, Math.min(stops.length - 1, Number(s.itemLimitStop) || 0));
+    cur = stops[i] || stops[0];
+  }
+  return cur || null;
+}
+
+function applySizeStop(id) {
+  const s = S.settings;
+  const stops = sizeLimitStops();
+  const cur = stops.find((x) => x.id === id) || stops[0];
+  if (!cur) return;
+  s.itemLimitStopId = cur.id;
+  s.itemLimitStop = Math.max(0, stops.findIndex((x) => x.id === cur.id));
+  if (cur.inches) s.itemLimitIn = { depth: cur.inches.depth, width: cur.inches.width, height: cur.inches.height };
+  if (typeof markSetting === 'function') {
+    markSetting('itemLimitStop');
+    markSetting('itemLimitStopId');
+    markSetting('itemLimitIn');
+  }
+  if (typeof save === 'function') save();
+}
+
+/* ---------- Search params: listing age toggles + size dropdown ---------- */
+function searchParamsHTML() {
+  const s = S.settings;
+  if (typeof ensureItemCap === 'function') ensureItemCap();
+  const capOn = !!s.itemCapOn;
+  const bp = (typeof buyingPowerAmt === 'function' ? buyingPowerAmt() : Number(S.money && S.money.start) || 0);
+  const capn = Number(s.itemCapUsd) || Math.max(1, Math.round(bp / 2) || 50);
+  const mx = Math.max(bp, capn, 100);
+  const stops = sizeLimitStops();
+  const cur = currentSizeLimit() || stops[0] || { id: 'pocket', label: 'Pocket/Backpack' };
+  const pct = Math.max(1, Math.min(100, Number(s.maxCashOfferPct) || 50));
+  const ageStops = (typeof AGE_STOPS !== 'undefined') ? AGE_STOPS : ['1d', '3d', '1w', '2w', '1mo'];
+  const ageMaxOn = s.ageMaxOn !== false;
+  const ageMinOn = !!s.ageMinOn;
+  const ageI = Math.max(0, Math.min(ageStops.length - 1, Number(s.age) || 0));
+  const ageMinI = Math.max(0, Math.min(ageStops.length - 1, Number(s.ageMin) || 0));
+  return `<div class="sblock" id="search-params">
+    <div class="lh"><span class="k">Additional search parameters</span></div>
+    <div class="lh mt12"><span class="k">Search free stuff</span><button class="toggle sm ${s.freeStuffOn !== false ? 'on' : ''}" data-act="freestuff"><i></i></button></div>
+    <div class="lh mt12"><span class="k">Max age</span>${ageMaxOn ? `<span class="v" id="v-age">${esc(ageStops[ageI])}</span>` : ''}<button class="toggle sm ${ageMaxOn ? 'on' : ''}" data-act="agemaxon"><i></i></button></div>
+    ${ageMaxOn ? `${slider('age', 4, ageI)}<div id="st-age">${stopsHTML(ageStops, ageI)}</div>` : ''}
+    <div class="lh mt12"><span class="k">Min age</span>${ageMinOn ? `<span class="v" id="v-agemin">${esc(ageStops[ageMinI])}</span>` : ''}<button class="toggle sm ${ageMinOn ? 'on' : ''}" data-act="ageminon"><i></i></button></div>
+    ${ageMinOn ? `${slider('agemin', 4, ageMinI)}<div id="st-agemin">${stopsHTML(ageStops, ageMinI)}</div>` : ''}
+    <div class="sblock ${s.itemLimitOn ? '' : 'off'}" id="item-limit" style="padding:0;border:0;box-shadow:none;background:none">
+      <div class="lh"><span class="k">Limit item size</span><button class="toggle sm ${s.itemLimitOn ? 'on' : ''}" data-act="itemlimit"><i></i></button></div>
+      ${s.itemLimitOn ? `<select class="field-select" id="sizestop-dd" data-size="stop">${stops.map((x) => `<option value="${esc(x.id)}" ${x.id === cur.id ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>` : ''}
+    </div>
+    ${`<div class="sblock ${capOn ? '' : 'off'}" style="padding:0;border:0;box-shadow:none;background:none"><div class="lh"><span class="k">Per-item price cap</span><button class="toggle sm ${capOn ? 'on' : ''}" data-act="capon"><i></i></button></div>
+      ${capOn ? `<span class="v" id="v-cap">$${capn}</span><input type="range" class="rng" data-rng="itemcapusd" min="1" max="${mx}" step="1" value="${capn}" style="--p:${((capn - 1) / Math.max(1, mx - 1)) * 100}%">` : ''}</div>`}
+    <div class="lh mt12"><span class="k">Max per cash offer</span><span class="v" id="v-pct">${pct}%</span></div>
+    <div class="pct-ends"><span>More trades</span><span>Bigger trades</span></div>
+    <input type="range" class="rng" data-rng="maxcashpct" min="1" max="100" step="1" value="${pct}" style="--p:${((pct - 1) / 99) * 100}%">
+    <div class="pct-ticks"><span>1%</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+  </div>`;
+}
+
+const _settingsAct22 = settingsAct;
+settingsAct = function settingsAct22b(act, el) {
+  if (act === 'agemaxon') {
+    S.settings.ageMaxOn = S.settings.ageMaxOn === false;
+    if (typeof markSetting === 'function') markSetting('ageMaxOn');
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else render();
+    return;
+  }
+  if (act === 'ageminon') {
+    S.settings.ageMinOn = !S.settings.ageMinOn;
+    if (typeof markSetting === 'function') markSetting('ageMinOn');
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else render();
+    return;
+  }
+  return _settingsAct22(act, el);
+};
+
+const _bindSettings22 = bindSettings;
+bindSettings = function bindSettings22b() {
+  _bindSettings22();
+  const ageStops = (typeof AGE_STOPS !== 'undefined') ? AGE_STOPS : ['1d', '3d', '1w', '2w', '1mo'];
+  const r = document.querySelector('[data-rng="agemin"]');
+  if (r) {
+    r.oninput = () => {
+      const v = Number(r.value) || 0;
+      const lo = Number(r.min || 0), hi = Number(r.max || 1);
+      r.style.setProperty('--p', ((v - lo) / Math.max(1, hi - lo)) * 100 + '%');
+      S.settings.ageMin = v;
+      if (typeof markSetting === 'function') markSetting('ageMin');
+      const lab = document.getElementById('v-agemin');
+      if (lab) lab.textContent = ageStops[v] || '';
+      const st = document.getElementById('st-agemin');
+      if (st && typeof stopsHTML === 'function') st.innerHTML = stopsHTML(ageStops, v);
+      if (typeof save === 'function') save();
+    };
+  }
+  const dd = document.getElementById('sizestop-dd');
+  if (dd) dd.onchange = () => applySizeStop(dd.value);
+};
+
+/* ---------- Profile label above Change PIN ---------- */
+function bridgeSettingsHTML() {
+  const phone = (S.settings && S.settings.phone) || '';
+  return `<div class="sblock" id="security-settings"><div class="lh"><span class="k">Profile</span></div>
+      <button class="btn sec mt8" data-act="changepin">Change PIN</button>
+      <div class="lab mt12">Phone number <span class="small muted">(optional)</span></div>
+      <div class="field"><input data-set="phone" type="tel" placeholder="Include a phone number?" value="${esc(phone)}"></div>
+    </div>`;
+}
+
+/* ---------- Chats: no Finalize count ---------- */
+function chatsView() {
+  const role = S.dealRole === 'seller' ? 'seller' : 'buyer';
+  const isSellerThread = (t) => !!(t && (t.role === 'seller' || t.kind === 'sale' || t.sale));
+  const isSellerFinal = (f) => !!(f && (f.role === 'seller' || f.kind === 'sale' || f.saleProceeds != null));
+  const roleSeg = `<div class="seg2 role-seg mt8"><button class="${role === 'buyer' ? 'on' : ''}" data-act="dealrole" data-v="buyer">Buyer</button><button class="${role === 'seller' ? 'on' : ''}" data-act="dealrole" data-v="seller">Seller</button></div>`;
+  const seg = `<div class="deckbar"><div class="seg2"><button class="${S.chatsTab === 'pursue' ? 'on' : ''}" data-act="ctab" data-v="pursue">Pursue</button><button class="${S.chatsTab === 'finalize' ? 'on' : ''}" data-act="ctab" data-v="finalize">Finalize</button></div>${roleSeg}</div>`;
+  if (S.chatsTab === 'finalize') {
+    const list = (S.finals || []).filter((f) => role === 'seller' ? isSellerFinal(f) : !isSellerFinal(f));
+    const rows = list.map((f, i) => `<button class="thread ${i === 0 ? 'hot' : ''}" data-act="final" data-id="${f.id}" style="width:100%;text-align:left">
+      <div class="av">${f.emoji}</div><div class="tmain"><div class="ttop"><div class="ttl">${esc(f.name)}</div><div class="ttime p">${money(f.price)}</div></div>
+      <div class="tsub"><div class="l"><span class="tagp meetup">${esc(f.when)}</span><span class="place">${esc(f.place)}</span></div>${f.journey ? '<span class="jtag">Journey logged ✓</span>' : `<span style="color:var(--dim)">${ICONS.chev}</span>`}</div></div></button>`).join('')
+      || `<div class="empty" style="position:relative;padding:40px 30px">${role === 'seller' ? 'No seller meetups yet.' : 'No finalized matches yet.'}</div>`;
+    return seg + `<div class="scroll" style="display:flex;flex-direction:column">${rows}</div>`;
+  }
+  const live = S.threads.filter((t) => !t.archived && (role === 'seller' ? isSellerThread(t) : !isSellerThread(t))).sort((a, b) => b.time - a.time);
+  const arch = S.threads.filter((t) => t.archived);
+  let rows = live.map((t) => `<div class="thread" data-act="thread" data-id="${t.id}"><div class="av">${t.emoji}</div><div class="tmain">
+    <div class="ttop"><div class="ttl">${esc(t.name)}</div><div class="ttime">${ago(t.time)}</div></div>
+    <div class="tsub"><div class="l"><span class="tagp ${STATUS_CLS[t.status] || 'asked'}">${t.status}</span>${t.unread ? `<span class="badge">${t.unread}</span>` : ''}</div>
+    <div class="who">${t.status === 'Notes' ? '' : `<button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bot</button><button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button>`}</div></div></div></div>`).join('');
+  if (!rows && role === 'seller' && typeof sellerListingCards === 'function') {
+    const cards = sellerListingCards();
+    rows = cards.map((c) => `<div class="thread"><div class="av">${c.emoji || '📦'}</div><div class="tmain"><div class="ttop"><div class="ttl">${esc(c.name)}</div><div class="ttime p">${c.price ? money(c.price) : ''}</div></div><div class="tsub"><div class="l"><span class="tagp offer">For sale</span></div></div></div></div>`).join('');
+  }
+  if (!rows) rows = `<div class="empty" style="position:relative;padding:40px">${role === 'seller' ? 'No seller chats yet.' : 'No active chats.'}</div>`;
+  return seg + `<div class="scroll" style="display:flex;flex-direction:column">${rows}<div style="flex:1"></div>
+    <button class="archive" data-act="archive"><div class="fold">${ICONS.folder}</div><div style="text-align:left"><div class="t">Archive</div></div><div class="c">${arch.length}</div><span style="color:var(--dim)">${ICONS.chev}</span></button></div>`;
+}
+
+/* ---------- Pursue tabs: Cash / Trade / Hybrid + broken-down reasons ---------- */
+function midVal(n) {
+  if (!n || !n.value) return 0;
+  return (Number(n.value[0]) + Number(n.value[1] != null ? n.value[1] : n.value[0])) / 2;
+}
+
+function offerReasoningLines(c, kind) {
+  const N = (typeof cardNums === 'function') ? cardNums(c) : { ask: c.ask || c.price || 0, off: c.offer || 0, res: c.resale || [0, 0] };
+  const ask = Number(N.ask) || 0;
+  const res = N.res || [0, 0];
+  const sug = ((c.suggestions || []).find((x) => x.kind === kind)) || {};
+  const nodeOf = (id) => (typeof ownedNodes === 'function' ? ownedNodes() : []).find((x) => x.id === id);
+  const item = (sug.itemIds && sug.itemIds[0]) ? nodeOf(sug.itemIds[0]) : null;
+  const lines = [];
+  if (kind === 'cash') {
+    const off = (c.real && sug.offer == null && c.offer == null) ? null : (sug.offer != null ? Number(sug.offer) : Number(N.off));
+    if (off == null) {
+      lines.push('No cash figure until you set one.');
+      lines.push('The first message is a question only.');
+      if (ask) lines.push('They are asking ' + money(ask) + '.');
+      if (res[0] || res[1]) lines.push('Comps put resale around ' + rng(res) + '.');
+    } else {
+      if (ask) lines.push('They are asking ' + money(ask) + '.');
+      if (res[0] || res[1]) lines.push('Comps put resale around ' + rng(res) + '.');
+      const pct = ask ? Math.round(((ask - off) / ask) * 100) : 0;
+      lines.push('Cash offer ' + money(off) + (ask ? (', ' + Math.abs(pct) + '% ' + (pct >= 0 ? 'under' : 'over') + ' asking') : '') + '.');
+      if (!c.noComps && (res[0] || res[1])) lines.push('Potential gain ' + grng([res[0] - off, res[1] - off]) + ' after resale.');
+    }
+  } else if (kind === 'trade') {
+    if (ask) lines.push('They are asking ' + money(ask) + '.');
+    if (!item) {
+      lines.push('No item on your tree is a close match to offer yet.');
+    } else {
+      const val = item.value || [midVal(item), midVal(item)];
+      lines.push('Closest item on your tree: ' + (item.label || 'item') + ' (about ' + rng(val) + ').');
+      const diff = midVal(item) - ask;
+      if (ask) {
+        if (Math.abs(diff) < 5) lines.push('Its value is about even with their ask.');
+        else if (diff > 0) lines.push('That is about ' + money(diff) + ' above their ask.');
+        else lines.push('That is about ' + money(-diff) + ' below their ask.');
+      }
+      if (!c.noComps && (res[0] || res[1])) lines.push('If you resell their item, comps are ' + rng(res) + '.');
+    }
+  } else {
+    const cash = Number(sug.cash) || 0;
+    if (ask) lines.push('They are asking ' + money(ask) + '.');
+    if (!item) {
+      lines.push('No trade item is lined up yet.');
+      if (cash) lines.push('Cash on the table would be ' + money(cash) + '.');
+    } else {
+      const val = item.value || [midVal(item), midVal(item)];
+      const mid = midVal(item);
+      lines.push('Trade ' + (item.label || 'item') + ' (about ' + rng(val) + ').');
+      if (ask) {
+        const rem = Math.max(0, Math.round(ask - mid));
+        if (cash > 0 && rem > 0) {
+          lines.push('Add ' + money(cash) + ' cash.');
+          lines.push('The cash covers the ' + money(rem) + ' difference between ' + (item.label || 'that item') + ' and their ask.');
+        } else if (cash > 0) {
+          lines.push('Add ' + money(cash) + ' cash as a sweetener.');
+        } else {
+          lines.push((item.label || 'The item') + ' already covers the ask, so no extra cash is added.');
+        }
+        lines.push('Together that is ' + money(Math.round(mid + cash)) + ' against an ask of ' + money(ask) + '.');
+      } else if (cash > 0) {
+        lines.push('Add ' + money(cash) + ' cash.');
+      }
+      if (!c.noComps && (res[0] || res[1])) {
+        const net = [res[0] - cash - mid, res[1] - cash - mid];
+        lines.push('After resale around ' + rng(res) + ', net of the cash and the item you traded, potential gain is ' + grng(net) + '.');
+      }
+    }
+  }
+  return lines;
+}
+
+function offerTabsHTML(c) {
+  if (typeof ensureCardSuggestions === 'function') ensureCardSuggestions(c);
+  const tabs = [
+    { id: 'cash', label: 'Cash' },
+    { id: 'trade', label: 'Trade' },
+    { id: 'hybrid', label: 'Hybrid' },
+  ];
+  let cur = c.offerTab;
+  if (!cur && c.real && c.offer == null) cur = 'cash';
+  if (!cur && c.pickedSuggestion) {
+    const pk = ((c.suggestions || []).find((s) => s.id === c.pickedSuggestion) || {}).kind;
+    if (pk) cur = pk;
+  }
+  if (!cur) cur = (S.settings && S.settings.defaultDealType) || 'trade';
+  c.offerTab = cur;
+  const lines = offerReasoningLines(c, cur);
+  const body = lines.length ? `<ul class="offer-reason">${lines.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '';
+  return `<div class="offer-tabs" role="tablist">
+    ${tabs.map((t) => `<button type="button" class="${cur === t.id ? 'on' : ''}" role="tab" aria-selected="${cur === t.id ? 'true' : 'false'}" data-act="offertab" data-v="${t.id}">${esc(t.label)}</button>`).join('')}
+  </div>
+  <div class="offer-pane">${body}</div>`;
+}
+
+/* ---------- Meetup defaults + finalize card ---------- */
+function meetupBtnsHTML(c) {
+  if (typeof ensureCardMeetups === 'function') ensureCardMeetups(c);
+  return `<div class="meet-defaults"><span class="meet-copy">Default times and locations offered</span><button type="button" class="chip" data-act="cardtimes">Edit</button></div>`;
+}
+
+function openCardTimesSheet(c) {
+  if (typeof ensureCardMeetups === 'function') ensureCardMeetups(c);
+  const draw = () => {
+    openSheet(`<div class="sh-t">Times and locations</div>
+      <div class="lab mt8">Times</div>
+      <div class="mt8">${(c.meetTimes || []).map((s) => `<div class="meet-row"><div class="field"><input data-mt="${esc(s.id)}" value="${esc(s.label || '')}" placeholder="Time"></div><button class="chip" data-mtdel="${esc(s.id)}">Delete</button></div>`).join('') || ''}
+      <div class="field mt8"><input id="mt-new" placeholder="e.g. Tomorrow 5–7 PM"><button class="add" id="mt-add">Add</button></div>
+      <div class="lab mt12">Locations</div>
+      <div class="mt8">${(c.meetSpots || []).map((s) => `<div class="meet-row"><div class="field"><input data-ms="${esc(s.id)}" value="${esc(s.label || '')}" placeholder="Name"><input data-msd="${esc(s.id)}" value="${esc(s.detail || '')}" placeholder="Address or detail"></div><button class="chip" data-msdel="${esc(s.id)}">Delete</button></div>`).join('') || ''}
+      <div class="field mt8"><input id="ms-new" placeholder="Name, e.g. North Lot"><button class="add" id="ms-add">Add</button></div>
+      <button class="btn mt12" data-act="closeov">Done</button>`);
+    $$('[data-mt]').forEach((inp) => inp.oninput = () => { const row = (c.meetTimes || []).find((x) => x.id === inp.dataset.mt); if (row) row.label = inp.value; save(); });
+    $$('[data-mtdel]').forEach((b) => b.onclick = () => { c.meetTimes = (c.meetTimes || []).filter((x) => x.id !== b.dataset.mtdel); save(); draw(); });
+    const addt = $('#mt-add');
+    if (addt) addt.onclick = () => {
+      const v = ($('#mt-new') && $('#mt-new').value || '').trim();
+      if (!v) return toast('Add a time');
+      c.meetTimes = c.meetTimes || [];
+      c.meetTimes.push({ id: uid(), label: v });
+      save(); draw();
+    };
+    $$('[data-ms]').forEach((inp) => inp.oninput = () => { const row = (c.meetSpots || []).find((x) => x.id === inp.dataset.ms); if (row) row.label = inp.value; save(); });
+    $$('[data-msd]').forEach((inp) => inp.oninput = () => { const row = (c.meetSpots || []).find((x) => x.id === inp.dataset.msd); if (row) row.detail = inp.value; save(); });
+    $$('[data-msdel]').forEach((b) => b.onclick = () => { c.meetSpots = (c.meetSpots || []).filter((x) => x.id !== b.dataset.msdel); save(); draw(); });
+    const adds = $('#ms-add');
+    if (adds) adds.onclick = () => {
+      const v = ($('#ms-new') && $('#ms-new').value || '').trim();
+      if (!v) return toast('Name the spot');
+      c.meetSpots = c.meetSpots || [];
+      c.meetSpots.push({ id: uid(), label: v, detail: '' });
+      save(); draw();
+    };
+  };
+  draw();
+}
+
+function finalCardHTML(c) {
+  const otherT = 3;
+  const times = (c.times || []);
+  const places = (c.places || []);
+  const tOpts = times.map((t, i) => {
+    const label = (t.range && c.picked) ? (t.d + ' ' + c.picked) : ((t.d ? t.d + ' ' : '') + (t.t || ''));
+    return `<option value="${i}" ${c.tSel === i ? 'selected' : ''}>${esc(label.trim())}</option>`;
+  }).join('') + `<option value="${otherT}" ${c.tSel === otherT ? 'selected' : ''}>Other…</option>`;
+  const pOpts = places.map((p, i) => {
+    const label = [p.t, p.d].filter(Boolean).join(' · ');
+    return `<option value="${i}" ${c.pSel === i ? 'selected' : ''}>${esc(label)}</option>`;
+  }).join('') + `<option value="${otherT}" ${c.pSel === otherT ? 'selected' : ''}>Other…</option>`;
+  const tIn = c.tSel === otherT ? `<input class="otherin" data-in="tOther" placeholder="e.g. Fri 6:15 PM" value="${esc(c.tOther || '')}">` : '';
+  const pIn = c.pSel === otherT ? `<input class="otherin" data-in="pOther" placeholder="e.g. Target lot" value="${esc(c.pOther || '')}">` : '';
+  const salePay = c.kind === 'sale' || c.saleProceeds != null;
+  const rightAmt = salePay ? `<span class="sale-plus">+${money(c.saleProceeds != null ? c.saleProceeds : c.price)}</span>` : money(c.price);
+  return `<article class="card" id="topcard" data-id="${c.id}">
+    <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div><div class="stamp u">POSTPONE</div>
+    <div class="photo" style="height:${smallScreen() ? 36 : 44}px"><span class="em" style="font-size:28px">${c.emoji}</span>${c.sampleDemo ? '<div class="photo-chip sample-chip">Sample</div>' : ''}</div>
+    <div class="cbody">
+      <div class="iname">${esc(c.name)}${typeof fitBadgeHTML === 'function' ? fitBadgeHTML(c) : ''}</div>
+      <div class="rowl"><span class="k">${salePay ? 'Sale' : 'Agreed price'}</span><span class="v">${rightAmt}</span></div>
+      <div class="fin-dd">
+        <div class="fin-field"><div class="mlab">Time</div><select id="fin-time" data-fin="t">${tOpts}</select>${tIn}</div>
+        <div class="fin-field"><div class="mlab">Place</div><select id="fin-place" data-fin="p">${pOpts}</select>${pIn}</div>
+      </div>
+      ${meetupBtnsHTML(c)}
+      ${salePay ? '' : `<div class="gain" style="margin-top:6px"><span class="k">Potential gain</span><span class="v">${grng([c.resale[0] - c.price, c.resale[1] - c.price])}</span></div>`}
+      ${typeof addToCalendarRowHTML === 'function' ? addToCalendarRowHTML('fin-') : ''}
+    </div>
+  </article>`;
+}
+
+function dealsView() {
+  const pursue = activePursue(), finalize = activeFinalize();
+  const deck = S.deck === 'pursue' ? pursue : finalize;
+  const top = deck[0];
+  const real = isReal();
+  const demo = isDeckDemo();
+  let paused = '';
+  if (demo) {
+    paused = `<div class="sample-banner"><span style="font-size:18px">🧪</span><div class="tx"><div class="t">Sample deals · practice only</div><div class="u">Cards are marked Sample. They never go into your history, and nothing is sent to bots or sellers. Exit clears them.</div></div><button class="btn sm sec" data-act="exitdeckdemo">Exit</button></div>`;
+  } else if (!S.botsActive) {
+    const tryBtn = real ? '<button class="btn sm sec" data-act="deckdemo">Try decks with sample deals</button>' : '';
+    paused = `<div class="paused ${real ? 'paused-stack' : ''}"><div class="paused-row"><span style="font-size:18px">⏸️</span><div class="tx"><div class="t">${real ? 'Bots off · your agents are paused' : 'Bots off'}</div><div class="u">${real ? 'Try the flip-book decks with sample deals — they never touch your real data or notify anyone. Real cards still wait in your queue until you Activate.' : "No scanning, no messages, no offers. After you Activate, I'll ask when you can meet today."}</div></div><button class="btn sm" data-act="bots">Activate</button></div>${tryBtn}</div>`;
+  }
+  const live = S.botsActive || real || demo;
+  let body;
+  if (!top) {
+    const src = S.dealSources ? `<div class="small muted mt8">Last checked ${new Date(S.dealSources.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · ${S.dealSources.sources.map((x) => `${x.type.replace(/_/g, ' ')} ${x.count}`).join(' · ')}</div>` : '';
+    const tryDecks = (real && !S.botsActive && !demo) ? '<button class="btn sm sec" data-act="deckdemo">Try decks with sample deals</button>' : '';
+    body = S.deck === 'finalize'
+      ? (demo ? `<div class="empty">${bird(56)}<div>No more sample meetups.<br>Practice only — nothing is saved or sent.</div><button class="btn sm" data-act="samplefinal">Add a sample meetup</button><button class="btn sm sec" data-act="exitdeckdemo">Exit sample deals</button></div>`
+        : (real ? `<div class="empty">${bird(56)}<div>No meetups to confirm yet.<br>When a seller picks a time, your agent posts the card here.</div><button class="btn sm" data-act="refreshdeals">Check now</button>${tryDecks}</div>`
+        : `<div class="empty">${bird(56)}<div>No meetups to confirm yet.<br>When a seller agrees, the card lands here and you get a notification.</div><button class="btn sm" data-act="samplefinal">Deal me a sample meetup</button></div>`))
+      : (demo ? `<div class="empty">${bird(56)}<div>No more sample deals.<br>Practice only — nothing is saved or sent.</div><button class="btn sm" data-act="deckdemo">Deal more samples</button><button class="btn sm sec" data-act="exitdeckdemo">Exit sample deals</button></div>`
+        : (real ? `<div class="empty">${bird(56)}<div>No new deal cards.<br>Your scouts and agents add them here.</div><button class="btn sm" data-act="refreshdeals">Refresh deals</button>${tryDecks}${src}</div>`
+        : `<div class="empty">${bird(56)}<div>Looking for deals…</div></div>`));
+  } else body = `<div class="ghost g2"></div><div class="ghost"></div>${S.deck === 'pursue' ? pursueCardHTML(top) : finalCardHTML(top)}`;
+  const hints = S.deck === 'pursue'
+    ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  As is</button><button class="r" data-act="swipe" data-d="right">Negotiate  →</button></div>`
+    : `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Decline</button><button class="m" data-act="swipe" data-d="up">↑  Postpone</button><button class="r" data-act="swipe" data-d="right">Accept  →</button></div>`;
+  const tip = '';
+  return `${paused}<div class="deckbar" id="deckbar"><div class="seg2"><button class="${S.deck === 'pursue' ? 'on' : ''}" data-act="deck" data-v="pursue">Pursue</button><button class="${S.deck === 'finalize' ? 'on' : ''}" data-act="deck" data-v="finalize">Finalize</button></div></div>
+    ${tip}<div class="deck ${live ? '' : 'faded'}" id="deck">${body}</div>${top ? `<div class="${live ? '' : 'faded'}">${hints}</div>` : '<div style="height:20px"></div>'}`;
+}
+
+const _bindCard22 = bindCard;
+bindCard = function bindCard22b() {
+  _bindCard22();
+  const bindFin = (sel, key) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    el.addEventListener('change', () => {
+      const c = (typeof curCard === 'function') ? curCard() : (typeof activeFinalize === 'function' ? activeFinalize()[0] : null);
+      if (!c) return;
+      const i = Number(el.value);
+      if (key === 't') {
+        c.tSel = i;
+        if (c.times && c.times[i] && c.times[i].range) {
+          if (typeof save === 'function') save();
+          render();
+          if (typeof wheelPicker === 'function') wheelPicker(c);
+          return;
+        }
+      } else c.pSel = i;
+      if (typeof save === 'function') save();
+      render();
+    });
+  };
+  bindFin('#fin-time', 't');
+  bindFin('#fin-place', 'p');
+};
+
+if (typeof S !== 'undefined') {
+  migrateBuild22b();
 }
 </script>
 <script>'use strict';
