@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <title>Paperflip</title>
-<!-- playtest build 12 -->
+<!-- playtest build 13 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -144,7 +144,13 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 .flipbar { position: absolute; left: 8px; right: 8px; bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; z-index: 5; pointer-events: none; }
 .flipbar .photo-chip { position: static; left: auto; right: auto; bottom: auto; flex: 0 1 auto; white-space: nowrap; }
 .cbody { padding: 11px 16px 12px; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.iname { font-size: 19px; font-weight: 680; letter-spacing: -0.03em; line-height: 1.15; }
+.iname { font-size: 19px; font-weight: 680; letter-spacing: -0.03em; line-height: 1.15; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.fit-badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; padding: 2px 7px; border-radius: 999px; line-height: 1.3; text-transform: lowercase; }
+.fit-badge.fits { color: var(--gain-text); background: var(--gain-bg); }
+.fit-badge.tight { color: var(--warn); background: var(--warn-bg); }
+.fit-badge.wont { color: var(--bad); background: var(--bad-bg); }
+.fit-badge.unknown { color: var(--muted); background: var(--elev2); }
+.veh-active { font-size: 10px; font-weight: 700; color: var(--blue); letter-spacing: 0.02em; text-transform: uppercase; }
 .subl { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .rowl { display: flex; justify-content: space-between; align-items: baseline; margin-top: 5px; }
 .rowl .k { font-size: 13px; color: var(--muted); } .rowl .v { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -396,6 +402,8 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 .trow { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 560; }
 .trow:first-of-type { border-top: 0; }
 .veh { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-top: 7px; }
+.veh.on { border-color: var(--blue); }
+.veh .vt[data-act] { cursor: pointer; }
 .veh .ve { font-size: 20px; } .veh .vt { flex: 1; min-width: 0; } .veh .vn { font-size: 14px; font-weight: 640; } .veh .vs { font-size: 11px; color: var(--dim); }
 .veh .vr { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .veh .x { color: var(--dim); font-size: 18px; padding: 0 2px; }
@@ -425,6 +433,10 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 .pkc { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 800; }
 .pkc.on { background: var(--gain); border-color: var(--gain); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.row3 > * { min-width: 0; }
+.row3 .field { padding: 0 8px; min-height: 40px; }
+.row3 .field input { font-size: 14px; padding: 9px 0; }
 .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
 .muted { color: var(--muted); } .small { font-size: 12px; }
 .hist { font-size: 12.5px; }
@@ -615,13 +627,20 @@ function ensureHaulSettings() {
   if (S.settings.noFixedHome == null) S.settings.noFixedHome = false;
   if (S.settings.cargo == null) S.settings.cargo = '';
   const st = S.settings.storage;
-  if (!st || typeof st !== 'object') S.settings.storage = { has: false, name: '', location: '', size: '', monthly: '', source: 'sample' };
+  if (!st || typeof st !== 'object') S.settings.storage = { has: false, name: '', location: '', size: '', unitD: '', unitW: '', unitH: '', monthly: '', source: 'sample' };
   else {
     if (st.has == null) st.has = false;
     if (st.name == null) st.name = '';
     if (st.location == null) st.location = '';
     if (st.size == null) st.size = '';
+    if (st.unitD == null) st.unitD = '';
+    if (st.unitW == null) st.unitW = '';
+    if (st.unitH == null) st.unitH = '';
     if (st.monthly == null) st.monthly = '';
+    if (!(Number(st.unitD) > 0 && Number(st.unitW) > 0) && st.size) {
+      const parsed = parseSizePair(st.size);
+      if (parsed) { if (st.unitD === '') st.unitD = parsed[0]; if (st.unitW === '') st.unitW = parsed[1]; }
+    }
   }
 }
 function setStorage(patch, source) {
@@ -629,39 +648,260 @@ function setStorage(patch, source) {
   Object.assign(S.settings.storage, patch || {}, { source: source || 'user', updatedAt: (typeof nowISO === 'function' ? nowISO() : new Date().toISOString()) });
 }
 
+/* ---------- cargo / storage size (inches for vehicles, feet for units) ---------- */
+function fmtDim(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x) || x <= 0) return '';
+  const r = Math.round(x * 100) / 100;
+  return String(r).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
+}
+function fmtTriple(d, w, h, unit) {
+  if (!(Number(d) > 0 && Number(w) > 0)) return '';
+  return (Number(h) > 0 ? `${fmtDim(d)}×${fmtDim(w)}×${fmtDim(h)}` : `${fmtDim(d)}×${fmtDim(w)}`) + (unit ? ' ' + unit : '');
+}
+function parseSizePair(text) {
+  const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/i);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+function posNum(v) {
+  if (v == null || v === '') return '';
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : '';
+}
+function tripleFrom(obj, names) {
+  if (!obj) return null;
+  if (Array.isArray(obj) && obj.length >= 3) {
+    const d = posNum(obj[0]), w = posNum(obj[1]), h = posNum(obj[2]);
+    return (d && w && h) ? { depth: d, width: w, height: h } : null;
+  }
+  if (typeof obj !== 'object') return null;
+  const pick = (keys) => {
+    for (const k of keys) {
+      if (obj[k] != null && obj[k] !== '') return posNum(obj[k]);
+    }
+    return '';
+  };
+  const d = pick(names.d), w = pick(names.w), h = pick(names.h);
+  if (!(d && w && h)) return (d || w || h) ? { depth: d || null, width: w || null, height: h || null, incomplete: true } : null;
+  return { depth: d, width: w, height: h };
+}
+function cargoInches(v) {
+  if (!v) return null;
+  const nested = v.cargoIn || v.cargo_in || null;
+  const t = tripleFrom(nested, { d: ['depth', 'depthIn', 'd'], w: ['width', 'widthIn', 'w'], h: ['height', 'heightIn', 'h'] })
+    || tripleFrom(v, { d: ['cargoD', 'depth', 'depthIn'], w: ['cargoW', 'width', 'widthIn'], h: ['cargoH', 'height', 'heightIn'] });
+  if (!t || t.incomplete || !(t.depth && t.width && t.height)) return null;
+  return { depth: t.depth, width: t.width, height: t.height };
+}
+function normalizeVehicleCargo(v) {
+  if (!v || typeof v !== 'object') return v;
+  const c = v.cargoIn || v.cargo_in;
+  if (c && typeof c === 'object') {
+    if (v.cargoD == null || v.cargoD === '') v.cargoD = posNum(c.depth ?? c.depthIn ?? c.d);
+    if (v.cargoW == null || v.cargoW === '') v.cargoW = posNum(c.width ?? c.widthIn ?? c.w);
+    if (v.cargoH == null || v.cargoH === '') v.cargoH = posNum(c.height ?? c.heightIn ?? c.h);
+  }
+  v.cargoD = v.cargoD == null || v.cargoD === '' ? '' : (posNum(v.cargoD) || '');
+  v.cargoW = v.cargoW == null || v.cargoW === '' ? '' : (posNum(v.cargoW) || '');
+  v.cargoH = v.cargoH == null || v.cargoH === '' ? '' : (posNum(v.cargoH) || '');
+  return v;
+}
+function vehicleCargoLabel(v) {
+  const c = cargoInches(v);
+  return c ? fmtTriple(c.depth, c.width, c.height, 'in') : 'cargo not set';
+}
+function storageUnitFt(st) {
+  st = st || (S.settings && S.settings.storage) || {};
+  let d = posNum(st.unitD), w = posNum(st.unitW), h = posNum(st.unitH);
+  if (!(d && w)) {
+    const parsed = parseSizePair(st.size);
+    if (parsed) { d = d || parsed[0]; w = w || parsed[1]; }
+  }
+  if (!(d && w)) return null;
+  return { depth: d, width: w, height: h || null, unit: 'ft' };
+}
+function storageSizeLabel(st) {
+  const u = storageUnitFt(st);
+  if (u) return fmtTriple(u.depth, u.width, u.height, 'ft');
+  return (st && st.size) || '';
+}
+function storageSizeFieldsHTML(st) {
+  const u = storageUnitFt(st) || {};
+  const val = (k, fallback) => {
+    const raw = st && st[k];
+    const n = raw != null && raw !== '' ? raw : fallback;
+    return n == null || n === '' ? '' : esc(String(n));
+  };
+  return `
+    <div class="lab mt8">Storage unit size</div>
+    <div class="row3 mt8">
+      <div class="field"><input data-st="unitD" inputmode="decimal" placeholder="5" value="${val('unitD', u.depth)}"><span class="small muted">ft</span></div>
+      <div class="field"><input data-st="unitW" inputmode="decimal" placeholder="10" value="${val('unitW', u.width)}"><span class="small muted">ft</span></div>
+      <div class="field"><input data-st="unitH" inputmode="decimal" placeholder="Height" value="${val('unitH', u.height)}"><span class="small muted">ft</span></div>
+    </div>
+    <div class="small muted mt8">Optional. A 5×10 unit is 5 ft × 10 ft; height can be left blank. Tip: iPhone's Measure app works</div>`;
+}
+function cargoFieldsHTML(idPrefix, v) {
+  const p = idPrefix || '';
+  const c = cargoInches(v) || {};
+  const val = (field, key) => {
+    const raw = v && v[field];
+    const n = raw != null && raw !== '' ? raw : c[key];
+    return n == null || n === '' ? '' : esc(String(n));
+  };
+  return `
+    <div class="lab mt8">Max item size / cargo space</div>
+    <div class="row3 mt8">
+      <div class="field"><input id="${p}cd" inputmode="decimal" placeholder="Depth" value="${val('cargoD', 'depth')}"><span class="small muted">in</span></div>
+      <div class="field"><input id="${p}cw" inputmode="decimal" placeholder="Width" value="${val('cargoW', 'width')}"><span class="small muted">in</span></div>
+      <div class="field"><input id="${p}ch" inputmode="decimal" placeholder="Height" value="${val('cargoH', 'height')}"><span class="small muted">in</span></div>
+    </div>
+    <div class="small muted mt8">Tip: iPhone's Measure app works</div>`;
+}
+function readCargoInputs(idPrefix) {
+  const val = (id) => {
+    const el = typeof $ === 'function' ? $(id) : document.getElementById(id.replace(/^#/, ''));
+    if (!el) return '';
+    return posNum(String(el.value || '').replace(/[^0-9.]/g, ''));
+  };
+  const p = idPrefix || '';
+  return { cargoD: val('#' + p + 'cd'), cargoW: val('#' + p + 'cw'), cargoH: val('#' + p + 'ch') };
+}
+function activeVehicle() {
+  const vs = (S.settings && S.settings.vehicles) || [];
+  if (!vs.length) return null;
+  const id = S.settings.activeVehicleId;
+  return (id && vs.find((v) => v.id === id)) || vs[0];
+}
+function dimsFromAnything(obj) {
+  if (!obj) return null;
+  const tryOne = (x) => {
+    if (!x) return null;
+    const t = tripleFrom(x, { d: ['depth', 'depthIn', 'd', 'length', 'l'], w: ['width', 'widthIn', 'w'], h: ['height', 'heightIn', 'h'] });
+    return (t && !t.incomplete && t.depth && t.width && t.height) ? { depth: t.depth, width: t.width, height: t.height } : null;
+  };
+  return tryOne(obj.dimsIn) || tryOne(obj.dimensions_in) || tryOne(obj.dimensionsIn) || tryOne(obj.size_in) || tryOne(obj.sizeIn)
+    || tryOne(obj.dims) || tryOne(obj.dimensions) || tryOne(obj.item_size_in) || tryOne(obj.itemSizeIn) || tryOne(obj);
+}
+function fitVerdict(item, cargo) {
+  if (!cargo || !(cargo.depth && cargo.width && cargo.height)) return { verdict: 'unknown', reason: 'vehicle cargo not set' };
+  if (!item || !(item.depth && item.width && item.height)) return { verdict: 'unknown', reason: 'item size unknown' };
+  const C = [Number(cargo.depth), Number(cargo.width), Number(cargo.height)];
+  const I = [Number(item.depth), Number(item.width), Number(item.height)];
+  const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+  let best = null;
+  for (const p of perms) {
+    const slacks = [C[0] - I[p[0]], C[1] - I[p[1]], C[2] - I[p[2]]];
+    if (slacks.some((x) => x < -0.05)) continue;
+    const minSlack = Math.min(...slacks);
+    const tight = slacks.some((s, i) => s <= 2 || s / Math.max(C[i], 0.01) <= 0.10);
+    if (!best || minSlack > best.minSlack) best = { minSlack, tight };
+  }
+  if (!best) return { verdict: 'wont', reason: "won't fit in the vehicle's cargo space" };
+  return { verdict: best.tight ? 'tight' : 'fits', reason: best.tight ? 'fits, but tight' : 'fits in cargo space' };
+}
+function dealItemDims(c) {
+  if (!c) return null;
+  const own = dimsFromAnything(c);
+  if (own) return own;
+  return null;
+}
+function fitForCard(c) {
+  const labels = { fits: 'fits', tight: 'tight', wont: "won't fit", unknown: 'size unknown' };
+  const cargo = cargoInches(activeVehicle());
+  if (!cargo) return { verdict: 'unknown', label: labels.unknown, reason: 'vehicle cargo not set', cargo: null, item: null };
+  if (c && c.kind === 'bundle' && Array.isArray(c.items) && !dimsFromAnything(c)) {
+    const idxs = c.items.map((_, i) => i).filter((i) => !c.included || c.included[i]);
+    const vs = idxs.map((i) => fitVerdict(dimsFromAnything(c.items[i]), cargo));
+    if (!vs.length || vs.some((x) => x.verdict === 'unknown')) return { verdict: 'unknown', label: labels.unknown, reason: 'item size unknown', cargo, item: null };
+    if (vs.some((x) => x.verdict === 'wont')) return { verdict: 'wont', label: labels.wont, reason: "an included item won't fit", cargo, item: null };
+    if (vs.some((x) => x.verdict === 'tight')) return { verdict: 'tight', label: labels.tight, reason: 'an included item is a tight fit', cargo, item: null };
+    return { verdict: 'fits', label: labels.fits, reason: 'included items fit', cargo, item: null };
+  }
+  const item = dealItemDims(c);
+  const r = fitVerdict(item, cargo);
+  return { ...r, label: labels[r.verdict], cargo, item };
+}
+function fitBadgeHTML(c) {
+  const r = fitForCard(c);
+  return `<span class="fit-badge ${r.verdict}" title="${esc(r.reason || r.label)}">${esc(r.label)}</span>`;
+}
+function fitSnapshot(c) {
+  const v = activeVehicle();
+  const r = fitForCard(c || {});
+  const cargo = r.cargo;
+  return {
+    verdict: r.verdict,
+    label: r.label,
+    itemDimsIn: r.item || null,
+    vehicle: v ? { id: v.id, name: v.name, cargoIn: cargo } : null,
+    storageUnitFt: storageUnitFt() || null,
+  };
+}
+function portableCargo(v) {
+  normalizeVehicleCargo(v);
+  return {
+    depth: v.cargoD === '' || v.cargoD == null ? null : Number(v.cargoD),
+    width: v.cargoW === '' || v.cargoW == null ? null : Number(v.cargoW),
+    height: v.cargoH === '' || v.cargoH == null ? null : Number(v.cargoH),
+    unit: 'in',
+  };
+}
+function portableStorageUnit(st) {
+  const u = storageUnitFt(st);
+  return {
+    depth: u ? u.depth : null,
+    width: u ? u.width : null,
+    height: u ? u.height : null,
+    unit: 'ft',
+    label: storageSizeLabel(st) || '',
+  };
+}
+function cargoFieldsFromProfile(v) {
+  const c = (v && (v.cargoIn || v.cargo_in)) || v || {};
+  return {
+    cargoD: posNum(c.depth ?? c.depthIn ?? v.cargoD) || '',
+    cargoW: posNum(c.width ?? c.widthIn ?? v.cargoW) || '',
+    cargoH: posNum(c.height ?? c.heightIn ?? v.cargoH) || '',
+  };
+}
+
 /* ---------- sample data ---------- */
 const PURSUE_POOL = [
-  { kind: 'single', name: 'Polaroid 600', emoji: '📷', ask: 85, resale: [145, 175], offer: 75, niche: 'Electronics', mode: 'Cash', risk: 'green', cargoNeed: 'trunk',
+  { kind: 'single', name: 'Polaroid 600', emoji: '📷', ask: 85, resale: [145, 175], offer: 75, niche: 'Electronics', mode: 'Cash', risk: 'green', cargoNeed: 'trunk', dimsIn: [6.2, 5.9, 6],
     reasons: ['Comps: similar Polaroid 600s sold for $145–175', 'Listed 9 days, so the seller is likely flexible', 'Fair condition, no flash test mentioned'],
     riskReasons: ['Seller has 40+ good sales', 'Priced below comps, typical for a quick sale', 'Photos look original', 'Seller account is 3 years old'] },
   { kind: 'bundle', name: 'Camera starter bundle', emoji: '📷', ask: 120, resale: [210, 260], offer: 105, niche: 'Electronics', mode: 'Hybrid', risk: 'yellow', locked: false,
     items: [{ n: 'Camera', e: '📷', w: 0.6 }, { n: 'Film pack', e: '🎞️', w: 0.15 }, { n: 'Bag', e: '🎒', w: 0.25 }],
     reasons: ["Seller's past listings mention wanting electronics", "Listed 12 days, so they're likely flexible"],
     riskReasons: ['Bundle contents only partly shown', 'Seller is new (4 months)', 'Price is fair for the lot'] },
-  { kind: 'single', name: 'Standing desk', emoji: '🖥️', ask: 90, resale: [160, 210], offer: 80, niche: 'Furniture', mode: 'Cash', risk: 'green', cargoNeed: 'truck',
+  { kind: 'single', name: 'Standing desk', emoji: '🖥️', ask: 90, resale: [160, 210], offer: 80, niche: 'Furniture', mode: 'Cash', risk: 'green', cargoNeed: 'truck', dimsIn: [55, 28, 8],
     reasons: ['Comps: motorized desks sold for $160–210', 'Seller is moving and wants it gone this week', 'Minor scratch on the top'],
     riskReasons: ['Seller has 12 good sales', 'Clear photos of the motor label', 'Local pickup only, no shipping'] },
   { kind: 'bundle', name: 'LEGO lot (3 sets)', emoji: '🧱', ask: 60, resale: [110, 150], offer: 55, niche: 'Toys', mode: 'Cash', risk: 'yellow', locked: true,
     items: [{ n: 'Castle', e: '🏰', w: 0.45 }, { n: 'Space', e: '🚀', w: 0.35 }, { n: 'City', e: '🚓', w: 0.2 }],
     reasons: ['Comps: mixed LEGO lots sold for $110–150', 'Pieces may be incomplete, so I stayed modest'],
     riskReasons: ['Seller says these must be sold together', 'Piece count not confirmed', 'Good seller rating'] },
-  { kind: 'single', name: 'Mini fridge', emoji: '🧊', ask: 40, resale: [75, 100], offer: 35, niche: 'Appliances', mode: 'Cash', risk: 'green', cargoNeed: 'backseat',
+  { kind: 'single', name: 'Mini fridge', emoji: '🧊', ask: 40, resale: [75, 100], offer: 35, niche: 'Appliances', mode: 'Cash', risk: 'green', cargoNeed: 'backseat', dimsIn: [18.7, 18.5, 33.4],
     reasons: ['Comps: dorm fridges sold for $75–100', 'Move-out season, lots of supply', 'Seller says it runs cold'],
     riskReasons: ['Seller has 20+ good sales', 'Video of it running', 'Common item, easy to resell'] },
   { kind: 'single', name: 'Nintendo Switch', emoji: '🎮', ask: 120, resale: [190, 230], offer: 110, niche: 'Electronics', mode: 'Trade', risk: 'red',
     reasons: ['Comps: used Switch consoles sold for $190–230', 'Seller wants a guitar, per their profile', 'No charger listed'],
-    riskReasons: ['Price is far below market', 'Account created this week', 'Stock photo used', 'Asks to pay before meeting'] },
-  { kind: 'single', name: 'Mountain bike', emoji: '🚵', ask: 150, resale: [230, 290], offer: 130, niche: 'Sports gear', mode: 'Cash', risk: 'yellow', cargoNeed: 'truck',
+    riskReasons: ['Price is far below market', 'Account created this week', 'Stock photo used', 'Asks to pay before meeting'],
+    dimsIn: [9.4, 4, 1.5] },
+  { kind: 'single', name: 'Mountain bike', emoji: '🚵', ask: 150, resale: [230, 290], offer: 130, niche: 'Sports gear', mode: 'Cash', risk: 'yellow', cargoNeed: 'truck', dimsIn: [68, 24, 42],
     reasons: ['Comps: similar hardtails sold for $230–290', 'Listed 3 weeks with one price drop', 'Needs a tune-up'],
     riskReasons: ['Serial number not shown', 'Seller has a few good sales', 'Fair price for the condition'] },
   { kind: 'single', name: 'Record player', emoji: '🎶', ask: 45, resale: [90, 120], offer: 40, niche: 'Vintage', mode: 'Cash', risk: 'green',
     reasons: ['Comps: belt-drive turntables sold for $90–120', 'Seller is clearing an estate', 'Stylus condition unknown'],
-    riskReasons: ['Seller has 30+ good sales', 'Original photos', 'Old account'] },
+    riskReasons: ['Seller has 30+ good sales', 'Original photos', 'Old account'],
+    dimsIn: [17, 14, 6] },
   { kind: 'single', name: 'Air fryer', emoji: '🍟', ask: 30, resale: [55, 70], offer: 26, niche: 'Appliances', mode: 'Cash', risk: 'green',
     reasons: ['Comps: same model sold for $55–70', 'Listed 6 days', 'Box included'],
-    riskReasons: ['Seller has 8 good sales', 'Clear photos', 'Popular item'] },
+    riskReasons: ['Seller has 8 good sales', 'Clear photos', 'Popular item'],
+    dimsIn: [14, 12.5, 13] },
   { kind: 'bundle', name: 'Power tool pair', emoji: '🧰', ask: 70, resale: [120, 150], offer: 62, niche: 'Tools', mode: 'Cash', risk: 'yellow', locked: false,
-    items: [{ n: 'Drill', e: '🔩', w: 0.55 }, { n: 'Saw', e: '🪚', w: 0.45 }],
+    items: [{ n: 'Drill', e: '🔩', w: 0.55, dimsIn: [12, 4, 10] }, { n: 'Saw', e: '🪚', w: 0.45, dimsIn: [15, 8, 8] }],
     reasons: ['Comps: the pair sold for $120–150', 'One battery only'],
     riskReasons: ['Batteries not shown charging', 'Seller has 15 good sales', 'Fair price'] },
 ];
@@ -900,7 +1140,7 @@ function toast(msg) {
 
 const PROFILE_KEY = 'paperflip.profile.v1' + (typeof CUR_USER !== 'undefined' && CUR_USER ? `:${CUR_USER}:${CUR_MODE}` : '');
 const SCHEMA_VERSION = 2;
-const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo'];
+const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId'];
 const SAMPLE_SETTINGS = {
   home: 'Sampletown · ZIP 12345', radius: 15, age: 1, size: 1,
   sizes: [false, true, false, true, true, false, false],
@@ -1036,7 +1276,10 @@ function migrateState() {
   else S.settings.spots.forEach((s) => stampRec(s, inferSource('spot', s), t));
 
   (S.settings.windows || []).forEach((w) => stampRec(w, inferSource('window', w), t));
-  (S.settings.vehicles || []).forEach((v) => stampRec(v, inferSource('vehicle', v), t));
+  (S.settings.vehicles || []).forEach((v) => {
+    stampRec(v, inferSource('vehicle', v), t);
+    if (typeof normalizeVehicleCargo === 'function') normalizeVehicleCargo(v);
+  });
 
   if (Array.isArray(S.settings.seeking) && S.settings.seeking.length && typeof S.settings.seeking[0] === 'string') {
     S.settings.seeking = S.settings.seeking.map((name) => stampRec({ name }, inferSource('seeking', name), t));
@@ -1118,7 +1361,11 @@ function portableProfile() {
     storage: (function () {
       const st = S.settings.storage || { has: false };
       return {
-        has: !!st.has, name: st.name || '', location: st.location || '', size: st.size || '',
+        has: !!st.has, name: st.name || '', location: st.location || '', size: st.size || storageSizeLabel(st) || '',
+        unitSize: typeof portableStorageUnit === 'function' ? portableStorageUnit(st) : null,
+        unitD: st.unitD === '' || st.unitD == null ? '' : st.unitD,
+        unitW: st.unitW === '' || st.unitW == null ? '' : st.unitW,
+        unitH: st.unitH === '' || st.unitH == null ? '' : st.unitH,
         monthly: st.monthly === '' || st.monthly == null ? '' : st.monthly,
         source: st.source || (st.has || st.name || st.location ? 'user' : 'sample'),
         createdAt: st.createdAt, updatedAt: st.updatedAt,
@@ -1130,9 +1377,14 @@ function portableProfile() {
     spots: (S.settings.spots || []).map((s) => ({
       id: s.id, name: s.name, detail: s.detail || '', source: s.source, createdAt: s.createdAt, updatedAt: s.updatedAt,
     })),
-    vehicles: (S.settings.vehicles || []).map((v) => ({
-      id: v.id, name: v.name, mpg: v.mpg, rental: !!v.rental, source: v.source, createdAt: v.createdAt, updatedAt: v.updatedAt,
-    })),
+    vehicles: (S.settings.vehicles || []).map((v) => {
+      const active = !!(activeVehicle() && activeVehicle().id === v.id);
+      return {
+        id: v.id, name: v.name, mpg: v.mpg, rental: !!v.rental,
+        cargoIn: typeof portableCargo === 'function' ? portableCargo(v) : { depth: v.cargoD || null, width: v.cargoW || null, height: v.cargoH || null, unit: 'in' },
+        active, source: v.source, createdAt: v.createdAt, updatedAt: v.updatedAt,
+      };
+    }),
     niches,
     seeking: (S.settings.seeking || []).map((s) => (
       typeof s === 'string' ? { id: uid(), name: s, source: inferSource('seeking', s), createdAt: S.createdAt, updatedAt: S.updatedAt }
@@ -1239,11 +1491,15 @@ function applyUserProfile(p) {
     });
   }
   if (p.storage && (p.storage.source || 'user') === 'user') {
+    const u = p.storage.unitSize || {};
     setStorage({
       has: !!p.storage.has,
       name: p.storage.name || '',
       location: p.storage.location || '',
       size: p.storage.size || '',
+      unitD: p.storage.unitD != null && p.storage.unitD !== '' ? p.storage.unitD : (u.depth || ''),
+      unitW: p.storage.unitW != null && p.storage.unitW !== '' ? p.storage.unitW : (u.width || ''),
+      unitH: p.storage.unitH != null && p.storage.unitH !== '' ? p.storage.unitH : (u.height || ''),
       monthly: p.storage.monthly === '' || p.storage.monthly == null ? '' : p.storage.monthly,
     }, 'user');
     if (p.storage.updatedAt) S.settings.storage.updatedAt = p.storage.updatedAt;
@@ -1272,7 +1528,14 @@ function applyUserProfile(p) {
     S.settings.spots = mergeList(S.settings.spots, p.spots, (s) => stampRec({ ...s, source: 'user' }, 'user'), (s) => s.name);
   }
   if (Array.isArray(p.vehicles)) {
-    S.settings.vehicles = mergeList(S.settings.vehicles, p.vehicles, (v) => stampRec({ ...v, source: 'user' }, 'user'), (v) => v.name);
+    S.settings.vehicles = mergeList(S.settings.vehicles, p.vehicles, (v) => {
+      const cargo = typeof cargoFieldsFromProfile === 'function' ? cargoFieldsFromProfile(v) : { cargoD: '', cargoW: '', cargoH: '' };
+      const rec = stampRec({ ...v, ...cargo, source: 'user' }, 'user');
+      if (typeof normalizeVehicleCargo === 'function') normalizeVehicleCargo(rec);
+      return rec;
+    }, (v) => v.name);
+    const marked = p.vehicles.find((v) => v.active && v.id);
+    if (marked && (S.settings.vehicles || []).some((v) => v.id === marked.id)) S.settings.activeVehicleId = marked.id;
   }
   if (Array.isArray(p.seeking)) {
     S.settings.seeking = mergeList(S.settings.seeking, p.seeking.map((s) => typeof s === 'string' ? { name: s, source: 'user' } : s), (s) => stampRec({ id: s.id, name: s.name || s, source: 'user', createdAt: s.createdAt, updatedAt: s.updatedAt }, 'user'), (s) => s.name);
@@ -1616,7 +1879,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '12';
+const BUILD = '13';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -1903,6 +2166,8 @@ function dealToCard(d) {
     riskReasons: [d.stale ? 'Listing info is more than 3 days old' : 'Recent listing', res ? 'Has a resale range' : 'No sold comps yet', 'Meet in a public place'],
     reasons, platform: SRC_LABEL[d.source] || d.source || '', listingUrl: d.listing_url || null, posted: t, stale: !!d.stale,
     contacted: d.contacted || null, record: { id: d.id, source: d.source, listing_id: d.listing_id, listing_url: d.listing_url, item: d.item, origin: d.origin },
+    dimsIn: (typeof dimsFromAnything === 'function' && dimsFromAnything(d)) ? [dimsFromAnything(d).depth, dimsFromAnything(d).width, dimsFromAnything(d).height] : null,
+    dimsEstimated: !!(d.dimensions_estimated || d.size_estimated || d.dims_estimated),
   };
 }
 function dealToFinal(d) {
@@ -1914,6 +2179,8 @@ function dealToFinal(d) {
     times: (m.times || []).slice(0, 3).map((x) => ({ t: x.t || x.time || '', d: x.d || x.day || '' })),
     places: (m.places || []).slice(0, 3).map((x) => ({ t: x.t || x.name || '', d: x.d || x.detail || '' })),
     tSel: 0, pSel: 0, tOther: '', pOther: '', picked: null, platform: SRC_LABEL[d.source] || d.source || '',
+    dimsIn: (typeof dimsFromAnything === 'function' && dimsFromAnything(d)) ? [dimsFromAnything(d).depth, dimsFromAnything(d).width, dimsFromAnything(d).height] : null,
+    dimsEstimated: !!(d.dimensions_estimated || d.size_estimated || d.dims_estimated),
   };
 }
 async function loadRealDeals(manual) {
@@ -1952,6 +2219,7 @@ function realNegotiate(c, full) {
     deal: c.record || { item: c.name }, dealId: c.dealId || null, mode: c.mode, offerUsd: offerAmt,
     trade: tl ? { items: tl.names.map((n) => ({ id: n.id, label: n.label, value: n.value })), cash: c.trade.cash || 0 } : null,
     openerKind: priced ? 'price' : 'question_only', draftMessage: draft, askUsd: N.ask,
+    cargoFit: typeof fitSnapshot === 'function' ? fitSnapshot(c) : null,
   }, { summary: `${full ? 'Full asking price' : 'Pursue'}: ${c.name}${offerAmt != null ? ' · offer ' + money(offerAmt) : tl ? ' · trade' : ' · question only'}`, platform: c.platform, agent });
   const t = mkThread(c.name, c.emoji, 'Queued', { msgs: [], mode: 'bot', ask: N.ask, offer: offerAmt, resale: N.res, dealId: c.dealId, platform: c.platform, source: 'user' });
   t.msgs.push({ id: uid(), f: 'sys', t: `Queued for ${agentLabel(agent)} · nothing is sent until your agent does it`, createdAt: nowISO() });
@@ -1964,7 +2232,7 @@ function realNegotiate(c, full) {
 function realFinalize(c, act, labels) {
   const [tl, pl] = labels || finalLabels(c);
   const type = act === 'accept' ? 'finalize_accept' : act === 'decline' ? 'finalize_decline' : 'finalize_postpone';
-  return queueAction(type, { dealId: c.dealId || null, threadId: c.threadId || null, item: c.name, priceUsd: c.price, time: tl, place: pl },
+  return queueAction(type, { dealId: c.dealId || null, threadId: c.threadId || null, item: c.name, priceUsd: c.price, time: tl, place: pl, cargoFit: typeof fitSnapshot === 'function' ? fitSnapshot(c) : null },
     { summary: `${act[0].toUpperCase() + act.slice(1)} meetup: ${c.name}${act === 'accept' ? ' · ' + tl + ' at ' + pl : ''}`, platform: c.platform });
 }
 
@@ -2134,7 +2402,7 @@ function pursueCardHTML(c) {
     <div class="stamp l">SKIP</div><div class="stamp r">NEGOTIATE</div><div class="stamp u">FULL PRICE</div>
     ${photo}
     <div class="cbody">
-      <div class="iname">${esc(c.name)}</div>
+      <div class="iname">${esc(c.name)}${fitBadgeHTML(c)}</div>
       ${c.platform ? `<div class="subl"><span class="pltag">${esc(c.platform)}</span></div>` : ''}
       ${c.kind === 'bundle' ? `<div class="subl">Listed as a bundle of ${c.items.length}</div>` : ''}
       ${choose}
@@ -2165,7 +2433,7 @@ function finalCardHTML(c) {
     <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div><div class="stamp u">POSTPONE</div>
     <div class="photo" style="height:${smallScreen() ? 52 : 66}px"><span class="em" style="font-size:40px">${c.emoji}</span></div>
     <div class="cbody">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="iname">${esc(c.name)}</div><button class="small muted" data-act="postpone" style="font-size:11px">↑ Swipe up or tap to postpone</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="iname">${esc(c.name)}${fitBadgeHTML(c)}</div><button class="small muted" data-act="postpone" style="font-size:11px">↑ Swipe up or tap to postpone</button></div>
       <div class="rowl"><span class="k">Agreed price</span><span class="v">${money(c.price)}</span></div>
       <div class="cols2">
         <div><div class="mlab"><span>Time</span><span>seller offered</span></div><div class="copts">${times}</div>${tIn}</div>
@@ -2259,7 +2527,7 @@ function commitSwipe(dir) {
   if (S.deck === 'pursue') {
     const c = S.pursue.shift(); if (!c) return render();
     if (isReal()) {
-      if (dir === 'left') { markSeen(c); queueAction('skip', { dealId: c.dealId || null, deal: c.record || { item: c.name } }, { summary: 'Skip: ' + c.name, platform: c.platform }); toast('Skipped · your agent leaves it alone'); }
+      if (dir === 'left') { markSeen(c); queueAction('skip', Object.assign({ dealId: c.dealId || null, deal: c.record || { item: c.name } }, { cargoFit: fitSnapshot(c) }), { summary: 'Skip: ' + c.name, platform: c.platform }); toast('Skipped · your agent leaves it alone'); }
       else realNegotiate(c, dir === 'up');
       save(); render(); return;
     }
@@ -3802,8 +4070,8 @@ function homeStorageHTML(kind) {
   const storFields = st.has ? `
       <div class="field mt8"><input data-st="name" placeholder="Name, e.g. Public Storage" value="${esc(st.name || '')}"></div>
       <div class="field mt8"><input data-st="location" placeholder="Location or ZIP (optional)" value="${esc(st.location || '')}"></div>
-      <div class="row2 mt8"><div class="field"><input data-st="size" placeholder="Size, e.g. 10×10 (optional)" value="${esc(st.size || '')}"></div>
-      <div class="field amt-mini"><span>$</span><input data-st="monthly" inputmode="decimal" placeholder="monthly (optional)" value="${st.monthly ? esc(String(st.monthly)) : ''}"></div></div>` : '';
+      ${storageSizeFieldsHTML(st)}
+      <div class="field amt-mini mt8" style="width:auto;max-width:220px"><span>$</span><input data-st="monthly" inputmode="decimal" placeholder="monthly (optional)" value="${st.monthly ? esc(String(st.monthly)) : ''}"></div>` : '';
   return `
     ${wz ? "" : `<div class="sh">Used when you accept a meetup, to estimate the drive and log miles and gas. You can add or change these anytime.</div>`}
     <button type="button" class="chip ${s.noFixedHome ? 'on' : ''}" ${attr('nofixed')} style="margin-top:8px">No fixed home, I live in my vehicle</button>
@@ -3823,8 +4091,15 @@ function homeStorageHTML(kind) {
 function bindStorageFields(root) {
   $$('[data-st]', root || document).forEach((i) => {
     i.oninput = () => {
+      const key = i.dataset.st;
       const patch = {};
-      patch[i.dataset.st] = i.dataset.st === 'monthly' ? (i.value.trim() === '' ? '' : (Number(i.value) || 0)) : i.value;
+      if (key === 'monthly') patch.monthly = i.value.trim() === '' ? '' : (Number(i.value) || 0);
+      else if (key === 'unitD' || key === 'unitW' || key === 'unitH') {
+        const n = String(i.value || '').replace(/[^0-9.]/g, '');
+        patch[key] = n === '' ? '' : (Number(n) || '');
+        const next = Object.assign({}, S.settings.storage || {}, patch);
+        patch.size = storageSizeLabel(next);
+      } else patch[key] = i.value;
       setStorage(patch, 'user');
       save();
     };
@@ -3886,15 +4161,19 @@ function settingsView() {
 
     ${marketsBlock()}
 
-    <div class="sblock"><div class="lh"><span class="k">Vehicles</span></div><div class="sh">For mileage and business-expense tracking. The car or key icon marks owned vs rental.</div>
-      ${s.vehicles.map((v) => `<div class="veh">${vehIcon(!!v.rental, 40)}<div class="vt"><div class="vn">${esc(v.name)}</div><div class="vs">${v.mpg} mpg · ${v.rental ? 'Rental' : 'Owned'}</div></div><button class="x" data-act="delveh" data-id="${v.id}">×</button></div>`).join('') || '<div class="muted small">No vehicles yet.</div>'}
-      <div class="lab mt8">Is this ride owned or a rental?</div>
+    <div class="sblock" id="vehicles"><div class="lh"><span class="k">Vehicles</span></div><div class="sh">For mileage and to check whether a listing fits. The car or key icon marks owned vs rental. Tap a vehicle to edit it, or Use to check deal-card fit against that ride.</div>
+      ${s.vehicles.map((v) => {
+        const active = !!(activeVehicle() && activeVehicle().id === v.id);
+        return `<div class="veh ${active ? 'on' : ''}">${vehIcon(!!v.rental, 40)}<div class="vt" data-act="editveh" data-id="${v.id}" role="button"><div class="vn">${esc(v.name)}${active ? ' <span class="veh-active">Active</span>' : ''}</div><div class="vs">${v.mpg} mpg · ${v.rental ? 'Rental' : 'Owned'} · ${esc(vehicleCargoLabel(v))}</div></div>${active ? '' : `<button type="button" class="chip" data-act="activeveh" data-id="${v.id}">Use</button>`}<button class="x" data-act="delveh" data-id="${v.id}">×</button></div>`;
+      }).join('') || '<div class="muted small">No vehicles yet.</div>'}
+      <div class="lab mt8">${settingsAct.editId ? 'Edit this ride' : 'Is this ride owned or a rental?'}</div>
       <div class="vehopts">
         <button type="button" class="vehopt" id="vk-owned" data-act="vehkind" data-v="owned">${vehIcon(false, 44)}<span>Owned</span></button>
         <button type="button" class="vehopt" id="vk-rental" data-act="vehkind" data-v="rental">${vehIcon(true, 44)}<span>Rental</span></button>
       </div>
-      <div class="row2 mt8"><div class="field"><input id="vn" placeholder="Name, e.g. Rental car"></div><div class="field"><input id="vm" inputmode="decimal" placeholder="mpg"></div></div>
-      <button class="addrow" data-act="addveh">＋ Add vehicle</button></div>
+      <div class="row2 mt8"><div class="field"><input id="vn" placeholder="Name, e.g. Rental car" value="${esc((settingsAct.editId && (s.vehicles.find((v) => v.id === settingsAct.editId) || {}).name) || '')}"></div><div class="field"><input id="vm" inputmode="decimal" placeholder="mpg" value="${settingsAct.editId && (s.vehicles.find((v) => v.id === settingsAct.editId) || {}).mpg != null ? esc(String((s.vehicles.find((v) => v.id === settingsAct.editId) || {}).mpg)) : ''}"></div></div>
+      ${cargoFieldsHTML('', settingsAct.editId ? s.vehicles.find((v) => v.id === settingsAct.editId) : null)}
+      ${settingsAct.editId ? `<button class="addrow" data-act="addveh">Save vehicle</button><button class="addrow" data-act="canceleditveh" style="border-style:solid">Cancel</button>` : `<button class="addrow" data-act="addveh">＋ Add vehicle</button>`}</div>
 
     <div class="sblock"><div class="lh"><span class="k">${isReal() ? 'Your data' : 'Demo mode'}</span></div>
       <div class="sh">${isReal() ? 'This is your real profile. Sample deals stay behind the Demo option below.' : 'Demo uses sample deals and chats, stored separately from your real profile. Nothing is queued for your agent.'}</div>
@@ -3964,8 +4243,26 @@ function settingsAct(act, el) {
     case 'delveh': {
       const veh = s.vehicles.find((v) => v.id === el.dataset.id);
       if (veh && veh.source !== 'user') rememberRemoved('vehicle', veh.name);
-      s.vehicles = s.vehicles.filter((v) => v.id !== el.dataset.id); break;
+      s.vehicles = s.vehicles.filter((v) => v.id !== el.dataset.id);
+      if (settingsAct.editId === el.dataset.id) { settingsAct.editId = null; settingsAct.rental = false; }
+      if (s.activeVehicleId === el.dataset.id) s.activeVehicleId = (s.vehicles[0] && s.vehicles[0].id) || '';
+      break;
     }
+    case 'editveh': {
+      const veh = s.vehicles.find((v) => v.id === el.dataset.id);
+      if (!veh) return true;
+      settingsAct.editId = veh.id;
+      settingsAct.rental = !!veh.rental;
+      break;
+    }
+    case 'canceleditveh':
+      settingsAct.editId = null;
+      settingsAct.rental = false;
+      break;
+    case 'activeveh':
+      s.activeVehicleId = el.dataset.id;
+      markSetting('activeVehicleId');
+      break;
     case 'vrent': el.classList.toggle('on'); return true;
     case 'vehkind': {
       const rental = el.dataset.v === 'rental';
@@ -3979,7 +4276,21 @@ function settingsAct(act, el) {
     case 'addveh': {
       const n = $('#vn').value.trim(); if (!n) { toast('Name the vehicle'); return true; }
       const rental = !!settingsAct.rental || ($('#vr') && $('#vr').classList.contains('on'));
-      s.vehicles.push(touchUser({ name: n, mpg: Number($('#vm').value) || 30, rental })); settingsAct.rental = false; break;
+      const cargo = readCargoInputs('');
+      if (settingsAct.editId) {
+        const veh = s.vehicles.find((v) => v.id === settingsAct.editId);
+        if (veh) {
+          veh.name = n; veh.mpg = Number($('#vm').value) || 30; veh.rental = rental;
+          veh.cargoD = cargo.cargoD; veh.cargoW = cargo.cargoW; veh.cargoH = cargo.cargoH;
+          touchUser(veh);
+        }
+        settingsAct.editId = null;
+      } else {
+        const rec = touchUser({ name: n, mpg: Number($('#vm').value) || 30, rental, cargoD: cargo.cargoD, cargoW: cargo.cargoW, cargoH: cargo.cargoH });
+        s.vehicles.push(rec);
+        if (!s.activeVehicleId) s.activeVehicleId = rec.id;
+      }
+      settingsAct.rental = false; break;
     }
     case 'nofixed':
       s.noFixedHome = !s.noFixedHome; markSetting('noFixedHome'); break;
@@ -4035,13 +4346,14 @@ const WIZ = [
     save: () => { dropSampleSeeking(); syncNoNiches(); },
     skip: () => { dropSampleSeeking(); } },
   { q: 'What do you drive to pickups?', s: 'Used for item size and mileage tracking. Rentals count as business expenses.', body: () => `
-      ${ (S.settings.vehicles || []).map((v) => `<div class="veh">${vehIcon(!!v.rental, 40)}<div class="vt"><div class="vn">${esc(v.name)}</div><div class="vs">${v.mpg} mpg · ${v.rental ? 'Rental' : 'Owned'}</div></div></div>`).join('') }
+      ${ (S.settings.vehicles || []).map((v) => `<div class="veh">${vehIcon(!!v.rental, 40)}<div class="vt"><div class="vn">${esc(v.name)}</div><div class="vs">${v.mpg} mpg · ${v.rental ? 'Rental' : 'Owned'} · ${esc(vehicleCargoLabel(v))}</div></div></div>`).join('') }
       <div class="lab mt8">Is this ride owned or a rental?</div>
       <div class="vehopts">
         <button type="button" class="vehopt ${WIZ.rental ? '' : 'on'}" data-wz="vehkind" data-v="owned">${vehIcon(false, 44)}<span>Owned</span></button>
         <button type="button" class="vehopt ${WIZ.rental ? 'on' : ''}" data-wz="vehkind" data-v="rental">${vehIcon(true, 44)}<span>Rental</span></button>
       </div>
       <div class="row2 mt8"><div class="field"><input id="wz-vn" placeholder="Name, e.g. Rental car"></div><div class="field"><input id="wz-vm" inputmode="decimal" placeholder="mpg"></div></div>
+      ${cargoFieldsHTML('wz-')}
       <button class="addrow" data-wz="veh">＋ Add vehicle</button>
       <div class="small muted mt8">The car or key icon stays with this vehicle in your list and on mileage logs. You can add more anytime in Settings.</div>`, save: () => {} },
   { q: 'When can you usually meet?', s: 'I share these with sellers so they offer times that work. Skip and I’ll ask you daily instead.', body: () => `
@@ -4103,7 +4415,10 @@ function bindWizard() {
     else if (a === 'vehkind') { WIZ.rental = b.dataset.v === 'rental'; }
     else if (a === 'veh') {
       const n = $('#wz-vn').value.trim(); if (!n) return toast('Name the vehicle');
-      S.settings.vehicles.push(touchUser({ name: n, mpg: Number($('#wz-vm').value) || 30, rental: !!WIZ.rental }));
+      const cargo = readCargoInputs('wz-');
+      const rec = touchUser({ name: n, mpg: Number($('#wz-vm').value) || 30, rental: !!WIZ.rental, cargoD: cargo.cargoD, cargoW: cargo.cargoW, cargoH: cargo.cargoH });
+      S.settings.vehicles.push(rec);
+      if (!S.settings.activeVehicleId) S.settings.activeVehicleId = rec.id;
       WIZ.rental = false;
     }
     else if (a === 'day') S.settings.days[+b.dataset.i] = !S.settings.days[+b.dataset.i];
@@ -4125,7 +4440,7 @@ const TOUR_STEPS = [
   { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
   { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble yourself, drag to arrange, and open a notes chat from any bubble.' },
   { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — you will be asked why, so your profit history stays honest. Mileage entries show the vehicle you used. The reinvest vs take-home split lives in Settings › Money.' },
-  { tab: 'settings', sel: '#home-storage, .settings', title: 'Settings, home, and your wishlist', body: 'Home base and storage, cargo capacity, radius, niches, vehicles, and the reinvest vs take-home split (under Money) all live here. When you accept a meetup, I use home and storage to estimate the drive and log miles and gas. That does not hide deals. Use the ＋ on Wishlist / Seeking to add a goal anytime. You can replay this walkthrough from the bottom of Settings.' },
+  { tab: 'settings', sel: '#home-storage, .settings', title: 'Settings, home, and your wishlist', body: 'Home base and storage, cargo capacity, radius, niches, vehicles, and the reinvest vs take-home split (under Money) all live here. Measure a vehicle\'s cargo space (depth, width, height in inches) or a storage unit (feet; height can be blank) — iPhone\'s Measure app works. When you accept a meetup, I use home and storage to estimate the drive and log miles and gas. Deal cards show whether an item fits the active vehicle. Size-unknown items stay visible. Use the ＋ on Wishlist / Seeking to add a goal anytime. You can replay this walkthrough from the bottom of Settings.' },
 ];
 
 function tourActive() { return !!(S && S.tour && S.tour.open); }
