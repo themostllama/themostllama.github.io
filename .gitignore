@@ -1,0 +1,11 @@
+# Never commit server or personal data
+/private/
+/logs/
+/agent-queue/
+/data/
+/profile-backups/
+/shots/
+*.pid
+current-url.txt
+.env
+.env.*
