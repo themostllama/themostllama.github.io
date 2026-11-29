@@ -335,9 +335,11 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 .node .ns { font-size: 10.5px; color: var(--dim); font-weight: 560; } .node.owned .ns { color: var(--gain); }
 .vein-pill { position: absolute; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 100px; background: var(--elev2); color: var(--muted); transform: translate(-50%, -50%); white-space: nowrap; }
 .niche { position: absolute; font-size: 10px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); transform: translateX(-50%); white-space: nowrap; opacity: .8; }
-.pdots { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 7px; z-index: 6; }
-.pdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line2); } .pdots i.on { background: var(--text); }
-.ptitle { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--dim); font-weight: 600; z-index: 6; pointer-events: none; }
+.pdots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: flex-start; gap: 6px; z-index: 6; overflow-x: auto; padding: 0 12px 6px; -webkit-overflow-scrolling: touch; }
+.pdots .ptab { flex-shrink: 0; font-size: 11px; font-weight: 650; padding: 5px 10px; border-radius: 100px; background: var(--card); border: 1px solid var(--line2); color: var(--text); white-space: nowrap; }
+.pdots .ptab.on { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
+.ptitle { position: absolute; bottom: 42px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--dim); font-weight: 600; z-index: 6; }
+.ptitle-btn { font: inherit; color: inherit; background: none; border: 0; padding: 2px 8px; }
 .tpop { position: absolute; z-index: 25; width: 210px; }
 .tpop .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 9px 0 10px; }
 .tpop .k { font-size: 10px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
@@ -1911,6 +1913,7 @@ function portableProfile() {
     wizStep: S.wizStep || 0,
     setupDone: !!S.setupDone,
     tree: {
+      page: S.tree.page || 0,
       pages: (S.tree.pages || []).map((p) => ({
         id: p.id, name: p.name, source: p.source, createdAt: p.createdAt, updatedAt: p.updatedAt,
         nodes: (p.nodes || []).map((n) => ({
@@ -2128,6 +2131,9 @@ function applyUserProfile(p) {
         if (!page.edges.some((x) => x[0] === e[0] && x[1] === e[1])) page.edges.push([e[0], e[1]]);
       });
     });
+    if (p.tree.page != null && S.tree.pages.length) {
+      S.tree.page = Math.max(0, Math.min(S.tree.pages.length - 1, Number(p.tree.page) || 0));
+    }
   }
 
   if (Array.isArray(p.notes)) {
@@ -3823,7 +3829,7 @@ function pageHTML(p, cur) {
 function treeView() {
   const P = S.tree.pages; S.tree.page = clamp(S.tree.page, 0, P.length - 1);
   return `<div class="tree-wrap" id="tw">
-    <div class="tree-tools"><button class="pillb dark" data-act="addbub">＋ Add bubble</button></div>
+    <div class="tree-tools"><button class="pillb dark" data-act="addbub">＋ Add bubble</button><button class="pillb" data-act="addpage">＋ Add page</button></div>
     <div class="tree-cap">Grows when you trade items<br>${TV.dragScreen ? 'Drag to pan the canvas' : 'Hold &amp; drag bubbles to rearrange'}</div>
     <div class="zoom">
       <button data-act="zin" aria-label="Zoom in">+</button>
@@ -3849,8 +3855,9 @@ function layoutTree() {
     html += `<div class="tpage ${o ? 'peek' : 'cur'}" data-o="${o}" style="left:0;width:${W}px;transform:translateX(${o * (W - peek)}px)"><div class="tworld" style="transform:translate(${ox}px,${oy}px) scale(${s})">${pageHTML(p, o === 0)}</div></div>`;
   });
   $('#ttrack').innerHTML = html;
-  $('#pdots').innerHTML = P.map((_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('');
-  $('#ptitle').textContent = `${P[cur].name} · ${cur + 1} of ${P.length}`;
+  $('#pdots').innerHTML = P.map((pg, i) => `<button type="button" class="ptab ${i === cur ? 'on' : ''}" data-act="treepage" data-i="${i}">${esc(pg.name || ('Tree ' + (i + 1)))}</button>`).join('');
+  const title = (P[cur] && P[cur].name) || ('Tree ' + (cur + 1));
+  $('#ptitle').innerHTML = `<button type="button" class="ptitle-btn" data-act="renamepage">${esc(title)} · ${cur + 1} of ${P.length}</button>`;
   TV.geo = { W, H, bs, s: bs * TV.z, ox: (W - WW * bs * TV.z) / 2 + TV.px, oy: (H - 30 - WH * bs * TV.z) / 2 + TV.py };
   drawPop();
   const pops = ((P[cur] && P[cur].nodes) || []).filter((n) => n.cashPop);
@@ -4042,88 +4049,6 @@ function bindTree() {
   tw.addEventListener('wheel', (e) => { e.preventDefault(); TV.z = clamp(TV.z * (e.deltaY < 0 ? 1.1 : 0.9), TREE_Z.min, TREE_Z.max); layoutTree(); }, { passive: false });
 }
 
-function autoArrange() {
-  const p = S.tree.pages[S.tree.page];
-  const byId = Object.fromEntries(p.nodes.map((n) => [n.id, n]));
-  const parents = {}, kids = {};
-  p.nodes.forEach((n) => { parents[n.id] = []; kids[n.id] = []; });
-  p.edges.forEach(([f, t]) => { if (parents[t]) parents[t].push(f); if (kids[f]) kids[f].push(t); });
-  const depth = {};
-  const D = (id, seen = new Set()) => {
-    if (depth[id] != null) return depth[id];
-    if (seen.has(id)) return 0;
-    seen.add(id);
-    const ps = parents[id] || [];
-    return (depth[id] = ps.length ? Math.max(...ps.map((q) => D(q, seen))) + 1 : 0);
-  };
-  p.nodes.forEach((n) => D(n.id));
-  const maxD = Math.max(0, ...Object.values(depth));
-  const step = Math.min(140, (WH - 160) / Math.max(1, maxD));
-  const nicheOf = (n) => {
-    if (n.st === 'trade') {
-      const ch = (kids[n.id] || []).map((k) => byId[k]).find(Boolean);
-      return (ch && ch.niche) || n.niche || 'Other';
-    }
-    return n.niche || 'Other';
-  };
-  const preferred = ['Furniture', 'Electronics', 'Music', 'Mobility', 'Instruments', 'Tools', 'Other'];
-  const present = [...new Set(p.nodes.filter((n) => n.st !== 'trade').map(nicheOf))];
-  const niches = [...preferred.filter((n) => present.includes(n)), ...present.filter((n) => !preferred.includes(n))];
-  const colX = (ni) => (WW * (Math.max(0, niches.indexOf(ni)) + 1)) / (Math.max(1, niches.length) + 1);
-
-  p.nodes.forEach((n) => { n.y = clamp(WH - 80 - depth[n.id] * step, 80, WH - 50); });
-
-  const buckets = {};
-  p.nodes.filter((n) => n.st !== 'trade').forEach((n) => {
-    const k = nicheOf(n) + '|' + depth[n.id];
-    (buckets[k] = buckets[k] || []).push(n);
-  });
-  const GAP = 100;
-  Object.values(buckets).forEach((arr) => {
-    arr.sort((a, b) => a.label.localeCompare(b.label));
-    arr.forEach((n, i) => {
-      n.x = clamp(colX(nicheOf(n)) + (i - (arr.length - 1) / 2) * GAP, 48, WW - 48);
-    });
-  });
-
-  const placeMerges = () => {
-    p.nodes.filter((n) => n.st === 'trade').sort((a, b) => depth[a.id] - depth[b.id]).forEach((n) => {
-      const ps = parents[n.id].map((id) => byId[id]).filter(Boolean);
-      if (ps.length) n.x = clamp(ps.reduce((s, q) => s + q.x, 0) / ps.length, 48, WW - 48);
-      const ch = (kids[n.id] || []).map((id) => byId[id]).filter(Boolean);
-      if (ch.length === 1) ch[0].x = n.x;
-    });
-  };
-  placeMerges();
-
-  const sep = (arr, min = 96) => {
-    for (let k = 0; k < 10; k++) {
-      arr.sort((a, b) => a.x - b.x);
-      for (let i = 1; i < arr.length; i++) {
-        if (arr[i].x < arr[i - 1].x + min) {
-          const mid = (arr[i - 1].x + arr[i].x) / 2;
-          arr[i - 1].x = clamp(mid - min / 2, 48, WW - 48);
-          arr[i].x = clamp(mid + min / 2, 48, WW - 48);
-        }
-      }
-      if (arr.length && arr[0].x < 48) {
-        const dlt = 48 - arr[0].x;
-        arr.forEach((n) => { n.x = clamp(n.x + dlt, 48, WW - 48); });
-      }
-      if (arr.length && arr[arr.length - 1].x > WW - 48) {
-        const dlt = arr[arr.length - 1].x - (WW - 48);
-        arr.forEach((n) => { n.x = clamp(n.x - dlt, 48, WW - 48); });
-      }
-    }
-  };
-  const rows = () => { for (let d = 0; d <= maxD; d++) sep(p.nodes.filter((n) => depth[n.id] === d)); };
-  rows();
-  placeMerges();
-  rows();
-
-  TV.pop = null; save(); layoutTree(); toast('Arranged into columns by niche');
-}
-
 function placeFree(p, n) {
   for (let k = 0; k < 24; k++) {
     const hit = p.nodes.find((o) => o !== n && Math.abs(o.x - n.x) < 78 && Math.abs(o.y - n.y) < 86);
@@ -4170,6 +4095,49 @@ async function requestItemEstimate(fields, loEl, hiEl, basisEl, btn) {
   return { queued: true };
 }
 
+
+function nextTreePageName() {
+  const names = new Set(((S.tree && S.tree.pages) || []).map((p) => p.name));
+  let i = names.size + 1;
+  while (names.has('Tree ' + i)) i++;
+  return 'Tree ' + i;
+}
+function addTreePage() {
+  if (!S.tree) S.tree = { page: 0, pages: [] };
+  if (!Array.isArray(S.tree.pages)) S.tree.pages = [];
+  const rec = (typeof touchUser === 'function' ? touchUser : (x) => x)({ name: nextTreePageName(), nodes: [], edges: [] });
+  S.tree.pages.push(rec);
+  S.tree.page = S.tree.pages.length - 1;
+  TV.pop = null; TV.px = 0; TV.py = 0; TV.z = 1;
+  save();
+  render();
+  toast('New page added');
+}
+function goTreePage(i) {
+  const P = (S.tree && S.tree.pages) || [];
+  const n = clamp(+i, 0, Math.max(0, P.length - 1));
+  if (S.tree.page === n) return;
+  S.tree.page = n;
+  TV.pop = null; TV.px = 0; TV.py = 0;
+  save();
+  layoutTree();
+}
+function renameTreePage() {
+  const p = S.tree.pages[S.tree.page];
+  if (!p) return;
+  openSheet(`<div class="sh-t">Rename page</div>
+    <div class="field mt12"><input id="pg-name" value="${esc(p.name || '')}" placeholder="Page name"></div>
+    <button class="btn mt8" id="pg-go">Save name</button>`);
+  const inp = $('#pg-name'); if (inp) inp.focus();
+  $('#pg-go').onclick = () => {
+    const name = ($('#pg-name').value || '').trim();
+    if (!name) return toast('Name the page');
+    p.name = name;
+    if (typeof touchUser === 'function') touchUser(p);
+    save(); closeOverlay(true); render();
+  };
+}
+
 function addBubbleSheet() {
   const p = S.tree.pages[S.tree.page];
   const cands = p.nodes.filter((n) => n.st !== 'trade');
@@ -4177,7 +4145,7 @@ function addBubbleSheet() {
   let st = 'owned'; const from = new Set();
   const draw = () => {
     openSheet(`<div class="sh-t">Add inventory item</div>
-      <div class="sh-s">Give as much info as you can here, and the bots will estimate its trade value and log your item as inventory.</div>
+      <div class="sh-s">Fill in everything you can about the item. The bots will fill in the blanks, log it as inventory (held or sold), and use it to find deals and offer trades automatically.</div>
       <div class="row2 ne mt12"><div class="field"><input id="ab-name" placeholder="Item name"></div><div class="field"><input id="ab-em" placeholder="Emoji" value="📦" maxlength="4"></div></div>
       <div class="lab">Status</div><div class="seg2">${['owned', 'sold'].map((x) => `<button class="${st === x ? 'on' : ''}" data-st="${x}">${x === 'owned' ? 'I own it' : 'Sold/traded it'}</button>`).join('')}</div>
       <div class="lab">Est. value range</div><div class="row2"><div class="field"><span class="pre">$</span><input id="ab-lo" inputmode="decimal" placeholder="low"></div><div class="field"><span class="pre">$</span><input id="ab-hi" inputmode="decimal" placeholder="high"></div></div>
@@ -4255,7 +4223,7 @@ function editBubbleSheet(id) {
     const lo = n.value ? n.value[0] : '';
     const hi = n.value ? n.value[1] : '';
     openSheet(`<div class="sh-t">Edit item</div>
-      <div class="sh-s">Give as much info as you can here, and the bots will estimate its trade value and log your item as inventory.</div>
+      <div class="sh-s">Fill in everything you can about the item. The bots will fill in the blanks, log it as inventory (held or sold), and use it to find deals and offer trades automatically.</div>
       <div class="row2 ne mt12"><div class="field"><input id="eb-name" placeholder="Item name" value="${esc(n.label || '')}"></div><div class="field"><input id="eb-em" placeholder="Emoji" value="${esc(n.emoji || '📦')}" maxlength="4"></div></div>
       <div class="lab">Est. value range</div><div class="row2"><div class="field"><span class="pre">$</span><input id="eb-lo" inputmode="decimal" placeholder="low" value="${lo !== '' ? esc(String(lo)) : ''}"></div><div class="field"><span class="pre">$</span><input id="eb-hi" inputmode="decimal" placeholder="high" value="${hi !== '' ? esc(String(hi)) : ''}"></div></div>
       <button type="button" class="btn sec mt8" id="eb-est">Get estimate</button>
@@ -6892,7 +6860,7 @@ const TOUR_STEPS = [
   { tab: 'deals', sel: '#deckbar', title: 'Pursue and Finalize', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Hold this bar, or hold the Deals tab, to switch decks.' },
   { tab: 'deals', sel: '#deck', title: 'How to swipe a card', body: 'Swipe right to start a conversation (or send the price you set). Swipe left to skip. Swipe up to offer the full asking price. You will see this tip once on the deck; you can always swipe or use the buttons underneath.' },
   { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
-  { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble yourself, hold-and-drag to arrange (a child always stays above the items that fed it), or turn on Drag screen to pan. Glow means you own it; a cash bubble is a sale. Open a notes chat from any item. When you add or edit an item, you can mark it as a Small item (about 12×12×12 in) or type its depth, width, height, and weight so I can check whether it fits your vehicle.' },
+  { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble or a new page (another tree canvas), hold-and-drag to arrange (a child always stays above the items that fed it), or turn on Drag screen to pan. Glow means you own it; a cash bubble is a sale. Open a notes chat from any item. When you add or edit an item, you can mark it as a Small item (about 12×12×12 in) or type its depth, width, height, and weight so I can check whether it fits your vehicle.' },
   { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — you will be asked why, so your profit history stays honest. Mileage entries show the vehicle you used. Recurring costs (storage, vehicle rentals, and other expenses) are tracked here and in Settings › Money, with a tax category and a CSV export. The reinvest vs take-home split lives in Settings › Money.' },
   { tab: 'settings', sel: '#home-storage, .settings', title: 'Settings, home, and your wishlist', body: 'Where you are flipping from, important locations, vehicles, niches, and the reinvest vs take-home split (under Money) all live here. The address or ZIP plus the radius is how far the bots search. Important locations (home base, storage, meetup spots) help log miles and expenses and give bots places to suggest for meetups — they never confirm a place without your tap. Name each vehicle or trailer and, if you know it, the cargo size (depth × width × height in inches). Also set the storage unit size when you have one — fit badges use the tighter of cargo and storage, plus any Limit item size you set in Settings. A measuring tape or the iPhone Measure app works great. You can replay this walkthrough from the bottom of Settings, or run setup again.' },
 ];
@@ -7090,6 +7058,9 @@ function handleAct(act, el) {
     case 'final': return journeySheet(el.dataset.id);
     case 'archive': return archiveSheet();
     case 'addbub': return addBubbleSheet();
+    case 'addpage': return addTreePage();
+    case 'treepage': return goTreePage(el.dataset.i);
+    case 'renamepage': return renameTreePage();
     case 'editbub': return editBubbleSheet(el.dataset.id);
     case 'zin': TV.z = clamp(TV.z * 1.25, TREE_Z.min, TREE_Z.max); return layoutTree();
     case 'zout': TV.z = clamp(TV.z / 1.25, TREE_Z.min, TREE_Z.max); if (TV.z <= 1.05) { TV.px = 0; TV.py = 0; } return layoutTree();
