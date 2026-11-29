@@ -1,6 +1,6 @@
 # Paperflip
 
-This GitHub Pages site is the Paperflip app (build 20). It runs in the browser and stores your data in this phone or computer's local storage.
+This GitHub Pages site is the Paperflip app (build 21). It runs in the browser and stores your data in this phone or computer's local storage.
 
 Live server features — the bots switch, today's gas price, and the agent queue — call the Paperflip API on the box tunnel. The current API URL is in `api-base.json` and is updated when that tunnel is restarted.
 
