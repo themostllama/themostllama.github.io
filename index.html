@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 23 -->
+<!-- playtest build 24 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2668,7 +2668,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '23';
+const BUILD = '24';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -2835,6 +2835,7 @@ async function submitPin() {
   }
   LOCK.need = false; LOCK.pin = '';
   $('#wizroot').innerHTML = '';
+  if (typeof landOnDecksIfReady === 'function') landOnDecksIfReady();
   render();
   syncBotsState();
   flushOutbox();
@@ -11040,6 +11041,15 @@ if (typeof S !== 'undefined') {
 }
 </script>
 <script>'use strict';
+
+/* Build 24: after sign-in and on app open, land on Decks when setup is done. */
+
+function landOnDecksIfReady() {
+  if (typeof S === 'undefined' || !S || !S.setupDone) return;
+  S.tab = 'deals';
+}
+</script>
+<script>'use strict';
 const TAB_TITLE = { tree: 'Trade tree', chats: 'Chats', deals: 'Deals', money: 'Money', settings: 'Settings' };
 let suppressClick = false;
 
@@ -11352,6 +11362,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   if (typeof migrateAllItemSizes === 'function') migrateAllItemSizes();
   if (typeof migrateImportantLocations === 'function') migrateImportantLocations();
   if (typeof migrateAllVehicleCargo === 'function') migrateAllVehicleCargo();
+  if (typeof landOnDecksIfReady === 'function') landOnDecksIfReady();
   render();
   if (typeof maybeShowMeetupLog === 'function') maybeShowMeetupLog();
   if (typeof maybeStartTour === 'function') maybeStartTour();
