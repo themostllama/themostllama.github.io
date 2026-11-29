@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 24b -->
+<!-- playtest build 24c -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -755,6 +755,45 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .lh.cal-suggest { flex-wrap: nowrap; align-items: flex-start; gap: 12px; }
 .lh.cal-suggest .k { flex: 1; min-width: 0; }
 .lh.cal-suggest .toggle { flex-shrink: 0; margin-top: 2px; }
+
+
+/* Build 24c: walkthrough stays put, opaque bubble above the tab bar, Flippy clear of the text */
+#tour { position: absolute; inset: 0; z-index: 120; pointer-events: none; }
+#tour .tour-scrim { position: absolute; inset: 0; z-index: 0; background: var(--scrim); pointer-events: auto; }
+#tour .tour-card {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  top: auto;
+  pointer-events: auto;
+  z-index: 2;
+}
+#tour .cnote { display: flex; align-items: flex-start; gap: 12px; }
+#tour .cnote > .clippy {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  margin-top: 10px;
+  position: relative;
+  z-index: 0;
+}
+#tour .speech {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+  background: var(--card);
+  opacity: 1;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+#tour .speech .t, #tour .speech p { position: relative; z-index: 1; }
+#tour .speech .tail { display: none; }
+/* Highlight without raising #view (or list rows) above the bubble */
+.tour-hi { z-index: auto; }
+#view.tour-hi { box-shadow: none; outline: 3px solid var(--btn); outline-offset: -3px; }
 </style>
 </head>
 <body>
@@ -2672,7 +2711,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '24b';
+const BUILD = '24c';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -2843,8 +2882,7 @@ function drawLock() {
       <button class="btn sec mt8" data-lk="cancel">Someone else</button>`;
   } else {
     body = `<div class="lock-t">Who's flipping?</div><div class="lock-s">Your profile goes only to your own agents.</div>
-      <div class="people">${LOCK.users.map((x) => `<button class="person" data-lk="pick" data-v="${x.id}"><span class="pav">${esc(x.name[0] || '?')}</span>${esc(x.name)}${x.hasPin ? '' : '<small>Set a PIN</small>'}</button>`).join('')}
-      <button class="person add" data-lk="add"><span class="pav">＋</span>Add person</button></div>`;
+      <div class="people">${LOCK.users.map((x) => `<button class="person" data-lk="pick" data-v="${x.id}"><span class="pav">${esc(x.name[0] || '?')}</span>${esc(x.name)}${x.hasPin ? '' : '<small>Set a PIN</small>'}</button>`).join('')}</div>`;
   }
   root.innerHTML = `<div class="wiz lock"><div class="safe-top"></div><div class="lock-c">${bird(56)}${body}</div></div>`;
   const ni = $('#lk-name'); if (ni) ni.focus();
@@ -3331,7 +3369,7 @@ function finalCardHTML(c) {
   const salePay = c.kind === 'sale' || c.saleProceeds != null;
   const rightAmt = salePay ? `<span class="sale-plus">+${money(c.saleProceeds != null ? c.saleProceeds : c.price)}</span>` : money(c.price);
   return `<article class="card" id="topcard" data-id="${c.id}">
-    <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div><div class="stamp u">POSTPONE</div>
+    <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div>
     <div class="photo" style="height:${smallScreen() ? 40 : 48}px"><span class="em" style="font-size:32px">${c.emoji}</span>${c.sampleDemo ? '<div class="photo-chip sample-chip">Sample</div>' : ''}</div>
     <div class="cbody">
       <div class="iname">${esc(c.name)}${fitBadgeHTML(c)}</div>
@@ -3488,7 +3526,7 @@ function dealsView() {
   } else body = `<div class="ghost g2"></div><div class="ghost"></div>${S.deck === 'pursue' ? pursueCardHTML(top) : finalCardHTML(top)}`;
   const hints = S.deck === 'pursue'
     ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  As is</button><button class="r" data-act="swipe" data-d="right">Negotiate  →</button></div>`
-    : `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Decline</button><button class="m" data-act="swipe" data-d="up">↑  Postpone</button><button class="r" data-act="swipe" data-d="right">Accept  →</button></div>`;
+    : `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Decline</button><button class="r" data-act="swipe" data-d="right">Accept  →</button></div>`;
   const tip = '';
   return `${paused}<div class="deckbar" id="deckbar"><div class="seg2"><button class="${S.deck === 'pursue' ? 'on' : ''}" data-act="deck" data-v="pursue">Pursue <span class="cnt">${pursue.length}</span></button><button class="${S.deck === 'finalize' ? 'on' : ''}" data-act="deck" data-v="finalize">Finalize <span class="cnt">${finalize.length}</span></button></div></div>
     ${tip}<div class="deck ${live ? '' : 'faded'}" id="deck">${body}</div>${top ? `<div class="${live ? '' : 'faded'}">${hints}</div>` : '<div style="height:20px"></div>'}`;
@@ -3546,11 +3584,7 @@ function flyOut(dir) {
       return;
     }
   }
-  if (S.deck === 'finalize' && dir === 'up' && activeFinalize()[0] && typeof postponeSheet === 'function') {
-    const card = activeFinalize()[0];
-    postponeSheet(card, (msg) => finalizeAct(card.id, 'postpone', { message: msg }));
-    return;
-  }
+  if (S.deck === 'finalize' && dir === 'up') return;
   if (!isDeckDemo() && S.deck === 'finalize' && dir === 'right' && activeFinalize()[0] && typeof tripPlanSheet === 'function') {
     vibe(15);
     finalizeAct(activeFinalize()[0].id, 'accept');
@@ -3574,7 +3608,7 @@ function commitDemoSwipe(dir) {
     }
   } else {
     if (!(S.deckDemo.finalize || []).length) return render();
-    if (dir === 'up') { S.deckDemo.finalize.push(S.deckDemo.finalize.shift()); toast('Postponed · practice only'); }
+    if (dir === 'up') return;
     else if (dir === 'left') { S.deckDemo.finalize.shift(); toast('Declined · practice only, nothing was sent'); }
     else { S.deckDemo.finalize.shift(); toast('Accepted · practice only, meetup was not confirmed'); }
   }
@@ -3594,7 +3628,8 @@ function commitSwipe(dir) {
     if (S.pursue.length === 0) { for (let i = 0; i < 4; i++) S.pursue.push(mkPursue(S.feedIdx++)); toast('Fresh sample deals added'); }
   } else {
     const c = S.finalize[0]; if (!c) return render();
-    finalizeAct(c.id, dir === 'right' ? 'accept' : dir === 'left' ? 'decline' : 'postpone');
+    if (dir !== 'right' && dir !== 'left') return;
+    finalizeAct(c.id, dir === 'right' ? 'accept' : 'decline');
     return;
   }
   save(); render();
@@ -6849,11 +6884,11 @@ const PLACE_TYPES = [
 ];
 const WIZ_BUBBLES = {
   niches: 'Niches are the kinds of things you like to flip — you add your own. Pick a few or skip, I\'ll still show you deals. Add niches anytime in Settings later.',
-  wishlist: 'A wishlist is stuff you\'d like to use for a while, then trade or sell again later, or trade it back out for something better (or cash). Think tools, clothing, camping gear, holiday items. You can skip this and add items anytime from Settings.',
+  wishlist: 'A wishlist is stuff you\'d like to either end up with or use for a while, then trade or sell again later. Think tools, clothing, camping gear, holiday items. You can skip this and add items anytime from Settings.',
   origin: 'Use the address bar and slider to tell me how far you\'re willing to drive for a deal. Adding a home location is optional, and this can be adjusted anytime in Settings.',
   places: 'Important locations help you log your miles and expenses effortlessly with just a few taps. Add things like your home base, storage unit(s), and preferred meetup places. Every location needs a nickname. A ZIP by itself is not an important location. Check all that apply: Home base, Storage, or Meetup spot.',
   storagedim: 'Storage dimensions limit the size of items your bots will search for. Next, you\'ll add cargo space — another size limit. Fit uses the tighter of cargo and storage when both are known.',
-  vehicles: 'Vehicle info helps you track your expenses with just a few taps. Cargo space limits your bots so they don\'t grab stuff you don\'t have room to haul. A measuring tape or the iPhone Measure app works great.',
+  vehicles: 'Cargo space limits keep your bots from chasing listings you don\'t have room to haul. The iPhone Measure app works great as a measuring tape.',
   schedule: 'Set the hours you can usually meet each day. Skip, and I\'ll ask you per deal you pursue instead.',
   inventory: 'Log anything you already have to flip: tools in the garage, a lamp you don\'t use, whatever\'s ready. You can even add things you still use and lock them so they only trade for the same kind of item, like a different model. You can skip and add items later from the trade tree.',
   buying: 'Buying power is how much you can put into flips right now. Optionally cap how much goes into any one item, so you can work more than one deal. If you enter $0, your bots start your journey by searching for free stuff worth picking up that fits your transport and storage and is within your max driving distance. You can switch this on or off anytime in Settings.',
@@ -8062,7 +8097,7 @@ function bindWizard() {
 const TOUR_STEPS = [
   { tab: 'deals', sel: '.bots-wrap', title: 'Your bots switch', body: 'This is the master switch for flipping. Slide the toggle right to turn bots on (then confirm Activate). Slide it left to turn them off. It starts off, and nothing is sent while it is off.' },
   { tab: 'deals', sel: '#deckbar', title: 'Pursue and Finalize', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Hold this bar, or hold the Deals tab, to switch decks.' },
-  { tab: 'deals', sel: '#deck', title: 'How to swipe a card', body: 'Swipe right to start a conversation (or send the price you set). Swipe left to skip. Swipe up to offer the full asking price. You will see this tip once on the deck; you can always swipe or use the buttons underneath.' },
+  { tab: 'deals', sel: '#deck', title: 'Your deal decks', body: 'These are your deal decks. The Pursue deck is a stack of freshly curated listings based on your settings and preferences. Swipe right to pursue, left to skip, or up for As is. The Finalize deck is a stack of completed negotiations. Swipe right to agree to the set time and date, or left to decline.' },
   { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
   { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble or a new page (another tree canvas), hold-and-drag to arrange (a child always stays above the items that fed it), or turn on Drag screen to pan. Glow means you own it; a cash bubble is a sale. Open a notes chat from any item. When you add or edit an item, you can mark it as a Small item (about 12×12×12 in) or type its depth, width, height, and weight so I can check whether it fits your vehicle.' },
   { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — edits ask for a reason so you can keep track of your profit history. Mileage entries show the vehicle you used. Expenses show the total since you started, and an average per month once you have three months of data. Recurring costs and the reinvest vs take-home split live on this tab.' },
@@ -8080,6 +8115,7 @@ function maybeStartTour() {
   startTour(0);
 }
 function startTour(at) {
+  if (typeof hideSurfaceTour === 'function') hideSurfaceTour();
   S.tour = S.tour || {};
   S.tour.open = true;
   S.tour.i = at || 0;
@@ -8117,6 +8153,9 @@ function drawTour() {
   $$('.tour-hi').forEach((n) => n.classList.remove('tour-hi'));
   const target = step.sel && document.querySelector(step.sel);
   if (target) target.classList.add('tour-hi');
+  if (typeof hideSurfaceTour === 'function') hideSurfaceTour();
+  const sc = document.querySelector('#view .scroll');
+  if (sc) sc.scrollTop = 0;
   let root = $('#tour');
   if (!root) {
     root = document.createElement('div');
@@ -8139,6 +8178,25 @@ function drawTour() {
         </div>
       </div></div>
     </div>`;
+  placeTourCard();
+}
+function placeTourCard() {
+  const card = document.querySelector('#tour .tour-card');
+  const tab = document.querySelector('.tabbar');
+  const app = document.getElementById('app');
+  if (!card || !tab || !app) return;
+  const appR = app.getBoundingClientRect();
+  const tabR = tab.getBoundingClientRect();
+  let top = tabR.top;
+  tab.querySelectorAll('.hub, .tab, svg').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.height && r.top < top) top = r.top;
+  });
+  // The raised Deals hub hangs above the tab bar; keep a gap above its top too.
+  top = Math.min(top, tabR.top - 16);
+  const gap = 10;
+  const bottom = Math.max(8, Math.round(appR.bottom - top + gap));
+  card.style.bottom = bottom + 'px';
 }
 function tourAct(act) {
   if (act === 'tournext') {
@@ -8429,7 +8487,7 @@ function addMeetupToCalendar(opts) {
 /* ---------- per-surface tours ---------- */
 const SURFACE_TOURS = {
   deals: { title: 'Deals', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active on the right of the header switch when you want your agent working. Swipe right to pursue, left to skip, up for As is.' },
-  'deals-finalize': { title: 'Finalize', body: "On these cards, your bots have already shared your availability and usual spots and asked for their best time and place within those. When you accept, a confirmation with your final time and place is sent to them. You can also set your calendar and reminders right from here. Swipe right to accept, left to decline, or up to postpone." },
+  'deals-finalize': { title: 'Finalize', body: "On these cards, your bots have already shared your availability and usual spots and asked for their best time and place within those. When you accept, a confirmation with your final time and place is sent to them. You can also set your calendar and reminders right from here. Swipe right to accept, left to decline." },
   tree: { title: '', body: 'Here you can see your inventory and all your trades so far.', noButtons: true },
   money: { title: 'Money', body: 'Your budget, profit, and expenses. Tap Cash profit so far to toggle the growth percentage. Estimated inventory value skips items with a very wide value range — those show up as + chips you can tap. Ranges come from comps and estimates on each item.' },
   settings: { title: 'Settings', body: 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Limit item size and max per cash offer are sliders. Keeping cash offers to a percentage lets bots move faster without tripping over each other, so you can make more deals — more trades on the left, bigger trades on the right.' },
@@ -8442,8 +8500,16 @@ const SURFACE_TOURS = {
 function maybeSurfaceTour(id) {
   if (!S || !S.setupDone) return;
   if (typeof lockActive === 'function' && lockActive()) return;
-  if (typeof tourActive === 'function' && tourActive()) return;
+  if (typeof tourActive === 'function' && tourActive()) {
+    hideSurfaceTour();
+    return;
+  }
   const key = (S.tab === 'deals' && S.deck === 'finalize') ? 'deals-finalize' : id;
+  // The Deals intro lives in walkthrough step 3 of 10. Never show a standalone Deals surface bubble.
+  if (key === 'deals') {
+    hideSurfaceTour();
+    return;
+  }
   const step = SURFACE_TOURS[key];
   if (!step) return;
   if (S.tours && S.tours[key] === 'hidden') return;
@@ -8470,7 +8536,11 @@ function showSurfaceTour(key, step) {
 }
 function hideSurfaceTour() {
   const el = document.getElementById('surface-tour');
-  if (el) el.innerHTML = '';
+  if (!el) return;
+  el.innerHTML = '';
+  el.className = '';
+  el.removeAttribute('style');
+  el.remove();
 }
 function surfaceTourAct(act, el) {
   if (act === 'tourhide') {
@@ -8854,6 +8924,7 @@ function rememberViewScroll() {
   if (el) VIEW_SCROLL = el.scrollTop;
 }
 function restoreViewScroll() {
+  if (typeof tourActive === 'function' && tourActive()) return;
   if (VIEW_SCROLL == null) return;
   const y = VIEW_SCROLL;
   requestAnimationFrame(() => {
@@ -10410,7 +10481,7 @@ function finalCardHTML(c) {
   const salePay = c.kind === 'sale' || c.saleProceeds != null;
   const rightAmt = salePay ? `<span class="sale-plus">+${money(c.saleProceeds != null ? c.saleProceeds : c.price)}</span>` : money(c.price);
   return `<article class="card" id="topcard" data-id="${c.id}">
-    <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div><div class="stamp u">POSTPONE</div>
+    <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div>
     <div class="photo" style="height:${smallScreen() ? 36 : 44}px"><span class="em" style="font-size:28px">${c.emoji}</span>${c.sampleDemo ? '<div class="photo-chip sample-chip">Sample</div>' : ''}</div>
     <div class="cbody">
       <div class="iname">${esc(c.name)}${typeof fitBadgeHTML === 'function' ? fitBadgeHTML(c) : ''}</div>
@@ -10454,7 +10525,7 @@ function dealsView() {
   } else body = `<div class="ghost g2"></div><div class="ghost"></div>${S.deck === 'pursue' ? pursueCardHTML(top) : finalCardHTML(top)}`;
   const hints = S.deck === 'pursue'
     ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  As is</button><button class="r" data-act="swipe" data-d="right">Negotiate  →</button></div>`
-    : `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Decline</button><button class="m" data-act="swipe" data-d="up">↑  Postpone</button><button class="r" data-act="swipe" data-d="right">Accept  →</button></div>`;
+    : `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Decline</button><button class="r" data-act="swipe" data-d="right">Accept  →</button></div>`;
   const tip = '';
   return `${paused}<div class="deckbar" id="deckbar"><div class="seg2"><button class="${S.deck === 'pursue' ? 'on' : ''}" data-act="deck" data-v="pursue">Pursue</button><button class="${S.deck === 'finalize' ? 'on' : ''}" data-act="deck" data-v="finalize">Finalize</button></div></div>
     ${tip}<div class="deck ${live ? '' : 'faded'}" id="deck">${body}</div>${top ? `<div class="${live ? '' : 'faded'}">${hints}</div>` : '<div style="height:20px"></div>'}`;
@@ -10588,7 +10659,7 @@ if (typeof WIZ_BUBBLES === 'object') {
   WIZ_BUBBLES.calendar = 'So the app can put meetups on your calendar and remind you before you go. Connecting opens your calendar (Google in a new tab, Apple via a calendar file on this device). Paperflip never sees your calendar password.';
 }
 if (typeof SURFACE_TOURS === 'object' && SURFACE_TOURS['deals-finalize']) {
-  SURFACE_TOURS['deals-finalize'].body = 'On these cards, your bots have already shared your availability and usual spots and asked for their best time and place within those. When you accept, a confirmation with your final time and place is sent to them. You can also set your calendar and reminders right from here. Swipe right to accept, left to decline, or up to postpone.';
+  SURFACE_TOURS['deals-finalize'].body = 'On these cards, your bots have already shared your availability and usual spots and asked for their best time and place within those. When you accept, a confirmation with your final time and place is sent to them. You can also set your calendar and reminders right from here. Swipe right to accept, left to decline.';
 }
 
 /* Merge the standalone calendar wizard step into the meetup step (9 steps). */
@@ -11021,7 +11092,7 @@ function finalCardHTML(c) {
   const salePay = c.kind === 'sale' || c.saleProceeds != null;
   const rightAmt = salePay ? `<span class="sale-plus">+${money(c.saleProceeds != null ? c.saleProceeds : c.price)}</span>` : money(c.price);
   return `<article class="card" id="topcard" data-id="${c.id}">
-    <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div><div class="stamp u">POSTPONE</div>
+    <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div>
     <div class="photo" style="height:${smallScreen() ? 36 : 44}px"><span class="em" style="font-size:28px">${c.emoji}</span>${c.sampleDemo ? '<div class="photo-chip sample-chip">Sample</div>' : ''}</div>
     <div class="cbody">
       <div class="iname">${esc(c.name)}${typeof fitBadgeHTML === 'function' ? fitBadgeHTML(c) : ''}</div>
@@ -11254,7 +11325,7 @@ function handleAct(act, el) {
       else c.pSel = i;
       break;
     }
-    case 'postpone': return flyOut('up');
+    case 'postpone': return;
     case 'deckdemo': startDeckDemo(); return;
     case 'exitdeckdemo': exitDeckDemo(); return;
     case 'dismisslevel':
@@ -11337,9 +11408,9 @@ function handleAct(act, el) {
       return;
     }
     case 'dismissswipetip': S.tips = S.tips || {}; S.tips[el.dataset.k] = true; break;
-    case 'nacc': case 'ndec': case 'npost': {
+    case 'nacc': case 'ndec': {
       hideNotif(); const id = el.dataset.id;
-      return finalizeAct(id, act === 'nacc' ? 'accept' : act === 'ndec' ? 'decline' : 'postpone');
+      return finalizeAct(id, act === 'nacc' ? 'accept' : 'decline');
     }
     case 'nopen': hideNotif(); S.tab = 'deals'; S.deck = 'finalize'; break;
     default:
@@ -11369,7 +11440,7 @@ function showNotif(f) {
   const el = $('#notif');
   el.innerHTML = `<div class="notif"><div class="h" data-act="nopen">${bird(20)}<span>PAPERFLIP</span><span>now</span></div>
     <div data-act="nopen"><div class="b">Seller agreed: ${esc(f.name)} · ${money(f.price)}</div><div class="d">${esc(f.times[0].d)} ${esc(f.times[0].t)} at ${esc(f.places[0].t)} · confirm or pick another time</div></div>
-    <div class="acts"><button class="dec" data-act="ndec" data-id="${f.id}">Decline</button><button data-act="npost" data-id="${f.id}">Postpone</button><button class="acc" data-act="nacc" data-id="${f.id}">Accept</button></div></div>`;
+    <div class="acts"><button class="dec" data-act="ndec" data-id="${f.id}">Decline</button><button class="acc" data-act="nacc" data-id="${f.id}">Accept</button></div></div>`;
   vibe([20, 60, 20]);
   clearTimeout(showNotif.t); showNotif.t = setTimeout(hideNotif, 12000);
 }
