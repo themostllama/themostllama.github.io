@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <title>Paperflip</title>
-<!-- playtest build 17 -->
+<!-- playtest build 18 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -92,6 +92,17 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 .paused .t { font-size: 13.5px; font-weight: 700; color: var(--warn); }
 .paused .u { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
 .paused .tx { flex: 1; }
+.paused-stack { flex-direction: column; align-items: stretch; gap: 8px; }
+.paused-row { display: flex; align-items: center; gap: 10px; }
+.paused-stack .btn { width: 100%; }
+.paused-stack .paused-row .btn { width: auto; flex-shrink: 0; }
+.sample-banner { margin: 0 14px 6px; display: flex; align-items: center; gap: 10px; background: var(--blue-bg); border: 1px solid color-mix(in srgb, var(--blue) 40%, transparent); border-radius: 14px; padding: 10px 12px; flex-shrink: 0; }
+.sample-banner .t { font-size: 13.5px; font-weight: 700; color: var(--blue); }
+.sample-banner .u { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.sample-banner .tx { flex: 1; }
+.sample-banner .btn { flex-shrink: 0; }
+.photo-chip.sample-chip { left: auto; right: 12px; bottom: auto; top: 10px; background: var(--blue); color: #fff; letter-spacing: .04em; text-transform: uppercase; font-size: 10px; font-weight: 700; }
+.flipbar .photo-chip.sample-chip { position: static; background: var(--blue); color: #fff; }
 .faded { opacity: 0.4; filter: grayscale(0.7); pointer-events: none; }
 
 /* Buttons & chips */
@@ -228,9 +239,13 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 #overlay:not(:empty) { pointer-events: auto; }
 .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 40; animation: fade .18s; }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 41; background: var(--card); border-radius: 24px 24px 0 0; padding: 10px 18px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 90%; overflow-y: auto; box-shadow: 0 -10px 30px rgba(0,0,0,.18); animation: up .22s ease-out; overscroll-behavior: contain; }
-.grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line2); margin: 0 auto 12px; }
-.sh-t { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
-.sh-s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line2); margin: 0 auto 12px; position: relative; cursor: grab; touch-action: none; }
+.grab::before { content: ""; position: absolute; inset: -16px -48px 0; }
+.sheet-close { position: absolute; top: 6px; right: 8px; width: 36px; height: 36px; border-radius: 18px; font-size: 24px; line-height: 1; color: var(--muted); background: transparent; z-index: 2; }
+.sheet-close:hover { color: var(--text); background: var(--elev); }
+.sheet.sheet-dragging { overflow: hidden; touch-action: none; }
+.sh-t { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; padding-right: 36px; }
+.sh-s { font-size: 12.5px; color: var(--muted); margin-top: 2px; padding-right: 36px; }
 .sheet .btn { margin-top: 14px; }
 .pop { position: absolute; z-index: 41; left: 16px; right: 16px; background: var(--card); border: 1px solid var(--line2); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); animation: fade .15s; }
 .prow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -354,8 +369,8 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 .bal-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
 .big { font-size: 48px; font-weight: 700; letter-spacing: -0.05em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .hint { font-size: 12px; color: var(--dim); margin-top: 6px; }
-.statrow { display: flex; gap: 10px; margin-top: 16px; }
-.stat { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; text-align: left; }
+.statrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.stat { flex: 1 1 calc(50% - 10px); min-width: 140px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; text-align: left; }
 .stat .k { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
 .stat .n { margin-top: 2px; font-size: 26px; font-weight: 700; letter-spacing: -0.04em; color: var(--gain); font-variant-numeric: tabular-nums; }
 .stat .n.rng { font-size: 22px; color: var(--text); }
@@ -363,6 +378,9 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 .cardbox { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
 .phase-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 650; }
 .phase-top .k { color: var(--muted); font-weight: 600; }
+.lvl-hit { background: var(--gain-bg); border: 1px solid color-mix(in srgb, var(--gain) 40%, transparent); }
+.lvl-hit-k { font-size: 16px; font-weight: 750; }
+.lvl-hit-s { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 .pbar { height: 8px; border-radius: 8px; background: var(--track); margin-top: 10px; overflow: hidden; }
 .pbar i { display: block; height: 100%; background: var(--gain); border-radius: 8px; }
 .phase-sub { font-size: 11.5px; color: var(--dim); margin-top: 7px; }
@@ -1574,8 +1592,61 @@ function openSheet(html, opts = {}) {
   closeOverlay(true);
   const toastEl = $('#toast'); if (toastEl) toastEl.innerHTML = '';
   const ov = $('#overlay');
-  ov.innerHTML = `<div class="scrim" data-act="closeov"></div>${opts.pop ? html : `<div class="sheet ${opts.cls || ''}"><div class="grab"></div>${html}</div>`}`;
+  ov.innerHTML = `<div class="scrim" data-act="closeov"></div>${opts.pop ? html : `<div class="sheet ${opts.cls || ''}"><div class="grab" role="button" aria-label="Drag down to close"></div><button type="button" class="sheet-close" data-act="closeov" aria-label="Close">×</button>${html}</div>`}`;
   overlayCloseCb = opts.onClose || null;
+  if (!opts.pop) bindSheetDismiss(ov.querySelector('.sheet'));
+}
+function bindSheetDismiss(sheet) {
+  if (!sheet) return;
+  const grab = sheet.querySelector('.grab');
+  let sy = 0, dy = 0, active = false, dragging = false, pid = null;
+  const scrim = () => sheet.parentElement && sheet.parentElement.querySelector('.scrim');
+  sheet.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    if (e.target.closest && e.target.closest('.sheet-close')) return;
+    const onGrab = !!(grab && (e.target === grab || (grab.contains && grab.contains(e.target))));
+    if (!onGrab && sheet.scrollTop > 0) return;
+    if (!onGrab && e.target.closest && e.target.closest('input, textarea, select, button, .chip, a, .rng, [data-why], [data-act]')) return;
+    active = true; dragging = false; pid = e.pointerId; sy = e.clientY; dy = 0;
+  });
+  sheet.addEventListener('pointermove', (e) => {
+    if (!active || e.pointerId !== pid) return;
+    dy = e.clientY - sy;
+    if (!dragging) {
+      if (dy < -8) { active = false; return; }
+      if (dy > 8) {
+        dragging = true;
+        try { sheet.setPointerCapture(pid); } catch (err) {}
+        sheet.classList.add('sheet-dragging');
+        sheet.style.transition = 'none';
+      } else return;
+    }
+    if (dy < 0) dy = 0;
+    e.preventDefault();
+    sheet.style.transform = 'translateY(' + dy + 'px)';
+    const sc = scrim();
+    if (sc) sc.style.opacity = String(clamp(1 - dy / 360, 0.12, 1));
+  }, { passive: false });
+  const end = (e) => {
+    if (!active || (e.pointerId != null && e.pointerId !== pid)) return;
+    const shouldClose = dragging && dy > 96;
+    active = false; dragging = false; pid = null;
+    sheet.classList.remove('sheet-dragging');
+    if (shouldClose) {
+      sheet.style.transition = 'transform .2s ease-in';
+      sheet.style.transform = 'translateY(110%)';
+      setTimeout(() => closeOverlay(), 180);
+    } else {
+      sheet.style.transition = 'transform .2s ease-out';
+      sheet.style.transform = '';
+      const sc = scrim();
+      if (sc) sc.style.opacity = '';
+      setTimeout(() => { sheet.style.transition = ''; }, 200);
+    }
+    dy = 0;
+  };
+  sheet.addEventListener('pointerup', end);
+  sheet.addEventListener('pointercancel', end);
 }
 function closeOverlay(silent) {
   const ov = $('#overlay'); if (!ov) return;
@@ -1687,6 +1758,10 @@ function migrateState() {
   if (!S.money.split) S.money.split = { reinvest: 70, takeHome: 30, source: 'sample' };
   if (!S.tips) S.tips = {};
   if (!S.tour) S.tour = {};
+  if (!S.levels || typeof S.levels !== 'object') S.levels = {};
+  if (!S.levels.trade || typeof S.levels.trade !== 'object') S.levels.trade = {};
+  // Sample deck practice mode is local-only and never part of the portable profile.
+  if (S.deckDemo && !S.deckDemo.on) S.deckDemo = { on: false, pursue: [], finalize: [], feedIdx: 0 };
   if (!S.tree) S.tree = { page: 0, pages: [] };
   if (!Array.isArray(S.threads)) S.threads = [];
 
@@ -1909,7 +1984,24 @@ function portableProfile() {
       })),
       thomasCostsSeeded: S.money.thomasCostsSeeded || '',
       split: S.money.split || { reinvest: 70, takeHome: 30, source: 'sample' },
+      investmentSoFar: typeof investmentSoFar === 'function' ? investmentSoFar() : (S.money.start || 0),
     },
+    levels: (function () {
+      const info = typeof tradeLevelInfo === 'function' ? tradeLevelInfo() : { kind: 'trade', n: 0, next: 100, lo: 0, hi: 0, l1: 100, start: S.money.start || 0, inv: [0, 0], cash: 0 };
+      return {
+        trade: {
+          level: info.n,
+          nextAt: info.next,
+          level1At: info.l1,
+          initialInvestment: info.start,
+          cash: info.cash,
+          inventory: { low: (info.inv && info.inv[0]) || 0, high: (info.inv && info.inv[1]) || 0 },
+          total: { low: info.lo, high: info.hi },
+          announced: (S.levels && S.levels.trade && S.levels.trade.announced) || 0,
+        },
+        // Room for a second level type later (Thomas mentioned two types; trade value is first).
+      };
+    })(),
     wizStep: S.wizStep || 0,
     setupDone: !!S.setupDone,
     tree: {
@@ -2110,6 +2202,12 @@ function applyUserProfile(p) {
     }
     if (p.money.thomasCostsSeeded) S.money.thomasCostsSeeded = p.money.thomasCostsSeeded;
     if (typeof syncCostExpenses === 'function') syncCostExpenses();
+  }
+  if (p.levels && p.levels.trade) {
+    if (!S.levels || typeof S.levels !== 'object') S.levels = {};
+    if (!S.levels.trade || typeof S.levels.trade !== 'object') S.levels.trade = {};
+    const ann = p.levels.trade.announced;
+    if (typeof ann === 'number' && ann >= 0) S.levels.trade.announced = ann;
   }
 
   if (p.tree && Array.isArray(p.tree.pages)) {
@@ -2418,7 +2516,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '17';
+const BUILD = '18';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -2590,6 +2688,7 @@ function suggestFor(key) { return ((PLATFORM_SUGGEST[CUR_USER] || {})[key]) || [
 
 /* ---------- action queue ---------- */
 function queueAction(type, payload = {}, opts = {}) {
+  if (typeof isDeckDemo === 'function' && isDeckDemo()) return null;
   const a = {
     id: 'act_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     type, payload, summary: opts.summary || type, platform: opts.platform || null,
@@ -2667,6 +2766,9 @@ async function syncBotsState() {
 }
 async function setBotsActive(on) {
   on = !!on;
+  if (on && typeof isDeckDemo === 'function' && isDeckDemo() && typeof exitDeckDemo === 'function') {
+    exitDeckDemo({ silent: true, noRender: true });
+  }
   if (!!S.botsActive === on) { if (S.setupDone) render(); return; }
   S.botsActive = on;
   save();
@@ -2925,9 +3027,9 @@ function pursueCardHTML(c) {
       return `<div class="btile" style="left:${48 + pos * 34}px;top:${6 + (pos === 0 ? 0 : 4)}px;z-index:${10 - pos};transform:rotate(${pos === 0 ? 0 : pos === 1 ? 8 : -8}deg)">${it.e}</div>`;
     }).join('');
     const phB = smallScreen() ? 98 : 116;
-    photo = `<div class="photo bund" style="height:${phB}px" data-act="flip"><div class="bstack">${tiles}</div><div class="flipbar"><span class="photo-chip">${postedAgo(c.posted)}</span><span class="photo-chip">Tap to flip through · ${c.top + 1}/${n}</span></div></div>`;
+    photo = `<div class="photo bund" style="height:${phB}px" data-act="flip"><div class="bstack">${tiles}</div><div class="flipbar"><span class="photo-chip">${postedAgo(c.posted)}</span>${c.sampleDemo ? '<span class="photo-chip sample-chip">Sample</span>' : ''}<span class="photo-chip">Tap to flip through · ${c.top + 1}/${n}</span></div></div>`;
   } else {
-    photo = `<div class="photo" style="height:${ph}px"><span class="em">${c.emoji}</span><div class="photo-chip">${postedAgo(c.posted)}</div></div>`;
+    photo = `<div class="photo" style="height:${ph}px"><span class="em">${c.emoji}</span><div class="photo-chip">${postedAgo(c.posted)}</div>${c.sampleDemo ? '<div class="photo-chip sample-chip">Sample</div>' : ''}</div>`;
   }
   let choose = '';
   if (c.kind === 'bundle') {
@@ -2977,7 +3079,7 @@ function finalCardHTML(c) {
   const [tl, pl] = finalLabels(c);
   return `<article class="card" id="topcard" data-id="${c.id}">
     <div class="stamp l">DECLINE</div><div class="stamp r">ACCEPT</div><div class="stamp u">POSTPONE</div>
-    <div class="photo" style="height:${smallScreen() ? 52 : 66}px"><span class="em" style="font-size:40px">${c.emoji}</span></div>
+    <div class="photo" style="height:${smallScreen() ? 52 : 66}px"><span class="em" style="font-size:40px">${c.emoji}</span>${c.sampleDemo ? '<div class="photo-chip sample-chip">Sample</div>' : ''}</div>
     <div class="cbody">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="iname">${esc(c.name)}${fitBadgeHTML(c)}</div><button class="small muted" data-act="postpone" style="font-size:11px">↑ Swipe up or tap to postpone</button></div>
       <div class="rowl"><span class="k">Agreed price</span><span class="v">${money(c.price)}</span></div>
@@ -2997,20 +3099,63 @@ function finalLabels(c) {
   return [t, p];
 }
 
+function isDeckDemo() { return !!(S.deckDemo && S.deckDemo.on); }
+function activePursue() { return isDeckDemo() ? (S.deckDemo.pursue || []) : (S.pursue || []); }
+function activeFinalize() { return isDeckDemo() ? (S.deckDemo.finalize || []) : (S.finalize || []); }
+function markSampleCard(c) { if (c) { c.sampleDemo = true; c.real = false; } return c; }
+function startDeckDemo() {
+  S.deckDemo = {
+    on: true,
+    pursue: [0, 1, 2, 3, 4].map((i) => markSampleCard(mkPursue(i))),
+    finalize: [markSampleCard(mkFinal('Office chair', '🪑', 70, [140, 180])), markSampleCard(mkFinal('Desk lamp', '💡', 20, [40, 55]))],
+    feedIdx: 5,
+  };
+  S.tab = 'deals';
+  S.deck = 'pursue';
+  save(); render();
+  toast('Sample deals · practice only');
+}
+function exitDeckDemo(opts = {}) {
+  const was = isDeckDemo();
+  S.deckDemo = { on: false, pursue: [], finalize: [], feedIdx: 0 };
+  if (!opts.noSave) save();
+  if (was && !opts.silent) toast('Sample deals cleared');
+  if (!opts.noRender && typeof render === 'function') render();
+}
+function addDemoFinal() {
+  if (!isDeckDemo()) return;
+  const pool = [['Bookshelf', '📚', 30, [60, 80]], ['Blender', '🥤', 15, [30, 40]], ['Skateboard', '🛹', 25, [50, 65]], ['Bluetooth speaker', '🔊', 20, [40, 55]]];
+  const [n, e, p, r] = pool[Math.floor(Math.random() * pool.length)];
+  S.deckDemo.finalize.push(markSampleCard(mkFinal(n, e, p, r)));
+  save(); render();
+  toast('Sample meetup added · practice only');
+}
+
 function dealsView() {
-  const deck = S.deck === 'pursue' ? S.pursue : S.finalize;
+  const pursue = activePursue(), finalize = activeFinalize();
+  const deck = S.deck === 'pursue' ? pursue : finalize;
   const top = deck[0];
   const real = isReal();
-  const paused = !S.botsActive ? `<div class="paused"><span style="font-size:18px">⏸️</span><div class="tx"><div class="t">${real ? 'Bots off · your agents are paused' : 'Bots off'}</div><div class="u">${real ? 'You can still swipe. Each tap waits in your queue until you Activate.' : "No scanning, no messages, no offers. After you Activate, I'll ask when you can meet today."}</div></div><button class="btn sm" data-act="bots">Activate</button></div>` : '';
-  const live = S.botsActive || real;
+  const demo = isDeckDemo();
+  let paused = '';
+  if (demo) {
+    paused = `<div class="sample-banner"><span style="font-size:18px">🧪</span><div class="tx"><div class="t">Sample deals · practice only</div><div class="u">Cards are marked Sample. They never go into your history, and nothing is sent to bots or sellers. Exit clears them.</div></div><button class="btn sm sec" data-act="exitdeckdemo">Exit</button></div>`;
+  } else if (!S.botsActive) {
+    const tryBtn = real ? '<button class="btn sm sec" data-act="deckdemo">Try decks with sample deals</button>' : '';
+    paused = `<div class="paused ${real ? 'paused-stack' : ''}"><div class="paused-row"><span style="font-size:18px">⏸️</span><div class="tx"><div class="t">${real ? 'Bots off · your agents are paused' : 'Bots off'}</div><div class="u">${real ? 'Try the flip-book decks with sample deals — they never touch your real data or notify anyone. Real cards still wait in your queue until you Activate.' : "No scanning, no messages, no offers. After you Activate, I'll ask when you can meet today."}</div></div><button class="btn sm" data-act="bots">Activate</button></div>${tryBtn}</div>`;
+  }
+  const live = S.botsActive || real || demo;
   let body;
   if (!top) {
     const src = S.dealSources ? `<div class="small muted mt8">Last checked ${new Date(S.dealSources.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · ${S.dealSources.sources.map((x) => `${x.type.replace(/_/g, ' ')} ${x.count}`).join(' · ')}</div>` : '';
+    const tryDecks = (real && !S.botsActive && !demo) ? '<button class="btn sm sec" data-act="deckdemo">Try decks with sample deals</button>' : '';
     body = S.deck === 'finalize'
-      ? (real ? `<div class="empty">${bird(56)}<div>No meetups to confirm yet.<br>When a seller picks a time, your agent posts the card here.</div><button class="btn sm" data-act="refreshdeals">Check now</button></div>`
-        : `<div class="empty">${bird(56)}<div>No meetups to confirm yet.<br>When a seller agrees, the card lands here and you get a notification.</div><button class="btn sm" data-act="samplefinal">Deal me a sample meetup</button></div>`)
-      : (real ? `<div class="empty">${bird(56)}<div>No new deal cards.<br>Your scouts and agents add them here.</div><button class="btn sm" data-act="refreshdeals">Refresh deals</button>${src}</div>`
-        : `<div class="empty">${bird(56)}<div>Looking for deals…</div></div>`);
+      ? (demo ? `<div class="empty">${bird(56)}<div>No more sample meetups.<br>Practice only — nothing is saved or sent.</div><button class="btn sm" data-act="samplefinal">Add a sample meetup</button><button class="btn sm sec" data-act="exitdeckdemo">Exit sample deals</button></div>`
+        : (real ? `<div class="empty">${bird(56)}<div>No meetups to confirm yet.<br>When a seller picks a time, your agent posts the card here.</div><button class="btn sm" data-act="refreshdeals">Check now</button>${tryDecks}</div>`
+        : `<div class="empty">${bird(56)}<div>No meetups to confirm yet.<br>When a seller agrees, the card lands here and you get a notification.</div><button class="btn sm" data-act="samplefinal">Deal me a sample meetup</button></div>`))
+      : (demo ? `<div class="empty">${bird(56)}<div>No more sample deals.<br>Practice only — nothing is saved or sent.</div><button class="btn sm" data-act="deckdemo">Deal more samples</button><button class="btn sm sec" data-act="exitdeckdemo">Exit sample deals</button></div>`
+        : (real ? `<div class="empty">${bird(56)}<div>No new deal cards.<br>Your scouts and agents add them here.</div><button class="btn sm" data-act="refreshdeals">Refresh deals</button>${tryDecks}${src}</div>`
+        : `<div class="empty">${bird(56)}<div>Looking for deals…</div></div>`));
   } else body = `<div class="ghost g2"></div><div class="ghost"></div>${S.deck === 'pursue' ? pursueCardHTML(top) : finalCardHTML(top)}`;
   const hints = S.deck === 'pursue'
     ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  Full price</button><button class="r" data-act="swipe" data-d="right">Negotiate  →</button></div>`
@@ -3022,14 +3167,14 @@ function dealsView() {
   const swipeTip = (top && !(S.tips && S.tips[tipKey])) ? `<div class="deck-tip cnote">${bird(28)}<div class="speech"><div class="tail l"></div><p>${tipCopy}</p><button class="btn sm mt8" data-act="dismissswipetip" data-k="${tipKey}">Got it</button></div></div>` : '';
   const tripTip = (S.deck === 'finalize' && top && S.tips && S.tips[tipKey] && !S.tips.tripPlan) ? `<div class="deck-tip cnote">${bird(28)}<div class="speech"><div class="tail l"></div><p>When you Accept, I'll ask how the trip will look — where you start, whether you stop at storage, and an estimated drive and gas cost.</p><button class="btn sm mt8" data-act="dismissswipetip" data-k="tripPlan">Got it</button></div></div>` : '';
   const tip = swipeTip || tripTip;
-  return `${paused}<div class="deckbar" id="deckbar"><div class="seg2"><button class="${S.deck === 'pursue' ? 'on' : ''}" data-act="deck" data-v="pursue">Pursue <span class="cnt">${S.pursue.length}</span></button><button class="${S.deck === 'finalize' ? 'on' : ''}" data-act="deck" data-v="finalize">Finalize <span class="cnt">${S.finalize.length}</span></button></div></div>
+  return `${paused}<div class="deckbar" id="deckbar"><div class="seg2"><button class="${S.deck === 'pursue' ? 'on' : ''}" data-act="deck" data-v="pursue">Pursue <span class="cnt">${pursue.length}</span></button><button class="${S.deck === 'finalize' ? 'on' : ''}" data-act="deck" data-v="finalize">Finalize <span class="cnt">${finalize.length}</span></button></div></div>
     ${tip}<div class="deck ${live ? '' : 'faded'}" id="deck">${body}</div>${top ? `<div class="${live ? '' : 'faded'}">${hints}</div>` : '<div style="height:20px"></div>'}`;
 }
 
 /* ---------- swipe gesture ---------- */
 const NOSWIPE = 'button, input, select, textarea, .riskpop, [data-act]';
 function bindCard() {
-  const el = $('#topcard'); if (!el || (!S.botsActive && !isReal())) return;
+  const el = $('#topcard'); if (!el || (!S.botsActive && !isReal() && !isDeckDemo())) return;
   let sx = 0, sy = 0, dx = 0, dy = 0, active = false, pid = null;
   const st = { l: $('.stamp.l', el), r: $('.stamp.r', el), u: $('.stamp.u', el) };
   el.addEventListener('pointerdown', (e) => {
@@ -3056,9 +3201,9 @@ function bindCard() {
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 function flyOut(dir) {
-  if (S.deck === 'finalize' && dir === 'right' && S.finalize[0] && typeof tripPlanSheet === 'function') {
+  if (!isDeckDemo() && S.deck === 'finalize' && dir === 'right' && activeFinalize()[0] && typeof tripPlanSheet === 'function') {
     vibe(15);
-    finalizeAct(S.finalize[0].id, 'accept');
+    finalizeAct(activeFinalize()[0].id, 'accept');
     return;
   }
   const el = $('#topcard'); if (!el) return commitSwipe(dir);
@@ -3069,7 +3214,24 @@ function flyOut(dir) {
   el.style.opacity = 0;
   setTimeout(() => commitSwipe(dir), 230);
 }
+function commitDemoSwipe(dir) {
+  if (S.deck === 'pursue') {
+    const c = (S.deckDemo.pursue || []).shift(); if (!c) return render();
+    if (dir === 'left') toast('Skipped · practice only, nothing was sent');
+    else toast((dir === 'up' ? 'Full price' : 'Negotiate') + ' · practice only, nothing was sent');
+    if (!S.deckDemo.pursue.length) {
+      for (let i = 0; i < 4; i++) S.deckDemo.pursue.push(markSampleCard(mkPursue(S.deckDemo.feedIdx++)));
+    }
+  } else {
+    if (!(S.deckDemo.finalize || []).length) return render();
+    if (dir === 'up') { S.deckDemo.finalize.push(S.deckDemo.finalize.shift()); toast('Postponed · practice only'); }
+    else if (dir === 'left') { S.deckDemo.finalize.shift(); toast('Declined · practice only, nothing was sent'); }
+    else { S.deckDemo.finalize.shift(); toast('Accepted · practice only, meetup was not confirmed'); }
+  }
+  save(); render();
+}
 function commitSwipe(dir) {
+  if (isDeckDemo()) return commitDemoSwipe(dir);
   if (S.deck === 'pursue') {
     const c = S.pursue.shift(); if (!c) return render();
     if (isReal()) {
@@ -3102,6 +3264,10 @@ function negotiate(c, full) {
 }
 
 function finalizeAct(id, act, opts) {
+  if (isDeckDemo()) {
+    const dir = act === 'accept' ? 'right' : act === 'decline' ? 'left' : 'up';
+    return commitDemoSwipe(dir);
+  }
   const i = S.finalize.findIndex((c) => c.id === id); if (i < 0) return;
   const c = S.finalize[i];
   const th = S.threads.find((t) => t.id === c.threadId);
@@ -4300,27 +4466,82 @@ function bindSplitSlider(root) {
   });
 }
 
-function phaseInfo() {
-  const v = S.money.start + S.money.profit;
-  let n = 1; while (v >= 100 * Math.pow(2, n)) n++;
-  const lo = n === 1 ? 0 : 100 * Math.pow(2, n - 1), hi = 100 * Math.pow(2, n);
-  return { v, n, lo, hi, pct: clamp(((v - lo) / (hi - lo)) * 100, 0, 100) };
+function investmentSoFar() {
+  const start = Math.max(0, Number(S.money.start) || 0);
+  const added = (S.money.records || []).reduce((a, r) => {
+    const why = String(r.reason || '') + ' ' + String(r.kind || '');
+    if (/new investment/i.test(why)) return a + Math.max(0, Number(r.amt) || 0);
+    return a;
+  }, 0);
+  return Math.round((start + added) * 100) / 100;
+}
+function ensureLevels() {
+  let changed = false;
+  if (!S.levels || typeof S.levels !== 'object') { S.levels = {}; changed = true; }
+  if (!S.levels.trade || typeof S.levels.trade !== 'object') { S.levels.trade = {}; changed = true; }
+  if (typeof S.levels.trade.announced !== 'number') { S.levels.trade.announced = tradeLevelInfo().n; changed = true; }
+  if (changed && typeof save === 'function') save();
+}
+function tradeLevelInfo() {
+  const cash = budget();
+  const inv = invValue();
+  const lo = cash + Number(inv[0] || 0);
+  const hi = cash + Number(inv[1] || 0);
+  const start = Number(S.money.start) || 0;
+  const l1 = start > 0 ? start * 2 : 100;
+  const levelOf = (v) => (v >= l1 - 1e-9 ? Math.floor(Math.log(Math.max(v, l1) / l1) / Math.log(2)) + 1 : 0);
+  const n = levelOf(lo);
+  const nHi = levelOf(hi);
+  const prev = n <= 0 ? 0 : l1 * Math.pow(2, n - 1);
+  const next = n <= 0 ? l1 : l1 * Math.pow(2, n);
+  const pct = clamp(((lo - prev) / Math.max(next - prev, 1e-9)) * 100, 0, 100);
+  return { kind: 'trade', n, nHi, lo, hi, mid: (lo + hi) / 2, cash, inv, prev, next, pct, l1, start };
+}
+function maybeAnnounceTradeLevel() {
+  if (!S || !S.setupDone) return 0;
+  ensureLevels();
+  const info = tradeLevelInfo();
+  if (info.n > (S.levels.trade.announced || 0)) {
+    S.levels.trade.announced = info.n;
+    S.levels.trade.justHit = info.n;
+    save();
+    toast('You made it to Level ' + info.n + '!');
+    return info.n;
+  }
+  return 0;
 }
 function moneyView() {
-  const b = budget(), inv = invValue(), ph = phaseInfo();
+  ensureLevels();
+  const b = budget(), inv = invValue(), lv = tradeLevelInfo();
+  const profit = Number(S.money.profit) || 0;
+  const invested = investmentSoFar();
+  const growth = invested > 0 ? Math.round((profit / invested) * 100) : null;
+  const pLo = profit + Number(inv[0] || 0), pHi = profit + Number(inv[1] || 0);
+  const inclInv = (Math.abs(pHi - pLo) < 0.005) ? ((pLo >= 0 ? '+' : '') + money(pLo)) : ((pLo >= 0 && pHi >= 0) ? grng([pLo, pHi]) : rng([pLo, pHi]));
   const miles = S.money.mileage.reduce((a, m) => a + Number(m.mi || 0), 0), fuel = S.money.mileage.reduce((a, m) => a + Number(m.fuel || 0), 0);
   const recs = S.money.records.slice(0, 6);
+  const hit = S.levels.trade.justHit;
+  const hitCard = hit ? `<div class="lvl-hit cardbox" style="margin-top:12px"><div class="lvl-hit-k">You made it to Level ${hit}!</div><div class="lvl-hit-s">Your cash plus inventory trade value doubled past the Level ${hit} mark.</div><button class="btn sm mt8" data-act="dismisslevel">Nice</button></div>` : '';
+  const highNote = (lv.nHi > lv.n) ? ` High estimate could reach Level ${lv.nHi}.` : '';
+  const levelSub = lv.n === 0
+    ? `Level 0 is the start. Level 1 is ${money(lv.l1)} — ${lv.start > 0 ? 'double your initial investment' : 'the first $100, since you started at $0'}.`
+    : `Next level at ${money(lv.next)} (double again). Cash plus inventory trade value.${highNote}`;
   return `<div class="scroll"><div class="money">
     <button data-act="balbreak" style="text-align:left;width:100%"><div class="bal-k">Budget balance ${ICONS.chev}</div>
       <div class="bal-row"><div class="big">${money(b)}</div></div>
-      <div class="hint">Tap to edit. Edits ask for a reason so your profit history stays honest.</div></button>
+      <div class="hint">Tap to edit. Edits ask for a reason so you can keep track of your profit history.</div></button>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" data-act="payself" style="flex:1;padding:11px 0">Pay yourself</button><button class="btn sm sec" data-act="balbreak" style="flex:1;padding:11px 0">Edit budget</button></div>
     <div class="statrow">
-      <div class="stat"><div class="k"><span>Profit so far</span></div><div class="n">+${money(S.money.profit)}</div><div class="s">Started with ${money(S.money.start)}</div></div>
+      <div class="stat"><div class="k"><span>Cash profit so far</span></div><div class="n">${profit >= 0 ? '+' : '−'}${money(Math.abs(profit))}</div><div class="s">Growth ${growth == null ? '—' : ((growth >= 0 ? '+' : '') + growth + '%')} vs investment</div></div>
+      <div class="stat"><div class="k"><span>Investment so far</span></div><div class="n rng">${money(invested)}</div><div class="s">${invested ? 'Starting buying power + added funds' : 'No investment logged yet'}</div></div>
+    </div>
+    <div class="statrow">
+      <div class="stat"><div class="k"><span>Profit incl. inventory</span></div><div class="n rng">${inclInv}</div><div class="s">Cash profit plus estimated inventory${Math.abs(pHi - pLo) >= 0.005 ? ' (a range)' : ''}</div></div>
       <button class="stat" data-act="invbreak"><div class="k"><span>Est. inventory</span><span>${ICONS.chev}</span></div><div class="n rng">${rng(inv)}</div><div class="s">${ownedNodes().length} items you own · tap</div></button>
     </div>
-    <div class="cardbox" style="margin-top:12px"><div class="phase-top"><span>Phase ${ph.n} · ${money(ph.lo)} → ${money(ph.hi)}</span><span class="k">${money(ph.v - ph.lo)} of ${money(ph.hi - ph.lo)}</span></div>
-      <div class="pbar"><i style="width:${ph.pct}%"></i></div><div class="phase-sub">Each phase doubles your money. Next milestone: ${money(ph.hi)} total value.</div></div>
+    ${hitCard}
+    <div class="cardbox level-card" style="margin-top:12px"><div class="phase-top"><span>Trade value · Level ${lv.n}</span><span class="k">${money(Math.max(0, lv.lo - lv.prev))} of ${money(lv.next - lv.prev)}</span></div>
+      <div class="pbar"><i style="width:${lv.pct}%"></i></div><div class="phase-sub">${levelSub} Progress uses cash plus the low inventory estimate.</div></div>
     <div class="cardbox" style="margin-top:12px"><div class="mh"><span class="k">Mileage &amp; gas</span><span class="note">${miles.toFixed(1)} mi · ${money2(fuel)} fuel</span></div>
       <div class="mt8">${S.money.mileage.map((m) => {
         const vehs = tripVehicles(m);
@@ -4350,8 +4571,8 @@ function setBudgetTotal(v, why) {
 function balBreakdown() {
   let why = null;
   const cur = budget();
-  const reasons = ['Paying myself', 'Paying balance back', 'New investment', 'Fixing a mistake'];
-  openSheet(`<div class="sh-t">Edit budget</div><div class="sh-s">Tell me why — it keeps an honest history of budget changes so your profit and growth tracking stay accurate.</div>
+  const reasons = ['Paying balance back', 'New investment', 'Fixing a mistake'];
+  openSheet(`<div class="sh-t">Edit budget</div><div class="sh-s">Edits ask for a reason so you can keep track of your profit history.</div>
     <div class="amt"><span>$</span><input id="la" inputmode="decimal" value="${cur}"><em>was ${money2(cur)}</em></div>
     <div class="lab">Reason (required)</div><div class="chips">${reasons.map((r) => `<button class="chip" data-why="${r}">${r}</button>`).join('')}</div>
     <button class="btn" id="lsave" disabled>Save change</button>`);
@@ -4374,7 +4595,6 @@ function paySelf() {
   openSheet(`<div class="sh-t">Pay yourself</div><div class="sh-s">Take money out of the flipping budget</div>
     <div class="amt"><span>$</span><input id="pa" inputmode="decimal" placeholder="0"><em>of ${money(cur)}</em></div>
     <button class="chip dash mt8" id="pall">Cash out all (${money(cur)})</button>
-    <div class="cnote mt12">${bird(36)}<div class="speech"><div class="tail l"></div><p>Less budget means smaller offers. I'll keep a record so your profit stays accurate.</p></div></div>
     <button class="btn" id="pgo">Confirm</button>`);
   $('#pall').onclick = () => { $('#pa').value = cur; };
   $('#pgo').onclick = () => {
@@ -6861,7 +7081,7 @@ const TOUR_STEPS = [
   { tab: 'deals', sel: '#deck', title: 'How to swipe a card', body: 'Swipe right to start a conversation (or send the price you set). Swipe left to skip. Swipe up to offer the full asking price. You will see this tip once on the deck; you can always swipe or use the buttons underneath.' },
   { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
   { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble or a new page (another tree canvas), hold-and-drag to arrange (a child always stays above the items that fed it), or turn on Drag screen to pan. Glow means you own it; a cash bubble is a sale. Open a notes chat from any item. When you add or edit an item, you can mark it as a Small item (about 12×12×12 in) or type its depth, width, height, and weight so I can check whether it fits your vehicle.' },
-  { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — you will be asked why, so your profit history stays honest. Mileage entries show the vehicle you used. Recurring costs (storage, vehicle rentals, and other expenses) are tracked here and in Settings › Money, with a tax category and a CSV export. The reinvest vs take-home split lives in Settings › Money.' },
+  { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — edits ask for a reason so you can keep track of your profit history. Mileage entries show the vehicle you used. Recurring costs (storage, vehicle rentals, and other expenses) are tracked here and in Settings › Money, with a tax category and a CSV export. The reinvest vs take-home split lives in Settings › Money.' },
   { tab: 'settings', sel: '#home-storage, .settings', title: 'Settings, home, and your wishlist', body: 'Where you are flipping from, important locations, vehicles, niches, and the reinvest vs take-home split (under Money) all live here. The address or ZIP plus the radius is how far the bots search. Important locations (home base, storage, meetup spots) help log miles and expenses and give bots places to suggest for meetups — they never confirm a place without your tap. Name each vehicle or trailer and, if you know it, the cargo size (depth × width × height in inches). Also set the storage unit size when you have one — fit badges use the tighter of cargo and storage, plus any Limit item size you set in Settings. A measuring tape or the iPhone Measure app works great. You can replay this walkthrough from the bottom of Settings, or run setup again.' },
 ];
 
@@ -6974,13 +7194,16 @@ function render() {
   if (S.tab === 'tree') requestAnimationFrame(bindTree);
   if (S.tab === 'settings') bindSettings();
   bindHolds();
+  if (typeof maybeAnnounceTradeLevel === 'function') maybeAnnounceTradeLevel();
   if (typeof tourActive === 'function' && tourActive()) requestAnimationFrame(drawTour);
   else if (typeof hideTour === 'function') hideTour();
 }
 function refreshChrome() {
   if (!S.setupDone) return;
   $('#tabbar').innerHTML = tabbarHTML();
-  $$('#deckbar .cnt').forEach((c, i) => (c.textContent = i ? S.finalize.length : S.pursue.length));
+  const fin = typeof activeFinalize === 'function' ? activeFinalize() : S.finalize;
+  const pur = typeof activePursue === 'function' ? activePursue() : S.pursue;
+  $$('#deckbar .cnt').forEach((c, i) => (c.textContent = i ? fin.length : pur.length));
 }
 
 /* long-press on Deals tab or deck bar switches decks */
@@ -7000,7 +7223,7 @@ function bindHolds() {
   });
 }
 
-const curCard = () => (S.deck === 'pursue' ? S.pursue[0] : S.finalize[0]);
+const curCard = () => (S.deck === 'pursue' ? (typeof activePursue === 'function' ? activePursue()[0] : S.pursue[0]) : (typeof activeFinalize === 'function' ? activeFinalize()[0] : S.finalize[0]));
 const SAMPLE_FINALS = [['Bookshelf', '📚', 30, [60, 80]], ['Blender', '🥤', 15, [30, 40]], ['Skateboard', '🛹', 25, [50, 65]], ['Bluetooth speaker', '🔊', 20, [40, 55]]];
 
 function handleAct(act, el) {
@@ -7044,7 +7267,13 @@ function handleAct(act, el) {
       break;
     }
     case 'postpone': return flyOut('up');
+    case 'deckdemo': startDeckDemo(); return;
+    case 'exitdeckdemo': exitDeckDemo(); return;
+    case 'dismisslevel':
+      if (S.levels && S.levels.trade) S.levels.trade.justHit = 0;
+      break;
     case 'samplefinal': {
+      if (typeof isDeckDemo === 'function' && isDeckDemo()) { addDemoFinal(); return; }
       if (isReal()) return;
       const [n, e, p, r] = SAMPLE_FINALS[Math.floor(Math.random() * SAMPLE_FINALS.length)];
       const t = mkThread(n, e, 'Meetup pending', { ask: p, offer: p, resale: r }); S.threads.unshift(t);
