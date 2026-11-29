@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <title>Paperflip</title>
-<!-- playtest build 13 -->
+<!-- playtest build 14 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -543,6 +543,15 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 
 .trip-sheet .radio-row { padding: 8px 12px; margin-top: 6px; }
 .trip-sheet .cnote { margin-bottom: 8px; }
+
+.cost-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); text-align: left; width: 100%; }
+.cost-row:first-of-type { border-top: 0; }
+.cost-row .what { flex: 1; min-width: 0; }
+.cost-row .a { font-size: 14px; font-weight: 640; }
+.cost-row .b { font-size: 11px; color: var(--dim); margin-top: 2px; line-height: 1.35; }
+.cost-row .nums { text-align: right; flex-shrink: 0; }
+.cost-row .mi2 { font-size: 14px; font-weight: 650; }
+.cost-row .fuel { font-size: 10px; color: var(--dim); max-width: 110px; }
 </style>
 </head>
 <body>
@@ -987,6 +996,7 @@ function defaultState() {
         { id: uid(), what: 'Monitor pickup', em: '🖥️', date: 'Nov 19', mi: 8.2, fuel: 2.40, vehicles: ['Rental Corolla'], rental: 28 },
         { id: uid(), what: 'BT speaker pickup', em: '🔊', date: 'Nov 14', mi: 11.2, fuel: 3.20, vehicles: ['2008 Camry Hybrid'] },
       ],
+      costs: [],
     },
     settings: {
       home: 'Sampletown · ZIP 12345', radius: 15, age: 1, size: 1, sizes: [false, true, false, true, true, false, false],
@@ -1011,7 +1021,7 @@ function realState() {
   Object.assign(s, {
     mode: 'real', botsActive: false, pursue: [], finalize: [], threads: [], finals: [], feedIdx: 0, sim: [],
     tree: { page: 0, pages: [{ id: uid(), name: 'My items', nodes: [], edges: [], source: 'user', createdAt: t, updatedAt: t }] },
-    money: { locations: [{ id: uid(), name: 'Cash on hand', emoji: '💵', amt: 0, source: 'user', createdAt: t, updatedAt: t }], start: 0, profit: 0, records: [], mileage: [], split: { reinvest: 70, takeHome: 30, source: 'sample' } },
+    money: { locations: [{ id: uid(), name: 'Cash on hand', emoji: '💵', amt: 0, source: 'user', createdAt: t, updatedAt: t }], start: 0, profit: 0, records: [], mileage: [], costs: [], split: { reinvest: 70, takeHome: 30, source: 'sample' } },
     platforms: [], actions: [], outbox: [], dealsSeen: [],
   });
   const niches = {}; Object.keys(s.settings.niches || {}).forEach((k) => { niches[k] = false; });
@@ -1228,7 +1238,8 @@ function migrateState() {
   if (!S.settingsMeta) S.settingsMeta = {};
   if (!S.removedSample) S.removedSample = {};
   if (!Array.isArray(S.platforms)) S.platforms = [];
-  if (!S.money) S.money = { locations: [], records: [], mileage: [], start: 100, profit: 0 };
+  if (!S.money) S.money = { locations: [], records: [], mileage: [], costs: [], start: 100, profit: 0 };
+  if (!Array.isArray(S.money.costs)) S.money.costs = [];
   if (S.money.moneyPlaces) delete S.money.moneyPlaces;
   if (!S.money.split) S.money.split = { reinvest: 70, takeHome: 30, source: 'sample' };
   if (!S.tips) S.tips = {};
@@ -1292,6 +1303,12 @@ function migrateState() {
   });
   (S.money.records || []).forEach((r) => stampRec(r, inferSource('record', r), t));
   (S.money.mileage || []).forEach((m) => stampRec(m, inferSource('mileage', m), t));
+  (S.money.costs || []).forEach((c) => {
+    stampRec(c, inferSource('cost', c), t);
+    (c.payments || []).forEach((p) => stampRec(p, p.source || c.source || 'user', t));
+  });
+  if (typeof seedThomasCosts === 'function') seedThomasCosts();
+  if (typeof syncCostExpenses === 'function') syncCostExpenses();
   (S.platforms || []).forEach((p) => stampRec(p, 'user', p.connectedAt || t));
 
   (S.tree.pages || []).forEach((p) => {
@@ -1382,6 +1399,7 @@ function portableProfile() {
       return {
         id: v.id, name: v.name, mpg: v.mpg, rental: !!v.rental,
         cargoIn: typeof portableCargo === 'function' ? portableCargo(v) : { depth: v.cargoD || null, width: v.cargoW || null, height: v.cargoH || null, unit: 'in' },
+        costId: v.costId || '',
         active, source: v.source, createdAt: v.createdAt, updatedAt: v.updatedAt,
       };
     }),
@@ -1398,12 +1416,26 @@ function portableProfile() {
       })),
       records: (S.money.records || []).map((r) => ({
         id: r.id, kind: r.kind, note: r.note || '', amt: r.amt, reason: r.reason || null, date: r.date,
+        dateISO: r.dateISO || '', taxCategory: r.taxCategory || '', costId: r.costId || '', paymentId: r.paymentId || '',
+        expected: r.expected, paid: r.paid, expense: !!r.expense,
         source: r.source || 'user', createdAt: r.createdAt, updatedAt: r.updatedAt || r.createdAt,
       })),
       mileage: (S.money.mileage || []).map((m) => ({
         id: m.id, what: m.what, em: m.em, date: m.date, mi: m.mi, fuel: m.fuel,
         rental: m.rental, veh: m.veh, vehicles: m.vehicles || (m.veh ? [m.veh] : []), biz: m.biz, source: m.source, createdAt: m.createdAt, updatedAt: m.updatedAt,
       })),
+      costs: (S.money.costs || []).map((c) => ({
+        id: c.id, name: c.name, category: c.category, amount: c.amount, frequency: c.frequency,
+        start: c.start, end: c.end || '', note: c.note || '', receipt: c.receipt || '',
+        taxCategory: c.taxCategory || '', vehicleId: c.vehicleId || '',
+        payments: (c.payments || []).map((p) => ({
+          id: p.id, period: p.period, expected: p.expected, paid: p.paid, paidOn: p.paidOn || '',
+          note: p.note || '', receipt: p.receipt || '', auto: !!p.auto,
+          source: p.source || 'user', createdAt: p.createdAt, updatedAt: p.updatedAt,
+        })),
+        source: c.source || 'user', createdAt: c.createdAt, updatedAt: c.updatedAt,
+      })),
+      thomasCostsSeeded: S.money.thomasCostsSeeded || '',
       split: S.money.split || { reinvest: 70, takeHome: 30, source: 'sample' },
     },
     wizStep: S.wizStep || 0,
@@ -1580,6 +1612,14 @@ function applyUserProfile(p) {
     if (Array.isArray(p.money.mileage)) {
       S.money.mileage = mergeList(S.money.mileage, p.money.mileage, (m) => stampRec({ ...m, source: 'user' }, 'user'), (m) => m.what);
     }
+    if (Array.isArray(p.money.costs)) {
+      S.money.costs = mergeList(S.money.costs, p.money.costs, (c) => {
+        const payments = (c.payments || []).map((pmt) => stampRec({ ...pmt, source: 'user' }, 'user'));
+        return stampRec({ ...c, payments, source: 'user' }, 'user');
+      }, (c) => c.name + '|' + (c.start || '') + '|' + (c.frequency || ''));
+    }
+    if (p.money.thomasCostsSeeded) S.money.thomasCostsSeeded = p.money.thomasCostsSeeded;
+    if (typeof syncCostExpenses === 'function') syncCostExpenses();
   }
 
   if (p.tree && Array.isArray(p.tree.pages)) {
@@ -1879,7 +1919,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '13';
+const BUILD = '14';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -3651,6 +3691,7 @@ function moneyView() {
         const icons = vehs.map((name) => `<button type="button" class="mveh" data-act="vehname" data-name="${esc(name)}" aria-label="${esc(name)}">${vehIcon(vehicleIsRental(name), 28)}</button>`).join('');
         return `<div class="mrow">${icons}<span class="em">${m.em}</span><div class="what"><div class="a">${esc(m.what)}</div><div class="b">${esc(m.date)}${m.estimate ? ' · estimate' : ''}</div></div><div class="nums"><div class="mi2">${Number(m.mi).toFixed(1)} mi</div><div class="fuel">${money2(m.fuel)}${m.rental ? ' · rental ' + money2(m.rental) : (m.biz ? ' · biz ' + money2(m.biz) : '')}</div></div></div>`;
       }).join('') || '<div class="muted small">No trips yet. Start a journey from Chats › Finalize.</div>'}</div></div>
+    ${typeof costsSummaryHTML === 'function' ? costsSummaryHTML() : ''}
     <div class="cardbox" style="margin-top:12px"><div class="mh"><span class="k">Records</span><span class="note">Kept for your books</span></div>
       <div class="hist mt8">${recs.map((r) => `<div class="hr"><div>${esc(r.kind)}<small>${esc(r.note || '')} · ${esc(r.date)}</small></div><b>${r.amt < 0 ? '−' : ''}${money(Math.abs(r.amt))}</b></div>`).join('') || '<div class="muted small">Pay-yourself, budget edits and purchases show up here.</div>'}</div></div>
   </div></div>`;
@@ -3709,6 +3750,654 @@ function paySelf() {
     S.money.records.unshift(touchUser({ kind: 'Paid myself', note: amt >= cur ? 'Cashed out' : 'From budget', amt: -amt, reason: 'Paying myself', date: shortDate() }));
     save(); closeOverlay(true); render(); toast(`Paid yourself ${money2(amt)} · record kept`);
   };
+}
+</script>
+<script>'use strict';
+
+const COST_CATS = [
+  { id: 'storage', label: 'Storage', tax: 'Rent/lease of business property' },
+  { id: 'rental', label: 'Vehicle rental', tax: 'Car and truck rental' },
+  { id: 'other', label: 'Other', tax: 'Other business expenses' },
+];
+const COST_FREQ = [
+  { id: 'monthly', label: 'Monthly' },
+  { id: 'weekly', label: 'Weekly' },
+  { id: 'once', label: 'One-time' },
+];
+const TAX_FUEL = 'Car and truck expenses';
+const TAX_MILE_RENTAL = 'Car and truck rental';
+
+function costCat(id) { return COST_CATS.find((c) => c.id === id) || COST_CATS[2]; }
+function costFreq(id) { return COST_FREQ.find((c) => c.id === id) || COST_FREQ[0]; }
+function taxForCategory(id) { return costCat(id).tax; }
+
+function chicagoISODate(d) {
+  const dt = d ? new Date(d) : new Date();
+  if (Number.isNaN(dt.getTime())) return '';
+  return dt.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+}
+function prettyISODate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = String(iso).split('-').map(Number);
+  if (!y || !m || !d) return String(iso);
+  const dt = new Date(Date.UTC(y, m - 1, d, 18, 0, 0));
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function addDaysISO(iso, days) {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+}
+function addMonthsISO(iso, n) {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1 + n, 1));
+  const last = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
+  const day = Math.min(d, last);
+  return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(day)}`;
+}
+function isoLte(a, b) { return String(a) <= String(b); }
+function moneyAmt(n) {
+  const x = Number(n);
+  return Number.isFinite(x) ? Math.round(x * 100) / 100 : 0;
+}
+
+function ensureCosts() {
+  if (!S.money) S.money = { locations: [], records: [], mileage: [], start: 100, profit: 0 };
+  if (!Array.isArray(S.money.costs)) S.money.costs = [];
+  if (!Array.isArray(S.money.records)) S.money.records = [];
+  if (!Array.isArray(S.money.mileage)) S.money.mileage = [];
+  S.money.costs.forEach((c) => {
+    if (!Array.isArray(c.payments)) c.payments = [];
+    if (!c.taxCategory) c.taxCategory = taxForCategory(c.category);
+    if (!c.frequency) c.frequency = 'monthly';
+  });
+}
+
+function costById(id) { return (S.money.costs || []).find((c) => c.id === id); }
+function costByVehicle(vehId) { return (S.money.costs || []).find((c) => c.vehicleId && c.vehicleId === vehId); }
+
+function costPeriods(c, through) {
+  const start = c && c.start;
+  if (!start) return [];
+  const end = c.end || '';
+  const last = through || chicagoISODate();
+  const cap = end && isoLte(end, last) ? end : last;
+  if (isoLte(cap, addDaysISO(start, -1))) return [];
+  if (c.frequency === 'once') return isoLte(start, cap) ? [start] : [];
+  const out = [];
+  let cur = start;
+  let guard = 0;
+  while (isoLte(cur, cap) && guard++ < 800) {
+    out.push(cur);
+    cur = c.frequency === 'weekly' ? addDaysISO(cur, 7) : addMonthsISO(cur, 1);
+  }
+  return out;
+}
+
+function paymentForPeriod(c, period) {
+  return (c.payments || []).find((p) => p.period === period);
+}
+
+function upsertExpenseRecord(c, pay) {
+  const recs = S.money.records || (S.money.records = []);
+  let rec = recs.find((r) => r.paymentId && r.paymentId === pay.id);
+  const paid = pay.paid == null || pay.paid === '' ? null : moneyAmt(pay.paid);
+  const expected = moneyAmt(pay.expected != null ? pay.expected : c.amount);
+  const shown = paid != null ? paid : expected;
+  const dateISO = pay.paidOn || pay.period || c.start;
+  const noteBits = [c.name, pay.note || c.note || '', paid != null && paid !== expected ? `expected ${money2(expected)}` : ''].filter(Boolean);
+  const body = {
+    kind: 'Business expense',
+    note: noteBits.join(' · '),
+    amt: -shown,
+    reason: c.taxCategory || taxForCategory(c.category),
+    date: prettyISODate(dateISO),
+    dateISO,
+    taxCategory: c.taxCategory || taxForCategory(c.category),
+    costId: c.id,
+    paymentId: pay.id,
+    expected,
+    paid,
+    expense: true,
+    source: 'user',
+  };
+  if (rec) {
+    Object.assign(rec, body);
+    if (typeof touchUser === 'function') touchUser(rec);
+  } else {
+    recs.unshift(typeof touchUser === 'function' ? touchUser(Object.assign({ id: 'rec_' + pay.id }, body)) : Object.assign({ id: 'rec_' + pay.id }, body));
+  }
+}
+
+function syncCostExpenses() {
+  ensureCosts();
+  const today = chicagoISODate();
+  (S.money.costs || []).forEach((c) => {
+    costPeriods(c, today).forEach((period) => {
+      let pay = paymentForPeriod(c, period);
+      if (!pay) {
+        pay = {
+          id: 'pay_' + (c.id || uid()) + '_' + period,
+          period,
+          expected: moneyAmt(c.amount),
+          paid: null,
+          paidOn: '',
+          note: '',
+          receipt: '',
+          auto: true,
+          source: 'user',
+          createdAt: typeof nowISO === 'function' ? nowISO() : new Date().toISOString(),
+        };
+        if (typeof touchUser === 'function') touchUser(pay);
+        c.payments.push(pay);
+      }
+      upsertExpenseRecord(c, pay);
+    });
+    if (typeof touchUser === 'function') touchUser(c);
+  });
+}
+
+function saveCost(fields, existingId) {
+  ensureCosts();
+  const amount = moneyAmt(fields.amount);
+  if (!String(fields.name || '').trim()) return { err: 'Name the cost' };
+  if (!(amount > 0)) return { err: 'Enter an amount' };
+  if (!fields.start) return { err: 'Add a start date' };
+  const category = COST_CATS.some((c) => c.id === fields.category) ? fields.category : 'other';
+  const frequency = COST_FREQ.some((c) => c.id === fields.frequency) ? fields.frequency : 'monthly';
+  let c = existingId ? costById(existingId) : null;
+  const patch = {
+    name: String(fields.name).trim(),
+    category,
+    amount,
+    frequency,
+    start: fields.start,
+    end: fields.end || '',
+    note: fields.note || '',
+    receipt: fields.receipt || '',
+    taxCategory: fields.taxCategory || taxForCategory(category),
+    vehicleId: fields.vehicleId || (c && c.vehicleId) || '',
+  };
+  if (c) {
+    if (c.amount !== amount || c.start !== patch.start || c.frequency !== frequency) {
+      (c.payments || []).forEach((p) => {
+        if (p.auto && (p.paid == null || p.paid === '') && p.period && !costPeriods(Object.assign({}, c, patch), chicagoISODate()).includes(p.period)) {
+          p._drop = true;
+        } else if (p.auto && (p.paid == null || p.paid === '')) {
+          p.expected = amount;
+        }
+      });
+      c.payments = (c.payments || []).filter((p) => !p._drop);
+      if (S.money.records) {
+        S.money.records = S.money.records.filter((r) => !(r.costId === c.id && r.paymentId && !(c.payments || []).some((p) => p.id === r.paymentId)));
+      }
+    }
+    Object.assign(c, patch);
+    if (typeof touchUser === 'function') touchUser(c);
+  } else {
+    c = (typeof touchUser === 'function' ? touchUser : (x) => x)(Object.assign({
+      id: fields.id || uid(),
+      payments: [],
+    }, patch));
+    S.money.costs.unshift(c);
+  }
+  syncCostExpenses();
+  return { cost: c };
+}
+
+function logCostPayment(costId, fields) {
+  const c = costById(costId);
+  if (!c) return { err: 'Cost not found' };
+  const period = fields.period || fields.paidOn || chicagoISODate();
+  let pay = (fields.paymentId && (c.payments || []).find((p) => p.id === fields.paymentId)) || paymentForPeriod(c, period);
+  const expected = moneyAmt(fields.expected != null && fields.expected !== '' ? fields.expected : (pay ? pay.expected : c.amount));
+  const paid = fields.paid == null || fields.paid === '' ? null : moneyAmt(fields.paid);
+  if (!pay) {
+    pay = { id: 'pay_' + c.id + '_' + period + '_' + uid(), period, auto: false, source: 'user' };
+    c.payments.push(pay);
+  }
+  pay.period = period;
+  pay.expected = expected;
+  pay.paid = paid;
+  pay.paidOn = fields.paidOn || (paid != null ? chicagoISODate() : (pay.paidOn || ''));
+  pay.note = fields.note != null ? fields.note : (pay.note || '');
+  pay.receipt = fields.receipt != null ? fields.receipt : (pay.receipt || '');
+  pay.auto = false;
+  if (typeof touchUser === 'function') { touchUser(pay); touchUser(c); }
+  upsertExpenseRecord(c, pay);
+  return { payment: pay, cost: c };
+}
+
+function deleteCost(id) {
+  const c = costById(id);
+  if (!c) return;
+  S.money.costs = S.money.costs.filter((x) => x.id !== id);
+  if (S.money.records) S.money.records = S.money.records.filter((r) => r.costId !== id);
+  (S.settings.vehicles || []).forEach((v) => { if (v.costId === id) v.costId = ''; });
+}
+
+function upsertVehicleCost(veh, fields) {
+  if (!veh) return null;
+  const amount = moneyAmt(fields && fields.amount);
+  if (!(amount > 0)) return costByVehicle(veh.id) || null;
+  const existing = costByVehicle(veh.id) || (veh.costId && costById(veh.costId));
+  const res = saveCost({
+    id: existing ? existing.id : undefined,
+    name: veh.name,
+    category: 'rental',
+    amount,
+    frequency: fields.frequency || 'once',
+    start: fields.start || chicagoISODate(),
+    end: fields.end || '',
+    note: fields.note || '',
+    receipt: fields.receipt || '',
+    vehicleId: veh.id,
+    taxCategory: taxForCategory('rental'),
+  }, existing && existing.id);
+  if (res.cost) {
+    veh.costId = res.cost.id;
+    if (typeof touchUser === 'function') touchUser(veh);
+  }
+  return res.cost || null;
+}
+
+function readVehicleCostFields() {
+  const amt = $('#vr-amt');
+  if (!amt) return null;
+  return {
+    amount: amt.value,
+    frequency: (($('[data-vr="freq"].on') || {}).dataset || {}).v || 'once',
+    start: ($('#vr-start') && $('#vr-start').value) || '',
+    end: ($('#vr-end') && $('#vr-end').value) || '',
+    note: ($('#vr-note') && $('#vr-note').value) || '',
+  };
+}
+
+function vehicleRentalCostHTML(v) {
+  const linked = v && (costByVehicle(v.id) || (v.costId && costById(v.costId)));
+  const rentalOn = !!(typeof settingsAct !== 'undefined' && settingsAct.rental) || !!(v && v.rental) || !!linked;
+  const amount = linked ? linked.amount : '';
+  const freq = linked ? linked.frequency : 'once';
+  const start = linked ? linked.start : '';
+  const end = linked ? linked.end : '';
+  const note = linked ? (linked.note || '') : '';
+  return `<div id="veh-rent-cost" style="${rentalOn ? '' : 'display:none'}">
+    <div class="lab mt8">Rental cost <span class="small muted">(optional)</span></div>
+    <div class="sh" style="margin-top:2px">Saved as a recurring cost for tax tracking. You can edit payments later under Recurring costs.</div>
+    <div class="row2 mt8"><div class="field amt-mini" style="width:auto"><span>$</span><input id="vr-amt" inputmode="decimal" placeholder="0.00" value="${amount !== '' ? esc(String(amount)) : ''}"></div>
+      <div class="chips" style="align-self:center">${COST_FREQ.map((f) => `<button type="button" class="chip ${freq === f.id ? 'on' : ''}" data-vr="freq" data-v="${f.id}">${esc(f.label)}</button>`).join('')}</div></div>
+    <div class="row2 mt8"><div class="field"><span class="small muted">From</span><input id="vr-start" type="date" value="${esc(start)}"></div>
+      <div class="field"><span class="small muted">To</span><input id="vr-end" type="date" value="${esc(end)}"></div></div>
+    <div class="field mt8"><input id="vr-note" placeholder="Note (optional)" value="${esc(note)}"></div>
+  </div>`;
+}
+
+function bindVehicleCostFields(root) {
+  $$('[data-vr="freq"]', root || document).forEach((b) => {
+    b.onclick = () => { $$('[data-vr="freq"]', root || document).forEach((x) => x.classList.toggle('on', x === b)); };
+  });
+}
+
+function expenseRows() {
+  ensureCosts();
+  const rows = [];
+  (S.money.costs || []).forEach((c) => {
+    (c.payments || []).forEach((p) => {
+      const expected = moneyAmt(p.expected != null ? p.expected : c.amount);
+      const paid = p.paid == null || p.paid === '' ? null : moneyAmt(p.paid);
+      rows.push({
+        date: p.paidOn || p.period || c.start,
+        name: c.name,
+        category: costCat(c.category).label,
+        taxCategory: c.taxCategory || taxForCategory(c.category),
+        type: 'Recurring cost',
+        frequency: costFreq(c.frequency).label,
+        expected,
+        actual: paid,
+        paid: paid != null,
+        note: p.note || c.note || '',
+        receipt: p.receipt || c.receipt || '',
+        period: p.period,
+        costId: c.id,
+        paymentId: p.id,
+      });
+    });
+  });
+  (S.money.mileage || []).forEach((m) => {
+    const date = m.dateISO || '';
+    const labelDate = date || m.date || '';
+    if (Number(m.fuel) > 0) {
+      rows.push({
+        date: date || labelDate, name: (m.what || 'Trip') + ' · fuel', category: 'Mileage',
+        taxCategory: TAX_FUEL, type: 'Mileage fuel', frequency: '', expected: moneyAmt(m.fuel),
+        actual: moneyAmt(m.fuel), paid: true, note: (m.vehicles || []).join(', '), receipt: '', period: '', mileageId: m.id,
+      });
+    }
+    if (Number(m.rental) > 0) {
+      rows.push({
+        date: date || labelDate, name: (m.what || 'Trip') + ' · rental', category: 'Vehicle rental',
+        taxCategory: TAX_MILE_RENTAL, type: 'Mileage rental', frequency: '', expected: moneyAmt(m.rental),
+        actual: moneyAmt(m.rental), paid: true, note: (m.vehicles || []).join(', '), receipt: '', period: '', mileageId: m.id,
+      });
+    }
+  });
+  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.name).localeCompare(String(b.name)));
+  return rows;
+}
+
+function expenseTotals() {
+  const today = chicagoISODate();
+  const year = today.slice(0, 4);
+  const month = today.slice(0, 7);
+  const inYear = (d) => String(d || '').startsWith(year) || (!/^\d{4}-/.test(String(d || '')) && year === String(new Date().getFullYear()));
+  const inMonth = (d) => String(d || '').startsWith(month);
+  const rows = expenseRows();
+  const sum = (list, key) => Math.round(list.reduce((a, r) => a + moneyAmt(r[key] == null ? 0 : r[key]), 0) * 100) / 100;
+  const ytd = rows.filter((r) => inYear(r.date));
+  const mon = rows.filter((r) => inMonth(r.date) || (!/^\d{4}-/.test(String(r.date || '')) && inMonth(today)));
+  const byCat = {};
+  ytd.forEach((r) => {
+    const k = r.taxCategory || 'Other';
+    byCat[k] = byCat[k] || { expected: 0, paid: 0 };
+    byCat[k].expected = moneyAmt(byCat[k].expected + r.expected);
+    if (r.actual != null) byCat[k].paid = moneyAmt(byCat[k].paid + r.actual);
+  });
+  return {
+    monthExpected: sum(mon, 'expected'),
+    monthPaid: sum(mon.filter((r) => r.actual != null), 'actual'),
+    ytdExpected: sum(ytd, 'expected'),
+    ytdPaid: sum(ytd.filter((r) => r.actual != null), 'actual'),
+    due: moneyAmt(sum(rows.filter((r) => r.actual == null && isoLte(r.date, today)), 'expected')),
+    byCat,
+    year,
+    month,
+  };
+}
+
+function csvEscape(v) {
+  const s = v == null ? '' : String(v);
+  if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function exportExpensesCSV() {
+  const rows = expenseRows();
+  const headers = ['Date', 'Name', 'Category', 'Tax category', 'Type', 'Frequency', 'Expected', 'Actual', 'Difference', 'Paid', 'Note', 'Receipt', 'Period'];
+  const lines = [headers.join(',')];
+  rows.forEach((r) => {
+    const actual = r.actual == null ? '' : r.actual.toFixed(2);
+    const expected = r.expected == null ? '' : Number(r.expected).toFixed(2);
+    const diff = r.actual == null ? '' : (moneyAmt(r.actual) - moneyAmt(r.expected)).toFixed(2);
+    lines.push([r.date, r.name, r.category, r.taxCategory, r.type, r.frequency, expected, actual, diff, r.paid ? 'yes' : 'no', r.note, r.receipt, r.period].map(csvEscape).join(','));
+  });
+  const csv = lines.join('\n') + '\n';
+  const name = 'paperflip-expenses-' + chicagoISODate() + '.csv';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Downloaded ' + name);
+  } catch (e) { toast('Could not download the CSV'); }
+  return { name, csv };
+}
+
+function costsSummaryHTML() {
+  ensureCosts();
+  syncCostExpenses();
+  const t = expenseTotals();
+  const n = (S.money.costs || []).length;
+  return `<div class="cardbox" id="costs-summary" style="margin-top:12px">
+    <div class="mh"><span class="k">Recurring costs &amp; expenses</span><span class="note">${n ? n + ' cost' + (n === 1 ? '' : 's') : 'For taxes'}</span></div>
+    <div class="statrow" style="margin-top:8px">
+      <div class="stat"><div class="k"><span>This month</span></div><div class="n">${money2(t.monthPaid)}</div><div class="s">paid · ${money2(t.monthExpected)} expected</div></div>
+      <div class="stat"><div class="k"><span>${t.year} total</span></div><div class="n">${money2(t.ytdPaid)}</div><div class="s">paid · ${t.due ? money2(t.due) + ' due' : 'year to date'}</div></div>
+    </div>
+    <div class="sh mt8">Storage, vehicle rentals, and other costs are logged as business expenses with a tax category. They are not taken out of your flipping budget automatically.</div>
+    <button class="btn sec mt8" data-act="opencosts">Open costs</button>
+  </div>`;
+}
+
+function paymentStatus(c, p) {
+  if (p && p.paid != null && p.paid !== '') {
+    const exp = moneyAmt(p.expected != null ? p.expected : c.amount);
+    if (moneyAmt(p.paid) === exp) return 'Paid';
+    return 'Paid ' + money2(p.paid) + ' · expected ' + money2(exp);
+  }
+  if (p && isoLte(p.period, chicagoISODate())) return 'Due · expected ' + money2(p.expected != null ? p.expected : c.amount);
+  return 'Upcoming';
+}
+
+function openCostsPage() {
+  ensureCosts();
+  syncCostExpenses();
+  const t = expenseTotals();
+  const cats = Object.entries(t.byCat);
+  const list = (S.money.costs || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const rows = expenseRows().slice(0, 12);
+  const body = `<div class="page costs-page"><div class="safe-top"></div>
+    <div class="pghdr"><button class="back" data-cost="back">‹</button><div class="tt"><b>Recurring costs</b><span>Business expenses for your tax records</span></div></div>
+    <div class="scroll" style="padding:12px 16px 28px">
+      <div class="statrow">
+        <div class="stat"><div class="k"><span>This month paid</span></div><div class="n">${money2(t.monthPaid)}</div><div class="s">${money2(t.monthExpected)} expected</div></div>
+        <div class="stat"><div class="k"><span>${t.year} paid</span></div><div class="n">${money2(t.ytdPaid)}</div><div class="s">${t.due ? money2(t.due) + ' still due' : money2(t.ytdExpected) + ' expected'}</div></div>
+      </div>
+      ${cats.length ? `<div class="cardbox mt12"><div class="mh"><span class="k">By tax category · ${t.year}</span></div><div class="hist mt8">${cats.map(([k, v]) => `<div class="hr"><div>${esc(k)}<small>${money2(v.expected)} expected</small></div><b>${money2(v.paid)}</b></div>`).join('')}</div></div>` : ''}
+      <div class="mh mt12"><span class="k">Your costs</span><button class="chip" data-cost="add">＋ Add</button></div>
+      <div class="sh">Each period is auto-logged as a business expense. Log what you actually paid if it differs.</div>
+      ${list.map((c) => {
+        const last = (c.payments || []).slice().sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
+        const next = costPeriods(c, addMonthsISO(chicagoISODate(), 14)).find((p) => !isoLte(p, chicagoISODate()) || (c.frequency === 'once' && !last));
+        const st = last ? paymentStatus(c, last) : (c.frequency === 'once' ? 'One-time' : 'Starts ' + prettyISODate(c.start));
+        const when = [costFreq(c.frequency).label, prettyISODate(c.start) + (c.end ? ' – ' + prettyISODate(c.end) : '')].join(' · ');
+        return `<div class="cost-row" data-cost="edit" data-id="${esc(c.id)}">
+          <div class="what"><div class="a">${esc(c.name)}</div><div class="b">${esc(costCat(c.category).label)} · ${esc(when)}</div>
+            <div class="b">${esc(st)}${next && c.frequency !== 'once' ? ' · next ' + prettyISODate(next) : ''}</div></div>
+          <div class="nums"><div class="mi2">${money2(c.amount)}</div><div class="fuel">${esc(c.taxCategory || taxForCategory(c.category))}</div></div>
+        </div>`;
+      }).join('') || '<div class="muted small mt8">No recurring costs yet. Add storage, a vehicle rental, or another expense.</div>'}
+      <div class="mh mt12"><span class="k">Logged expenses</span><button class="chip" data-cost="csv">Export CSV</button></div>
+      <div class="hist">${rows.map((r) => `<div class="hr"><div>${esc(r.name)}<small>${esc(prettyISODate(r.date) || r.date)} · ${esc(r.taxCategory)}${r.paid ? (r.actual != null && r.actual !== r.expected ? ' · paid ' + money2(r.actual) : ' · paid') : ' · expected ' + money2(r.expected)}</small></div><b>${money2(r.actual != null ? r.actual : r.expected)}</b></div>`).join('') || '<div class="muted small">Nothing logged yet.</div>'}</div>
+    </div>
+  </div>`;
+  const page = $('#page');
+  if (page) page.innerHTML = body;
+}
+
+function costFormSheet(id) {
+  const c = id ? costById(id) : null;
+  const freq = (c && c.frequency) || 'monthly';
+  const cat = (c && c.category) || 'storage';
+  const pays = ((c && c.payments) || []).slice().sort((a, b) => String(b.period).localeCompare(String(a.period)));
+  openSheet(`<div class="sh-t">${c ? 'Edit cost' : 'Add a recurring cost'}</div>
+    <div class="sh-s">Logged as a business expense for taxes. Not taken out of your budget unless you record that separately.</div>
+    <div class="lab">Name</div><div class="field"><input id="c-name" placeholder="e.g. Storage Star unit 2110" value="${esc((c && c.name) || '')}"></div>
+    <div class="lab mt8">Category</div>
+    <div class="chips">${COST_CATS.map((x) => `<button type="button" class="chip ${cat === x.id ? 'on' : ''}" data-cf="cat" data-v="${x.id}">${esc(x.label)}</button>`).join('')}</div>
+    <div class="lab mt8">Amount</div>
+    <div class="field amt-mini" style="width:auto;max-width:200px"><span>$</span><input id="c-amt" inputmode="decimal" placeholder="0.00" value="${c ? esc(String(c.amount)) : ''}"></div>
+    <div class="lab mt8">Frequency</div>
+    <div class="chips">${COST_FREQ.map((x) => `<button type="button" class="chip ${freq === x.id ? 'on' : ''}" data-cf="freq" data-v="${x.id}">${esc(x.label)}</button>`).join('')}</div>
+    <div class="row2 mt8"><div class="field"><span class="small muted">Start</span><input id="c-start" type="date" value="${esc((c && c.start) || chicagoISODate())}"></div>
+      <div class="field"><span class="small muted">End (optional)</span><input id="c-end" type="date" value="${esc((c && c.end) || '')}"></div></div>
+    <div class="lab mt8">Note or receipt link</div>
+    <div class="field"><input id="c-note" placeholder="Note (optional)" value="${esc((c && c.note) || '')}"></div>
+    <div class="field mt8"><input id="c-receipt" placeholder="Receipt link (optional)" value="${esc((c && c.receipt) || '')}"></div>
+    ${c && pays.length ? `<div class="lab mt12">Payments</div><div class="hist">${pays.map((p) => `<div class="hr"><div>${esc(prettyISODate(p.period))}<small>${esc(paymentStatus(c, p))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><button type="button" class="chip" data-cf="pay" data-pid="${esc(p.id)}">${p.paid != null && p.paid !== '' ? 'Edit' : 'Log paid'}</button></div>`).join('')}</div>
+      <button class="btn sec mt8" data-cf="paynew">Log a payment</button>` : (c ? '<button class="btn sec mt8" data-cf="paynew">Log a payment</button>' : '')}
+    <button class="btn mt8" id="c-save">${c ? 'Save cost' : 'Add cost'}</button>
+    ${c ? '<button class="btn sec mt8" id="c-del" style="color:var(--bad)">Delete cost</button>' : ''}`);
+  const pick = (key) => {
+    $$('#overlay [data-cf="' + key + '"]').forEach((b) => b.onclick = () => {
+      if (b.dataset.cf === 'pay' || b.dataset.cf === 'paynew') return;
+      $$('#overlay [data-cf="' + key + '"]').forEach((x) => x.classList.toggle('on', x === b));
+    });
+  };
+  pick('cat'); pick('freq');
+  $$('#overlay [data-cf="pay"]').forEach((b) => b.onclick = () => paymentSheet(id, b.dataset.pid));
+  const pn = $('[data-cf="paynew"]'); if (pn) pn.onclick = () => paymentSheet(id, null);
+  $('#c-save').onclick = () => {
+    const res = saveCost({
+      name: $('#c-name').value,
+      category: (($('#overlay [data-cf="cat"].on') || {}).dataset || {}).v || 'other',
+      amount: $('#c-amt').value,
+      frequency: (($('#overlay [data-cf="freq"].on') || {}).dataset || {}).v || 'monthly',
+      start: $('#c-start').value,
+      end: $('#c-end').value,
+      note: $('#c-note').value,
+      receipt: $('#c-receipt').value,
+    }, id);
+    if (res.err) return toast(res.err);
+    save(); closeOverlay(true); openCostsPage(); toast(id ? 'Cost saved' : 'Cost added · periods will be logged automatically');
+  };
+  const del = $('#c-del');
+  if (del) del.onclick = () => {
+    deleteCost(id);
+    save(); closeOverlay(true); openCostsPage(); toast('Cost removed');
+  };
+}
+
+function paymentSheet(costId, paymentId) {
+  const c = costById(costId); if (!c) return;
+  const p = paymentId && (c.payments || []).find((x) => x.id === paymentId);
+  const expected = p ? p.expected : c.amount;
+  const paid = p && p.paid != null && p.paid !== '' ? p.paid : expected;
+  openSheet(`<div class="sh-t">Log a payment</div>
+    <div class="sh-s">${esc(c.name)} · expected ${money2(expected)} · ${esc(c.taxCategory || taxForCategory(c.category))}</div>
+    <div class="lab">Date paid</div>
+    <div class="field"><input id="p-on" type="date" value="${esc((p && (p.paidOn || p.period)) || chicagoISODate())}"></div>
+    <div class="lab mt8">Amount actually paid</div>
+    <div class="field amt-mini" style="width:auto;max-width:200px"><span>$</span><input id="p-amt" inputmode="decimal" value="${esc(String(paid))}"></div>
+    <div class="lab mt8">Note or receipt link</div>
+    <div class="field"><input id="p-note" placeholder="Note (optional)" value="${esc((p && p.note) || '')}"></div>
+    <div class="field mt8"><input id="p-receipt" placeholder="Receipt link (optional)" value="${esc((p && p.receipt) || '')}"></div>
+    <button class="btn mt8" id="p-save">Save payment</button>`);
+  $('#p-save').onclick = () => {
+    const res = logCostPayment(costId, {
+      paymentId: p ? p.id : '',
+      period: (p && p.period) || $('#p-on').value,
+      expected,
+      paid: $('#p-amt').value,
+      paidOn: $('#p-on').value,
+      note: $('#p-note').value,
+      receipt: $('#p-receipt').value,
+    });
+    if (res.err) return toast(res.err);
+    save(); closeOverlay(true); openCostsPage(); toast('Payment saved');
+  };
+}
+
+function costsAct(act, el) {
+  if (act === 'opencosts') { openCostsPage(); return true; }
+  if (act === 'addcost') { openCostsPage(); costFormSheet(null); return true; }
+  if (act === 'exportcosts') { exportExpensesCSV(); return true; }
+  return false;
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-cost]');
+  if (!el) return;
+  const a = el.dataset.cost;
+  if (a === 'back') { const p = $('#page'); if (p) p.innerHTML = ''; if (typeof render === 'function') render(); return; }
+  if (a === 'add') { costFormSheet(null); return; }
+  if (a === 'edit') { costFormSheet(el.dataset.id); return; }
+  if (a === 'csv') { exportExpensesCSV(); }
+});
+
+function seedThomasCosts() {
+  if (typeof CUR_USER === 'undefined' || CUR_USER !== 'thomas') return;
+  if (typeof isReal === 'function' && !isReal()) return;
+  ensureCosts();
+  if (S.money.thomasCostsSeeded === 'v1') return;
+  const already = (id) => (S.money.costs || []).some((c) => c.id === id);
+  if (already('cost_thomas_storage_star_movein') && already('cost_thomas_storage_star_monthly') && already('cost_thomas_fox_versa')) {
+    S.money.thomasCostsSeeded = 'v1';
+    return;
+  }
+  const stamp = (obj, t) => (typeof touchUser === 'function' ? touchUser(Object.assign({ createdAt: t, updatedAt: t, source: 'user' }, obj)) : Object.assign({ createdAt: t, updatedAt: t, source: 'user' }, obj));
+  const t1 = '2026-11-28T18:00:00.000Z';
+  const t0 = '2026-11-27T18:00:00.000Z';
+
+  if (!already('cost_thomas_storage_star_movein')) {
+    const pay = stamp({
+      id: 'pay_thomas_storage_star_movein',
+      period: '2026-11-28',
+      expected: 45.03,
+      paid: 45.03,
+      paidOn: '2026-11-28',
+      note: 'Move-in: $23 rent + $29.03 fees + $15 insurance - $22 discount',
+      receipt: '',
+      auto: false,
+    }, t1);
+    const cost = stamp({
+      id: 'cost_thomas_storage_star_movein',
+      name: 'Storage Star Forest Ln unit 2110',
+      category: 'storage',
+      amount: 45.03,
+      frequency: 'once',
+      start: '2026-11-28',
+      end: '2026-11-28',
+      note: 'Move-in: $23 rent + $29.03 fees + $15 insurance - $22 discount',
+      receipt: '',
+      taxCategory: taxForCategory('storage'),
+      payments: [pay],
+    }, t1);
+    S.money.costs.push(cost);
+  }
+
+  if (!already('cost_thomas_storage_star_monthly')) {
+    S.money.costs.push(stamp({
+      id: 'cost_thomas_storage_star_monthly',
+      name: 'Storage Star Forest Ln unit 2110',
+      category: 'storage',
+      amount: 38,
+      frequency: 'monthly',
+      start: '2026-12-28',
+      end: '',
+      note: 'Monthly storage after move-in',
+      receipt: '',
+      taxCategory: taxForCategory('storage'),
+      payments: [],
+    }, t1));
+  }
+
+  const vehs = S.settings.vehicles || (S.settings.vehicles = []);
+  let versa = vehs.find((v) => v.id === 'veh_thomas_fox_versa') || vehs.find((v) => /versa/i.test(v.name || '') && v.rental);
+  if (!versa) {
+    versa = stamp({
+      id: 'veh_thomas_fox_versa',
+      name: 'Fox Rent A Car Nissan Versa',
+      mpg: 32,
+      rental: true,
+      costId: 'cost_thomas_fox_versa',
+    }, t0);
+    vehs.push(versa);
+  } else if (!versa.costId) {
+    versa.costId = 'cost_thomas_fox_versa';
+    if (typeof touchUser === 'function') touchUser(versa);
+  }
+
+  if (!already('cost_thomas_fox_versa')) {
+    S.money.costs.push(stamp({
+      id: 'cost_thomas_fox_versa',
+      name: 'Fox Rent A Car Nissan Versa',
+      category: 'rental',
+      amount: 248.93,
+      frequency: 'once',
+      start: '2026-11-27',
+      end: '2026-12-04',
+      note: 'One-time rental, Nov 27 to Dec 4, 2026',
+      receipt: '',
+      taxCategory: taxForCategory('rental'),
+      vehicleId: versa.id,
+      payments: [],
+    }, t0));
+  }
+
+  S.money.thomasCostsSeeded = 'v1';
+  syncCostExpenses();
 }
 </script>
 <script>'use strict';
@@ -4150,7 +4839,12 @@ function settingsView() {
 
     <div class="sblock" id="money-settings"><div class="lh"><span class="k">Money</span></div>
       <div class="sh">Not asked during setup — early days are for building the budget. Default is 70% reinvest / 30% take-home until you change it. A saved value carries over.</div>
-      ${splitEditorHTML('st')}</div>
+      ${splitEditorHTML('st')}
+      <div class="lab mt12">Recurring costs</div>
+      <div class="sh">Storage, vehicle rentals, and other costs are logged as business expenses with a tax category, so tax time is easier. They are not taken out of your flipping budget automatically.</div>
+      <button class="btn sec mt8" data-act="opencosts">Open costs</button>
+      <button class="btn sec mt8" data-act="addcost">＋ Add a cost</button>
+      <button class="btn sec mt8" data-act="exportcosts">Export expenses (CSV)</button></div>
 
     <div class="sblock"><div class="lh"><span class="k">Niches</span></div><div class="sh">What bots look for</div>
       <div class="chips mt8">${Object.entries(s.niches).map(([k, v]) => `<button class="chip ${v ? 'on' : ''}" data-act="niche" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
@@ -4173,6 +4867,7 @@ function settingsView() {
       </div>
       <div class="row2 mt8"><div class="field"><input id="vn" placeholder="Name, e.g. Rental car" value="${esc((settingsAct.editId && (s.vehicles.find((v) => v.id === settingsAct.editId) || {}).name) || '')}"></div><div class="field"><input id="vm" inputmode="decimal" placeholder="mpg" value="${settingsAct.editId && (s.vehicles.find((v) => v.id === settingsAct.editId) || {}).mpg != null ? esc(String((s.vehicles.find((v) => v.id === settingsAct.editId) || {}).mpg)) : ''}"></div></div>
       ${cargoFieldsHTML('', settingsAct.editId ? s.vehicles.find((v) => v.id === settingsAct.editId) : null)}
+      ${typeof vehicleRentalCostHTML === 'function' ? vehicleRentalCostHTML(settingsAct.editId ? s.vehicles.find((v) => v.id === settingsAct.editId) : null) : ''}
       ${settingsAct.editId ? `<button class="addrow" data-act="addveh">Save vehicle</button><button class="addrow" data-act="canceleditveh" style="border-style:solid">Cancel</button>` : `<button class="addrow" data-act="addveh">＋ Add vehicle</button>`}</div>
 
     <div class="sblock"><div class="lh"><span class="k">${isReal() ? 'Your data' : 'Demo mode'}</span></div>
@@ -4206,6 +4901,7 @@ function bindSettings() {
   if (imp) imp.onchange = () => { const f = imp.files && imp.files[0]; imp.value = ''; if (f) importProfileFile(f); };
   if (typeof bindSplitSlider === 'function') bindSplitSlider(document.querySelector('.settings'));
   bindStorageFields(document.querySelector('.settings'));
+  if (typeof bindVehicleCostFields === 'function') bindVehicleCostFields(document.querySelector('.settings'));
   const o = $('#vk-owned'), r = $('#vk-rental');
   if (o && r) { o.classList.toggle('on', !settingsAct.rental); r.classList.toggle('on', !!settingsAct.rental); }
 }
@@ -4270,6 +4966,7 @@ function settingsAct(act, el) {
       const o = $('#vk-owned'), r = $('#vk-rental');
       if (o) o.classList.toggle('on', !rental);
       if (r) r.classList.toggle('on', rental);
+      const box = $('#veh-rent-cost'); if (box) box.style.display = rental ? '' : 'none';
       return true;
     }
     case 'focusseek': { const i = $('#seekin'); if (i) i.focus(); return true; }
@@ -4277,18 +4974,21 @@ function settingsAct(act, el) {
       const n = $('#vn').value.trim(); if (!n) { toast('Name the vehicle'); return true; }
       const rental = !!settingsAct.rental || ($('#vr') && $('#vr').classList.contains('on'));
       const cargo = readCargoInputs('');
+      const rentCost = typeof readVehicleCostFields === 'function' ? readVehicleCostFields() : null;
       if (settingsAct.editId) {
         const veh = s.vehicles.find((v) => v.id === settingsAct.editId);
         if (veh) {
           veh.name = n; veh.mpg = Number($('#vm').value) || 30; veh.rental = rental;
           veh.cargoD = cargo.cargoD; veh.cargoW = cargo.cargoW; veh.cargoH = cargo.cargoH;
           touchUser(veh);
+          if (rental && rentCost && typeof upsertVehicleCost === 'function') upsertVehicleCost(veh, rentCost);
         }
         settingsAct.editId = null;
       } else {
         const rec = touchUser({ name: n, mpg: Number($('#vm').value) || 30, rental, cargoD: cargo.cargoD, cargoW: cargo.cargoW, cargoH: cargo.cargoH });
         s.vehicles.push(rec);
         if (!s.activeVehicleId) s.activeVehicleId = rec.id;
+        if (rental && rentCost && typeof upsertVehicleCost === 'function') upsertVehicleCost(rec, rentCost);
       }
       settingsAct.rental = false; break;
     }
@@ -4439,7 +5139,7 @@ const TOUR_STEPS = [
   { tab: 'deals', sel: '#deck', title: 'How to swipe a card', body: 'Swipe right to start a conversation (or send the price you set). Swipe left to skip. Swipe up to offer the full asking price. You will see this tip once on the deck; you can always swipe or use the buttons underneath.' },
   { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
   { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble yourself, drag to arrange, and open a notes chat from any bubble.' },
-  { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — you will be asked why, so your profit history stays honest. Mileage entries show the vehicle you used. The reinvest vs take-home split lives in Settings › Money.' },
+  { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — you will be asked why, so your profit history stays honest. Mileage entries show the vehicle you used. Recurring costs (storage, vehicle rentals, and other expenses) are tracked here and in Settings › Money, with a tax category and a CSV export. The reinvest vs take-home split lives in Settings › Money.' },
   { tab: 'settings', sel: '#home-storage, .settings', title: 'Settings, home, and your wishlist', body: 'Home base and storage, cargo capacity, radius, niches, vehicles, and the reinvest vs take-home split (under Money) all live here. Measure a vehicle\'s cargo space (depth, width, height in inches) or a storage unit (feet; height can be blank) — iPhone\'s Measure app works. When you accept a meetup, I use home and storage to estimate the drive and log miles and gas. Deal cards show whether an item fits the active vehicle. Size-unknown items stay visible. Use the ＋ on Wishlist / Seeking to add a goal anytime. You can replay this walkthrough from the bottom of Settings.' },
 ];
 
@@ -4673,6 +5373,7 @@ function handleAct(act, el) {
     default:
       if (typeof tourAct === 'function' && tourAct(act, el)) return;
       if (bridgeAct(act, el)) return;
+      if (typeof costsAct === 'function' && costsAct(act, el)) return;
       if (settingsAct(act, el)) return;
       return;
   }
@@ -4751,6 +5452,9 @@ setInterval(simTick, 1000);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 (async function bootPaperflip() {
   if (typeof initApiBase === 'function') await initApiBase();
+  if (typeof ensureCosts === 'function') ensureCosts();
+  if (typeof seedThomasCosts === 'function') seedThomasCosts();
+  if (typeof syncCostExpenses === 'function') syncCostExpenses();
   render();
   if (typeof maybeStartTour === 'function') maybeStartTour();
   if (S.setupDone && S.botsActive && !S.settings.availabilitySet && S.lastDaily !== todayKey()) setTimeout(() => availPrompt(null), 900);
