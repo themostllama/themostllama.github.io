@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <title>Paperflip</title>
-<!-- playtest build 14 -->
+<!-- playtest build 15 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -789,8 +789,150 @@ function dimsFromAnything(obj) {
     const t = tripleFrom(x, { d: ['depth', 'depthIn', 'd', 'length', 'l'], w: ['width', 'widthIn', 'w'], h: ['height', 'heightIn', 'h'] });
     return (t && !t.incomplete && t.depth && t.width && t.height) ? { depth: t.depth, width: t.width, height: t.height } : null;
   };
-  return tryOne(obj.dimsIn) || tryOne(obj.dimensions_in) || tryOne(obj.dimensionsIn) || tryOne(obj.size_in) || tryOne(obj.sizeIn)
+  const exact = tryOne(obj.dimsIn) || tryOne(obj.dimensions_in) || tryOne(obj.dimensionsIn) || tryOne(obj.size_in) || tryOne(obj.sizeIn)
     || tryOne(obj.dims) || tryOne(obj.dimensions) || tryOne(obj.item_size_in) || tryOne(obj.itemSizeIn) || tryOne(obj);
+  if (exact) return exact;
+  const rec = typeof itemSizeRecord === 'function' ? itemSizeRecord(obj) : null;
+  return (rec && rec.dimensions_in) || null;
+}
+
+const ITEM_SIZE_PRESETS = {
+  small:  { id: 'small',  label: 'Small',  depth: 12, width: 12, height: 12, hint: 'Up to about 12×12×12 in' },
+  medium: { id: 'medium', label: 'Medium', depth: 24, width: 24, height: 24, hint: 'Up to about 24×24×24 in' },
+  large:  { id: 'large',  label: 'Large',  depth: 48, width: 36, height: 36, hint: 'Up to about 48×36×36 in' },
+  custom: { id: 'custom', label: 'Custom', depth: null, width: null, height: null, hint: 'Enter depth, width, and height in inches' },
+};
+function sizePresetOf(obj) {
+  if (!obj) return '';
+  const raw = obj.sizePreset || obj.size_preset || obj.itemSize || obj.item_size || '';
+  const p = String(raw).trim().toLowerCase();
+  return ITEM_SIZE_PRESETS[p] ? p : '';
+}
+function presetDims(preset) {
+  const d = ITEM_SIZE_PRESETS[preset];
+  if (!d || !(d.depth && d.width && d.height)) return null;
+  return { depth: d.depth, width: d.width, height: d.height };
+}
+function itemSizeRecord(obj) {
+  if (!obj) return null;
+  const tryOne = (x) => {
+    if (!x) return null;
+    const t = tripleFrom(x, { d: ['depth', 'depthIn', 'd', 'length', 'l'], w: ['width', 'widthIn', 'w'], h: ['height', 'heightIn', 'h'] });
+    return (t && !t.incomplete && t.depth && t.width && t.height) ? { depth: t.depth, width: t.width, height: t.height } : null;
+  };
+  const exact = tryOne(obj.dimsIn) || tryOne(obj.dimensions_in) || tryOne(obj.dimensionsIn) || tryOne(obj.size_in) || tryOne(obj.sizeIn)
+    || tryOne(obj.dims) || tryOne(obj.dimensions) || tryOne(obj.item_size_in) || tryOne(obj.itemSizeIn) || tryOne(obj);
+  const preset = sizePresetOf(obj) || (exact ? 'custom' : '');
+  if (!preset) return null;
+  if (preset === 'custom') {
+    return { sizePreset: 'custom', dimensions_in: exact || null, dimensions_estimated: !!(obj.dimsEstimated || obj.dimensions_estimated || obj.size_estimated) };
+  }
+  const flagged = obj.dimsEstimated || obj.dimensions_estimated || obj.size_estimated;
+  return {
+    sizePreset: preset,
+    dimensions_in: exact || presetDims(preset),
+    dimensions_estimated: exact ? !!flagged : true,
+  };
+}
+function itemSizeFieldsFrom(obj) {
+  const rec = itemSizeRecord(obj);
+  if (!rec || !rec.sizePreset) return {};
+  return {
+    sizePreset: rec.sizePreset,
+    dimensions_in: rec.dimensions_in || null,
+    dimensions_estimated: !!rec.dimensions_estimated,
+  };
+}
+function applyItemSize(target, rec) {
+  if (!target) return target;
+  if (!rec || !rec.sizePreset) {
+    return target;
+  }
+  target.sizePreset = rec.sizePreset;
+  target.dimensions_in = rec.dimensions_in || null;
+  target.dimsIn = rec.dimensions_in ? [rec.dimensions_in.depth, rec.dimensions_in.width, rec.dimensions_in.height] : null;
+  target.dimensions_estimated = !!rec.dimensions_estimated;
+  target.dimsEstimated = !!rec.dimensions_estimated;
+  return target;
+}
+function itemSizeLabel(obj) {
+  const rec = itemSizeRecord(obj);
+  if (!rec || !rec.sizePreset) return '';
+  const pre = ITEM_SIZE_PRESETS[rec.sizePreset];
+  const dim = rec.dimensions_in ? fmtTriple(rec.dimensions_in.depth, rec.dimensions_in.width, rec.dimensions_in.height, 'in') : '';
+  const name = pre ? pre.label : rec.sizePreset;
+  return dim ? (name + ' · ' + dim + (rec.dimensions_estimated ? ' (est.)' : '')) : name;
+}
+function itemSizeFieldsHTML(prefix, rec, vals) {
+  const p = prefix || '';
+  rec = rec || {};
+  vals = vals || {};
+  const selected = vals.sizePreset != null ? vals.sizePreset : (rec.sizePreset || '');
+  const isCustom = selected === 'custom';
+  const hint = (selected && ITEM_SIZE_PRESETS[selected]) ? ITEM_SIZE_PRESETS[selected].hint : 'Used to check whether it fits your vehicle. Custom lets you type exact inches.';
+  const dim = rec.dimensions_in || {};
+  const val = (key, fallback) => {
+    if (vals[key] != null) return esc(String(vals[key]));
+    if (isCustom && rec.sizePreset === 'custom' && fallback != null && fallback !== '') return esc(String(fallback));
+    return '';
+  };
+  return `
+    <div class="lab mt8">Item size</div>
+    <div class="chips mt8">${['small', 'medium', 'large', 'custom'].map((id) => `<button type="button" class="chip ${selected === id ? 'on' : ''}" data-isize="${esc(p)}" data-v="${id}">${esc(ITEM_SIZE_PRESETS[id].label)}</button>`).join('')}</div>
+    <div class="small muted mt8" id="${p}size-hint">${esc(hint)}</div>
+    <div id="${p}size-custom" class="row3 mt8" style="${isCustom ? '' : 'display:none'}">
+      <div class="field"><input id="${p}sd" inputmode="decimal" placeholder="Depth" value="${val('sd', dim.depth)}"><span class="small muted">in</span></div>
+      <div class="field"><input id="${p}sw" inputmode="decimal" placeholder="Width" value="${val('sw', dim.width)}"><span class="small muted">in</span></div>
+      <div class="field"><input id="${p}sh" inputmode="decimal" placeholder="Height" value="${val('sh', dim.height)}"><span class="small muted">in</span></div>
+    </div>`;
+}
+function bindItemSizeFields(prefix, vals) {
+  const p = prefix || '';
+  const hint = $('#' + p + 'size-hint');
+  const box = $('#' + p + 'size-custom');
+  const apply = (preset) => {
+    if (vals) vals.sizePreset = preset;
+    $$('[data-isize="' + p + '"]').forEach((b) => b.classList.toggle('on', b.dataset.v === preset));
+    if (hint) hint.textContent = (preset && ITEM_SIZE_PRESETS[preset]) ? ITEM_SIZE_PRESETS[preset].hint : 'Used to check whether it fits your vehicle. Custom lets you type exact inches.';
+    if (box) box.style.display = preset === 'custom' ? '' : 'none';
+    if (preset === 'custom' && vals && !vals._customKept) {
+      ['sd', 'sw', 'sh'].forEach((k) => {
+        const el = $('#' + p + k);
+        if (el && (vals[k] == null || vals[k] === '')) el.value = '';
+      });
+    }
+  };
+  $$('[data-isize="' + p + '"]').forEach((b) => {
+    b.onclick = () => {
+      const already = b.classList.contains('on');
+      const next = already ? '' : b.dataset.v;
+      if (vals && next !== 'custom') { vals.sd = ''; vals.sw = ''; vals.sh = ''; vals._customKept = false; }
+      apply(next);
+    };
+  });
+  ['sd', 'sw', 'sh'].forEach((k) => {
+    const el = $('#' + p + k);
+    if (!el) return;
+    el.oninput = () => { if (vals) { vals[k] = el.value; vals._customKept = true; } };
+  });
+}
+function readItemSizeFields(prefix, vals) {
+  const p = prefix || '';
+  const on = $('[data-isize="' + p + '"].on');
+  const preset = (on && on.dataset.v) || (vals && vals.sizePreset) || '';
+  if (!preset) return { rec: null };
+  if (preset === 'custom') {
+    const num = (id, key) => {
+      const el = $('#' + id);
+      const raw = el ? el.value : (vals && vals[key]) || '';
+      return posNum(String(raw || '').replace(/[^0-9.]/g, ''));
+    };
+    const depth = num(p + 'sd', 'sd'), width = num(p + 'sw', 'sw'), height = num(p + 'sh', 'sh');
+    if (!(depth && width && height)) return { err: 'Enter depth, width, and height in inches' };
+    return { rec: { sizePreset: 'custom', dimensions_in: { depth, width, height }, dimensions_estimated: false } };
+  }
+  if (!ITEM_SIZE_PRESETS[preset] || preset === 'custom') return { rec: null };
+  return { rec: { sizePreset: preset, dimensions_in: presetDims(preset), dimensions_estimated: true } };
 }
 function fitVerdict(item, cargo) {
   if (!cargo || !(cargo.depth && cargo.width && cargo.height)) return { verdict: 'unknown', reason: 'vehicle cargo not set' };
@@ -1446,6 +1588,9 @@ function portableProfile() {
         nodes: (p.nodes || []).map((n) => ({
           id: n.id, label: n.label, emoji: n.emoji, st: n.st, x: n.x, y: n.y, niche: n.niche,
           value: n.value, paid: n.paid, sold: n.sold, chat: n.chat,
+          sizePreset: n.sizePreset || '',
+          dimensions_in: n.dimensions_in || null,
+          dimensions_estimated: !!n.dimensions_estimated,
           source: n.source, createdAt: n.createdAt, updatedAt: n.updatedAt,
         })),
         edges: (p.edges || []).map((e) => [e[0], e[1]]),
@@ -1919,7 +2064,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '14';
+const BUILD = '15';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -2198,7 +2343,7 @@ function dealToCard(d) {
     d.stale ? `Last checked ${d.last_update_ct} · it may be gone` : (d.last_update_ct ? `Found ${d.last_update_ct}` : null),
   ].filter(Boolean);
   const t = Date.parse(String(d.last_update_ct || '').replace(' CT', '').replace(' ', 'T')) || Date.now();
-  return {
+  const card = {
     id: 'd_' + d.id, dealId: d.id, real: true, kind: 'single', name: d.item, emoji: d.emoji || '📦',
     ask, resale: res || [ask, ask], noComps: !res, offer: d.offer_usd == null ? null : Number(d.offer_usd),
     niche: d.category || '', mode: 'Cash', modeAuto: false, trade: null, included: null, top: 0, expanded: false,
@@ -2206,22 +2351,29 @@ function dealToCard(d) {
     riskReasons: [d.stale ? 'Listing info is more than 3 days old' : 'Recent listing', res ? 'Has a resale range' : 'No sold comps yet', 'Meet in a public place'],
     reasons, platform: SRC_LABEL[d.source] || d.source || '', listingUrl: d.listing_url || null, posted: t, stale: !!d.stale,
     contacted: d.contacted || null, record: { id: d.id, source: d.source, listing_id: d.listing_id, listing_url: d.listing_url, item: d.item, origin: d.origin },
-    dimsIn: (typeof dimsFromAnything === 'function' && dimsFromAnything(d)) ? [dimsFromAnything(d).depth, dimsFromAnything(d).width, dimsFromAnything(d).height] : null,
-    dimsEstimated: !!(d.dimensions_estimated || d.size_estimated || d.dims_estimated),
   };
+  if (typeof applyItemSize === 'function' && typeof itemSizeRecord === 'function') {
+    const sz = itemSizeRecord(d);
+    if (sz && sz.sizePreset) applyItemSize(card, sz);
+  }
+  return card;
 }
+
 function dealToFinal(d) {
   const m = d.meetup_options || {};
   const price = Number(d.agreed_price_usd || d.offer_usd || d.asking_price_usd || 0);
-  return {
+  const card = {
     id: 'f_' + d.id, dealId: d.id, real: true, name: d.item, emoji: d.emoji || '📦', price,
     resale: d.resale_range_usd || [price, price], threadId: null,
     times: (m.times || []).slice(0, 3).map((x) => ({ t: x.t || x.time || '', d: x.d || x.day || '' })),
     places: (m.places || []).slice(0, 3).map((x) => ({ t: x.t || x.name || '', d: x.d || x.detail || '' })),
     tSel: 0, pSel: 0, tOther: '', pOther: '', picked: null, platform: SRC_LABEL[d.source] || d.source || '',
-    dimsIn: (typeof dimsFromAnything === 'function' && dimsFromAnything(d)) ? [dimsFromAnything(d).depth, dimsFromAnything(d).width, dimsFromAnything(d).height] : null,
-    dimsEstimated: !!(d.dimensions_estimated || d.size_estimated || d.dims_estimated),
   };
+  if (typeof applyItemSize === 'function' && typeof itemSizeRecord === 'function') {
+    const sz = itemSizeRecord(d);
+    if (sz && sz.sizePreset) applyItemSize(card, sz);
+  }
+  return card;
 }
 async function loadRealDeals(manual) {
   if (!isReal() || !apiHeaders()) return;
@@ -2849,7 +3001,12 @@ function pickupSheet(f) {
     S.money.records.unshift(touchUser({ kind: 'Purchase', note: `${f.name} from ${loc ? loc.name : 'budget'}`, amt: -f.price, reason: 'Purchase', date: shortDate() })); if (loc) touchUser(loc);
     const th = S.threads.find((t) => t.id === f.threadId);
     if (th) { th.status = 'Picked up'; th.archived = true; th.why = 'Picked up'; }
-    S.tree.pages.push(touchUser({ name: `${f.name} tree`, nodes: [touchUser({ label: f.name, emoji: f.emoji, st: 'owned', x: 195, y: 560, niche: 'New', value: f.resale || [f.price, f.price * 1.5], paid: `Cash ${money(f.price)}`, chat: f.threadId })], edges: [] }));
+    const picked = touchUser({ label: f.name, emoji: f.emoji, st: 'owned', x: 195, y: 560, niche: 'New', value: f.resale || [f.price, f.price * 1.5], paid: `Cash ${money(f.price)}`, chat: f.threadId });
+    if (typeof applyItemSize === 'function' && typeof itemSizeRecord === 'function') {
+      const sz = itemSizeRecord(f);
+      if (sz && sz.sizePreset) applyItemSize(picked, sz);
+    }
+    S.tree.pages.push(touchUser({ name: `${f.name} tree`, nodes: [picked], edges: [] }));
     S.finals = S.finals.filter((x) => x.id !== f.id);
     if (isReal()) queueAction('pickup_log', { item: f.name, dealId: f.dealId || null, priceUsd: f.price, paidFrom: loc ? loc.name : null }, { summary: `Picked up: ${f.name} · ${money(f.price)}` });
     save(); closeOverlay(true); render(); toast('Picked up · new seed tree added');
@@ -3354,8 +3511,10 @@ function drawPop() {
   const grid = n.st === 'trade'
     ? `<div class="wide"><div class="k">Bundle trade</div><div class="v">${p.edges.filter((e) => e[1] === n.id).length} items combined into 1</div></div>`
     : `<div><div class="k">Est. value</div><div class="v" style="font-size:15px;font-weight:700">${n.value ? rng(n.value) : '—'}</div></div><div><div class="k">Niche</div><div class="v">${esc(n.niche || '—')}</div></div>
-       <div class="wide"><div class="k">Paid / traded for it</div><div class="v">${esc(n.paid || '—')}</div></div>${n.sold ? `<div class="wide"><div class="k">Sold for</div><div class="v">${money(n.sold)}</div></div>` : ''}`;
+       <div class="wide"><div class="k">Paid / traded for it</div><div class="v">${esc(n.paid || '—')}</div></div>${n.sold ? `<div class="wide"><div class="k">Sold for</div><div class="v">${money(n.sold)}</div></div>` : ''}
+       ${(n.sizePreset || n.dimensions_in) ? `<div class="wide"><div class="k">Item size</div><div class="v">${esc(typeof itemSizeLabel === 'function' ? itemSizeLabel(n) : (n.sizePreset || ''))}${typeof fitBadgeHTML === 'function' && cargoInches(activeVehicle()) ? ' ' + fitBadgeHTML(n) : ''}</div></div>` : ''}`;
   el.innerHTML = `<div class="tpop" style="left:${left}px;top:${top}px"><div class="speech"><div class="t">${n.st === 'trade' ? '🔀' : n.emoji} ${esc(n.label)} <span class="stp ${n.st === 'owned' ? '' : 'sold'}">${stLabel}</span></div><div class="grid">${grid}</div>
+    ${n.st !== 'trade' ? `<button class="btn sm sec" style="width:100%;border-radius:10px;margin-bottom:8px" data-act="editbub" data-id="${n.id}">Edit item</button>` : ''}
     <button class="btn sm" style="width:100%;border-radius:10px" data-act="openchat" data-id="${n.id}">Open chat</button><div class="tail d"></div></div>
     <div style="display:flex;justify-content:flex-end;margin-top:12px">${bird(42)}</div></div>`;
 }
@@ -3598,17 +3757,22 @@ function addBubbleSheet() {
       <div class="lab">Est. value range</div><div class="row2"><div class="field"><span class="pre">$</span><input id="ab-lo" inputmode="decimal" placeholder="low"></div><div class="field"><span class="pre">$</span><input id="ab-hi" inputmode="decimal" placeholder="high"></div></div>
       ${st === 'sold' ? `<div class="lab">Sale</div><div class="row2"><div class="field"><span class="pre">Sold $</span><input id="ab-sold" inputmode="decimal"></div><div class="field"><span class="pre">Cost $</span><input id="ab-cost" inputmode="decimal"></div></div><div class="small muted mt8">Sale adds to Cash on hand; sale minus cost adds to profit.</div>` : ''}
       <div class="lab">Niche</div><div class="field"><input id="ab-niche" list="ab-nl" placeholder="e.g. Electronics"><datalist id="ab-nl">${niches.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div>
+      ${typeof itemSizeFieldsHTML === 'function' ? itemSizeFieldsHTML('ab-', null, draw.vals) : ''}
       <div class="lab">Came from (trade) · pick 2+ for a bundle merge</div>
       <div class="chips">${cands.map((n) => `<button class="chip ${from.has(n.id) ? 'on' : ''}" data-from="${n.id}">${n.emoji} ${esc(n.label)}</button>`).join('')}</div>
       <div class="small muted mt8">${from.size ? '' : 'Nothing picked: starts a new seed tree on its own page.'}</div>
       <button class="btn" id="ab-go">Add bubble</button>`);
     const keep = {}; ['name', 'em', 'lo', 'hi', 'niche'].forEach((k) => { const el = $('#ab-' + k); el.oninput = () => (draw.vals[k] = el.value); if (draw.vals[k] != null) el.value = draw.vals[k]; });
+    if (typeof bindItemSizeFields === 'function') bindItemSizeFields('ab-', draw.vals);
     $$('[data-st]').forEach((b) => b.onclick = () => { st = b.dataset.st; draw(); });
     $$('[data-from]').forEach((b) => b.onclick = () => { const id = b.dataset.from; from.has(id) ? from.delete(id) : from.add(id); draw(); });
     $('#ab-go').onclick = () => {
       const name = $('#ab-name').value.trim(); if (!name) return toast('Give it a name');
+      const size = typeof readItemSizeFields === 'function' ? readItemSizeFields('ab-', draw.vals) : { rec: null };
+      if (size.err) return toast(size.err);
       const lo = Number($('#ab-lo').value) || 0, hi = Number($('#ab-hi').value) || lo;
       const nd = touchUser({ label: name, emoji: $('#ab-em').value.trim() || '📦', st, niche: $('#ab-niche').value.trim() || 'Other', value: [lo, Math.max(lo, hi)] });
+      if (typeof applyItemSize === 'function' && size.rec) applyItemSize(nd, size.rec);
       if (st === 'sold') {
         const sold = Number(($('#ab-sold') || {}).value) || 0, cost = Number(($('#ab-cost') || {}).value) || 0;
         if (sold) { nd.sold = sold; const cash = S.money.locations.find((l) => /cash/i.test(l.name)) || S.money.locations[0]; if (cash) cash.amt += sold; S.money.profit += sold - cost; S.money.records.unshift(touchUser({ kind: 'Sale', note: `${name} sold`, amt: sold, reason: 'Sale', date: shortDate() })); S.settingsMeta.profit = { source: 'user', updatedAt: nowISO() }; }
@@ -3632,6 +3796,52 @@ function addBubbleSheet() {
     };
   };
   draw.vals = {};
+  draw();
+}
+
+function editBubbleSheet(id) {
+  const p = S.tree.pages[S.tree.page];
+  const n = p && p.nodes.find((x) => x.id === id);
+  if (!n || n.st === 'trade') return;
+  const rec = typeof itemSizeRecord === 'function' ? itemSizeRecord(n) : null;
+  const vals = { sizePreset: (rec && rec.sizePreset) || n.sizePreset || '' };
+  if (vals.sizePreset === 'custom' && rec && rec.dimensions_in) {
+    vals.sd = rec.dimensions_in.depth;
+    vals.sw = rec.dimensions_in.width;
+    vals.sh = rec.dimensions_in.height;
+    vals._customKept = true;
+  }
+  const draw = () => {
+    const lo = n.value ? n.value[0] : '';
+    const hi = n.value ? n.value[1] : '';
+    openSheet(`<div class="sh-t">Edit item</div><div class="sh-s">Update this inventory item</div>
+      <div class="row2 ne mt12"><div class="field"><input id="eb-name" placeholder="Item name" value="${esc(n.label || '')}"></div><div class="field"><input id="eb-em" placeholder="Emoji" value="${esc(n.emoji || '📦')}" maxlength="4"></div></div>
+      <div class="lab">Est. value range</div><div class="row2"><div class="field"><span class="pre">$</span><input id="eb-lo" inputmode="decimal" placeholder="low" value="${lo !== '' ? esc(String(lo)) : ''}"></div><div class="field"><span class="pre">$</span><input id="eb-hi" inputmode="decimal" placeholder="high" value="${hi !== '' ? esc(String(hi)) : ''}"></div></div>
+      <div class="lab">Niche</div><div class="field"><input id="eb-niche" placeholder="e.g. Electronics" value="${esc(n.niche || '')}"></div>
+      ${typeof itemSizeFieldsHTML === 'function' ? itemSizeFieldsHTML('eb-', rec, vals) : ''}
+      <button class="btn mt8" id="eb-go">Save item</button>`);
+    if (typeof bindItemSizeFields === 'function') bindItemSizeFields('eb-', vals);
+    $('#eb-go').onclick = () => {
+      const name = $('#eb-name').value.trim(); if (!name) return toast('Give it a name');
+      const size = typeof readItemSizeFields === 'function' ? readItemSizeFields('eb-', vals) : { rec: null };
+      if (size.err) return toast(size.err);
+      const loV = Number($('#eb-lo').value) || 0, hiV = Number($('#eb-hi').value) || loV;
+      n.label = name;
+      n.emoji = $('#eb-em').value.trim() || n.emoji || '📦';
+      n.niche = $('#eb-niche').value.trim() || n.niche || 'Other';
+      n.value = [loV, Math.max(loV, hiV)];
+      if (typeof applyItemSize === 'function' && size.rec) applyItemSize(n, size.rec);
+      else {
+        n.sizePreset = '';
+        n.dimensions_in = null;
+        n.dimsIn = null;
+        n.dimensions_estimated = false;
+        n.dimsEstimated = false;
+      }
+      if (typeof touchUser === 'function') touchUser(n);
+      save(); closeOverlay(true); render(); toast('Item saved');
+    };
+  };
   draw();
 }
 </script>
@@ -5138,7 +5348,7 @@ const TOUR_STEPS = [
   { tab: 'deals', sel: '#deckbar', title: 'Pursue and Finalize', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Hold this bar, or hold the Deals tab, to switch decks.' },
   { tab: 'deals', sel: '#deck', title: 'How to swipe a card', body: 'Swipe right to start a conversation (or send the price you set). Swipe left to skip. Swipe up to offer the full asking price. You will see this tip once on the deck; you can always swipe or use the buttons underneath.' },
   { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
-  { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble yourself, drag to arrange, and open a notes chat from any bubble.' },
+  { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble yourself, drag to arrange, and open a notes chat from any bubble. When you add or edit an item, you can tap Small, Medium, Large, or Custom for its size so I can check whether it fits your vehicle.' },
   { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — you will be asked why, so your profit history stays honest. Mileage entries show the vehicle you used. Recurring costs (storage, vehicle rentals, and other expenses) are tracked here and in Settings › Money, with a tax category and a CSV export. The reinvest vs take-home split lives in Settings › Money.' },
   { tab: 'settings', sel: '#home-storage, .settings', title: 'Settings, home, and your wishlist', body: 'Home base and storage, cargo capacity, radius, niches, vehicles, and the reinvest vs take-home split (under Money) all live here. Measure a vehicle\'s cargo space (depth, width, height in inches) or a storage unit (feet; height can be blank) — iPhone\'s Measure app works. When you accept a meetup, I use home and storage to estimate the drive and log miles and gas. Deal cards show whether an item fits the active vehicle. Size-unknown items stay visible. Use the ＋ on Wishlist / Seeking to add a goal anytime. You can replay this walkthrough from the bottom of Settings.' },
 ];
@@ -5336,6 +5546,7 @@ function handleAct(act, el) {
     case 'final': return journeySheet(el.dataset.id);
     case 'archive': return archiveSheet();
     case 'addbub': return addBubbleSheet();
+    case 'editbub': return editBubbleSheet(el.dataset.id);
     case 'autoarr': return autoArrange();
     case 'zin': TV.z = clamp(TV.z * 1.25, 0.6, 2.6); return layoutTree();
     case 'zout': TV.z = clamp(TV.z / 1.25, 0.6, 2.6); if (TV.z <= 1.05) { TV.px = 0; TV.py = 0; } return layoutTree();
