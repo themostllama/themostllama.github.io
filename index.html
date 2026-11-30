@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 26b -->
+<!-- playtest build 27 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2267,6 +2267,25 @@ function portableProfile() {
           dimensions_estimated: !!n.dimensions_estimated,
           weight_lb: n.weight_lb == null || n.weight_lb === '' ? '' : n.weight_lb,
           source: n.source, createdAt: n.createdAt, updatedAt: n.updatedAt,
+          // Build 27: listing, trade policy, sold dates, and bundle flags the server needs
+          forSale: !!n.forSale,
+          listingKind: n.listingKind || '',
+          dealType: n.dealType || '',
+          listForCash: (n.listForCash && typeof n.listForCash === 'object') ? n.listForCash : null,
+          dontOfferForTrade: !!n.dontOfferForTrade,
+          onlyTradeIdentical: !!n.onlyTradeIdentical,
+          listedAt: n.listedAt || n.forSaleAt || '',
+          forSaleAt: n.forSaleAt || '',
+          soldAt: n.soldAt || '',
+          bundleId: n.bundleId || '',
+          mustSellTogether: !!n.mustSellTogether,
+          isBundle: !!n.isBundle,
+          bundleIds: Array.isArray(n.bundleIds) ? n.bundleIds.slice() : undefined,
+          notes: n.notes || '',
+          fundSource: n.fundSource || '',
+          estimateBasis: n.estimateBasis || '',
+          photos: Array.isArray(n.photos) ? n.photos : undefined,
+          photo: n.photo || undefined,
         })),
         edges: (p.edges || []).map((e) => [e[0], e[1]]),
       })),
@@ -2766,7 +2785,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '26b';
+const BUILD = '27';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -8795,14 +8814,21 @@ function listForCashSheet(rec, prefix) {
     if (box) box.innerHTML = PRICE_DROP_AGES.map((a, j) => '<span class="' + (j === i ? 'hi' : '') + '">' + esc(a.label) + '</span>').join('');
   };
   document.getElementById('lfc-go').onclick = () => {
+    const now = (typeof nowISO === 'function' ? nowISO() : new Date().toISOString());
+    const ageId = (PRICE_DROP_AGES[Number((document.getElementById('lfc-age') || {}).value) || 0] || PRICE_DROP_AGES[2]).id;
     rec.listForCash = {
       startPrice: Number((document.getElementById('lfc-start') || {}).value) || 0,
       obo: !!(document.getElementById('lfc-obo') || {}).checked,
       dropPct: Number((document.getElementById('lfc-drop') || {}).value) || 0,
-      dropAfter: (PRICE_DROP_AGES[Number((document.getElementById('lfc-age') || {}).value) || 0] || PRICE_DROP_AGES[2]).id,
+      dropAge: ageId,
+      dropAfter: ageId,
+      listedAt: (L && L.listedAt) || rec.listedAt || now,
     };
+    rec.listedAt = rec.listForCash.listedAt;
+    rec.forSaleAt = rec.forSaleAt || rec.listedAt;
     rec.listingKind = 'sale';
     rec.forSale = true;
+    if (typeof save === 'function') save();
     toast('Listing settings saved');
     closeOverlay(true);
   };
@@ -9246,12 +9272,19 @@ function readListForCash(prefix, rec) {
   const ages = (typeof PRICE_DROP_AGES !== 'undefined') ? PRICE_DROP_AGES : [];
   const ageEl = document.getElementById(prefix + 'dropage');
   const ageI = ageEl ? Number(ageEl.value) || 0 : 0;
+  const now = (typeof nowISO === 'function' ? nowISO() : new Date().toISOString());
+  const prev = (rec.listForCash && rec.listForCash.listedAt) || rec.listedAt || now;
   rec.listForCash = {
     startPrice: ((document.getElementById(prefix + 'cashstart') || {}).value || '').trim(),
     obo: !!(document.getElementById(prefix + 'obo') || {}).checked,
     dropPct: Number((document.getElementById(prefix + 'droppct') || {}).value) || 10,
     dropAge: (ages[ageI] && ages[ageI].id) || '1w',
+    listedAt: prev,
   };
+  rec.listedAt = rec.listedAt || prev;
+  rec.forSaleAt = rec.forSaleAt || rec.listedAt;
+  rec.listingKind = rec.listingKind || 'sale';
+  rec.forSale = true;
   return rec;
 }
 
@@ -11721,6 +11754,8 @@ function applyMarkSold(n, sale, cost) {
   n.cost = cost;
   n.soldProfit = profit;
   n.cashPop = true;
+  n.soldAt = (typeof nowISO === 'function' ? nowISO() : new Date().toISOString());
+  if (!n.listedAt) n.listedAt = n.forSaleAt || (n.listForCash && n.listForCash.listedAt) || n.createdAt || n.soldAt;
   if (typeof touchUser === 'function') touchUser(n);
   const cash = (S.money.locations || []).find((l) => /cash/i.test(l.name)) || (S.money.locations || [])[0];
   if (cash && sale) cash.amt = (Number(cash.amt) || 0) + sale;
@@ -12593,15 +12628,17 @@ if (typeof S !== 'undefined') migrateBuild26();
 
 function isBundleLockNote(x) {
   if (!x) return false;
-  if (x.error === 'bundle_lock') return true;
+  if (x.error === 'bundle_lock' || x.error === 'no_trade') return true;
+  if (/marked .Don.t offer for trade/i.test(String(x.statusNote || ''))) return true;
   const n = String(x.statusNote || x.error || x.message || '');
   return /bundled items must be sold or traded together/i.test(n)
     || /part of a confirmed bundle/i.test(n)
     || /must be sold or traded together/i.test(n);
 }
 
-function showBundleLockFlippy(note) {
+function showBundleLockFlippy(note, title) {
   const text = String(note || 'Those items are bundled and must be sold or traded together. Unbundle them first if you want to deal them separately.');
+  const head = title || (/Don.t offer for trade/i.test(text) ? 'Kept out of trades' : (/bundle/i.test(text) ? 'This bundle stays together' : 'Heads up'));
   if (typeof tourActive === 'function' && tourActive()) {
     if (typeof toast === 'function') toast(text);
     return;
@@ -12619,7 +12656,7 @@ function showBundleLockFlippy(note) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   };
   root.innerHTML = `<div class="wiz-head">${birdHtml}<div class="wiz-q"><div class="tail"></div>
-      <div class="s2-title">This bundle stays together</div>
+      <div class="s2-title">${escFn(head)}</div>
       <div class="s2">${escFn(text)}</div>
       <div class="tour-nav"><button type="button" class="btn sm" id="bundle-lock-gotit">Got it</button></div>
     </div></div>`;
@@ -12687,6 +12724,350 @@ if (typeof markItemSoldSheet === 'function') {
     return _markSoldPrev26b(n, after);
   };
 }
+</script>
+<script>'use strict';
+
+/* Build 27: real calendar status (OAuth when configured), listing state,
+   sold-comp turnover/value. Bots are not switched on from this file. */
+
+function canServer27() {
+  try {
+    return typeof api === 'function' && typeof apiHeaders === 'function' && !!apiHeaders()
+      && !(typeof isLocalOnly === 'function' && isLocalOnly())
+      && !(typeof isDeckDemo === 'function' && isDeckDemo());
+  } catch (e) { return false; }
+}
+
+function calendarServer() {
+  return (S && S.calendarServer) || { configured: false, connected: false };
+}
+
+async function refreshCalendarStatus() {
+  if (!canServer27()) return null;
+  try {
+    const r = await api('/api/calendar/status');
+    if (r && r.ok) {
+      S.calendarServer = r;
+      S.settings = S.settings || {};
+      S.settings.calendar = S.settings.calendar || { google: {}, apple: {} };
+      S.settings.calendar.google = S.settings.calendar.google || {};
+      S.settings.calendar.google.connected = !!r.connected;
+      S.settings.calendar.google.email = r.email || '';
+      return r;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function showCalFlippy(text) {
+  if (typeof showBundleLockFlippy === 'function') return showBundleLockFlippy(text, 'Google Calendar');
+  if (typeof setSheetFlippy === 'function' && document.querySelector('#overlay .sheet')) return setSheetFlippy(text);
+  if (typeof toast === 'function') toast(text);
+}
+
+async function flipCalConnect27(el) {
+  const which = (el && el.dataset && el.dataset.v) || 'google';
+  if (which === 'apple') {
+    showCalFlippy('Apple Calendar is not a live account link yet. Connect Google Calendar to read free/busy, suggest times, and create events with reminders.');
+    return;
+  }
+  if (!canServer27()) {
+    showCalFlippy('Sign in to connect Google Calendar.');
+    return;
+  }
+  let st = null;
+  try { st = await api('/api/calendar/status'); } catch (e) { st = null; }
+  if (st && st.connected) {
+    try { await api('/api/calendar/disconnect', { method: 'POST', body: {} }); } catch (e) {}
+    S.calendarServer = { configured: true, connected: false };
+    S.settings.calendar = S.settings.calendar || { google: {}, apple: {} };
+    S.settings.calendar.google = { connected: false, email: '' };
+    if (typeof save === 'function') save();
+    if (typeof toast === 'function') toast('Google Calendar disconnected');
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else if (typeof render === 'function') render();
+    return;
+  }
+  if (!st || !st.configured) {
+    showCalFlippy('Google Calendar is not set up on the server yet. A Google Cloud OAuth client has to be added first — Flippy will start the real Google sign-in after that.');
+    return;
+  }
+  try {
+    const r = await api('/api/calendar/connect', { method: 'POST', body: {} });
+    if (r && r.authUrl) {
+      window.open(r.authUrl, '_blank', 'noopener');
+      if (typeof toast === 'function') toast('Finish signing in with Google, then come back here');
+      setTimeout(async () => {
+        const again = await refreshCalendarStatus();
+        if (again && again.connected && typeof render === 'function') render();
+      }, 4000);
+      return;
+    }
+  } catch (e) {}
+  showCalFlippy('Could not start Google sign-in.');
+}
+
+if (typeof flipCalConnect === 'function') {
+  const _flipCalPrev27 = flipCalConnect;
+  flipCalConnect = function (el) { flipCalConnect27(el); };
+}
+
+function applyCalendarToggleLabels() {
+  const st = calendarServer();
+  const row = document.querySelector('[data-act="calconnect"][data-v="google"], [data-wz="calconnect"][data-v="google"]');
+  if (!row) return;
+  row.classList.toggle('on', !!st.connected);
+  const label = row.previousElementSibling || row.parentElement;
+  // Keep the official label; email sits as a quiet hint after the toggle row when connected.
+  const wrap = row.closest('.trow') || row.parentElement;
+  if (wrap && st.connected && st.email && !wrap.querySelector('.cal-email')) {
+    const s = document.createElement('div');
+    s.className = 'small muted cal-email';
+    s.textContent = st.email;
+    wrap.appendChild(s);
+  }
+}
+
+async function suggestCalendarSlots(durationMin) {
+  if (!canServer27()) return [];
+  const st = calendarServer().connected ? calendarServer() : await refreshCalendarStatus();
+  if (!st || !st.connected) return [];
+  if (!(S.settings && S.settings.calSuggestTimes)) return [];
+  const s = S.settings || {};
+  const days = Array.isArray(s.days) ? s.days : (s.days && s.days.value) || [];
+  const rawH = Array.isArray(s.dayHours) ? s.dayHours : (s.dayHours && s.dayHours.value) || [];
+  const keys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const hours = {};
+  keys.forEach((k, i) => {
+    if (days[i] === false) { hours[k] = []; return; }
+    const h = rawH[i];
+    hours[k] = h ? [String(h)] : ['09:00-17:00'];
+  });
+  try {
+    const r = await api('/api/calendar/suggest?days=5&duration=' + encodeURIComponent(durationMin || 60) + '&hours=' + encodeURIComponent(JSON.stringify(hours)));
+    return (r && r.ok && r.slots) || [];
+  } catch (e) { return []; }
+}
+
+const _addMeetupPrev27 = (typeof addMeetupToCalendar === 'function') ? addMeetupToCalendar : null;
+addMeetupToCalendar = async function addMeetupToCalendar27(opts) {
+  const st = calendarServer().connected ? calendarServer() : (await refreshCalendarStatus());
+  if (st && st.connected && canServer27()) {
+    const lead = (opts && opts.leadMinutes) != null ? opts.leadMinutes : ((S.settings && S.settings.reminders && S.settings.reminders.leadMinutes) || 60);
+    const ev = (typeof meetupEventTimes === 'function') ? meetupEventTimes(opts && opts.at, opts && opts.includeReminder ? lead : 0) : null;
+    if (ev && ev.start && ev.end) {
+      try {
+        const r = await api('/api/calendar/event', {
+          method: 'POST',
+          body: {
+            title: (opts && opts.title) || 'Paperflip meetup',
+            start: ev.start instanceof Date ? ev.start.toISOString() : ev.start,
+            end: ev.end instanceof Date ? ev.end.toISOString() : ev.end,
+            location: (opts && opts.place) || '',
+            description: (opts && opts.details) || '',
+            reminderMinutes: (opts && opts.includeReminder) ? lead : 0,
+          },
+        });
+        if (r && r.ok) {
+          if (typeof toast === 'function') toast(r.htmlLink ? 'Added to Google Calendar' : 'Added to Google Calendar');
+          return r;
+        }
+        if (typeof toast === 'function') toast((r && r.error) || 'Could not add to Google Calendar');
+        return r;
+      } catch (e) {
+        if (typeof toast === 'function') toast('Could not add to Google Calendar');
+        return null;
+      }
+    }
+  }
+  if (_addMeetupPrev27) return _addMeetupPrev27(opts);
+};
+
+/* ---------- listings status (price drops / packets) ---------- */
+async function refreshListings() {
+  if (!canServer27()) return;
+  try {
+    const r = await api('/api/listings');
+    if (r && r.ok) {
+      S.listings = {};
+      (r.items || []).forEach((it) => { if (it && it.id) S.listings[it.id] = it; });
+    }
+  } catch (e) {}
+}
+
+function listingLineHTML(id) {
+  const it = (S.listings || {})[id];
+  if (!it || !it.forSale) return '';
+  const moneyFn = (typeof money === 'function') ? money : (n) => '$' + n;
+  let s = 'Listed at ' + moneyFn(it.currentPrice != null ? it.currentPrice : it.startPrice);
+  if (it.nextDropAt && it.dropPct) {
+    const d = new Date(it.nextDropAt);
+    if (!isNaN(d)) s += ' · next drop ' + it.dropPct + '% ' + d.toLocaleDateString();
+  }
+  return `<div class="wide small muted listing-line">${s}</div>`;
+}
+
+/* ---------- portable profile carries listing / trade / sold fields ---------- */
+const _portablePrev27 = (typeof portableProfile === 'function') ? portableProfile : null;
+portableProfile = function portableProfile27() {
+  const p = _portablePrev27 ? _portablePrev27() : {};
+  const keys = ['forSale', 'listingKind', 'dealType', 'listForCash', 'dontOfferForTrade',
+    'onlyTradeIdentical', 'listedAt', 'forSaleAt', 'soldAt', 'bundleId', 'mustSellTogether',
+    'isBundle', 'bundleIds', 'notes', 'fundSource', 'estimateBasis', 'photos', 'photo'];
+  if (p.tree && p.tree.pages) {
+    p.tree.pages.forEach((page) => {
+      (page.nodes || []).forEach((n) => {
+        const live = (typeof findTreeNode === 'function') ? findTreeNode(n.id) : null;
+        const src = live || n;
+        keys.forEach((k) => {
+          if (src[k] !== undefined && src[k] !== null && src[k] !== '') n[k] = src[k];
+        });
+        if (src.forSale) n.forSale = true;
+        if (src.dontOfferForTrade) n.dontOfferForTrade = true;
+      });
+    });
+  }
+  return p;
+};
+
+/* ---------- sold comps for turnover / value ---------- */
+S.compsCache = S.compsCache || {};
+async function compsFor(name, niche) {
+  const key = String(name || '') + '|' + String(niche || '');
+  if (S.compsCache[key] && (Date.now() - S.compsCache[key].at < 10 * 60 * 1000)) return S.compsCache[key].rec;
+  if (!canServer27()) return null;
+  try {
+    const r = await api('/api/comps?q=' + encodeURIComponent(name || '') + '&niche=' + encodeURIComponent(niche || ''));
+    if (r && r.ok) {
+      S.compsCache[key] = { at: Date.now(), rec: r };
+      return r;
+    }
+  } catch (e) {}
+  return null;
+}
+
+if (typeof cardTurnover === 'function') {
+  const _turnPrev27 = cardTurnover;
+  cardTurnover = function cardTurnover27(c) {
+    if (c && c._soldTurnover && c._soldTurnover.item) return c._soldTurnover;
+    const sc = c && c.comps;
+    if (sc && sc.sold_count && (sc.item_days || sc.niche_days)) {
+      return { niche: sc.niche_days || sc.item_days, item: sc.item_days || sc.niche_days, source: 'comps', label: sc.source_label || 'sold comps' };
+    }
+    const key = String((c && (c.name || c.item)) || '') + '|' + String((c && (c.niche || c.category)) || '');
+    const hit = S.compsCache && S.compsCache[key];
+    if (hit && hit.rec && hit.rec.turnoverDays) {
+      return { niche: hit.rec.turnoverDays, item: hit.rec.turnoverDays, source: 'comps', label: hit.rec.sourceLabel };
+    }
+    return _turnPrev27(c);
+  };
+}
+
+if (typeof turnoverLineHTML === 'function') {
+  const _turnLinePrev27 = turnoverLineHTML;
+  turnoverLineHTML = function turnoverLineHTML27(c) {
+    const t = (typeof cardTurnover === 'function') ? cardTurnover(c) : null;
+    if (t && t.source === 'comps') {
+      const note = t.label ? ' · ' + t.label : ' · sold comps';
+      const text = 'Avg turnover: niche ' + t.niche + ' days · this item ' + t.item + ' days';
+      const escFn = (typeof esc === 'function') ? esc : (s) => String(s);
+      return `<div class="rowl turnover-line"><span class="k">${escFn(text)}<span class="muted">${escFn(note)}</span></span></div>`;
+    }
+    return _turnLinePrev27(c);
+  };
+}
+
+async function enrichVisibleDealComps() {
+  const c = (typeof curCard === 'function') ? curCard() : null;
+  if (!c || !c.real || c.sampleDemo) return;
+  const rec = await compsFor(c.name || c.item, c.niche || c.category);
+  if (!rec || !rec.soldCount) return;
+  if (rec.turnoverDays) {
+    c._soldTurnover = { niche: rec.turnoverDays, item: rec.turnoverDays, source: 'comps', label: rec.sourceLabel };
+  }
+  if (rec.range && rec.range.length === 2 && !c._soldRangeApplied) {
+    c._soldRangeApplied = true;
+    if (!c.resale || c.resaleSource !== 'sold') {
+      c.resale = rec.range;
+      c.resaleSource = 'sold';
+    }
+  }
+  if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+  else if (S.tab === 'deals' && typeof render === 'function') render();
+}
+
+/* paint listing line on item pop-up */
+if (typeof drawPop === 'function') {
+  const _drawPopPrev27 = drawPop;
+  drawPop = function drawPop27() {
+    drawPop._b27 = true;
+    _drawPopPrev27();
+    const pop = document.getElementById('tpop') || document.querySelector('.tpop') || document.getElementById('pop');
+    if (!pop || !TV || !TV.pop) return;
+    const line = listingLineHTML(TV.pop);
+    if (line && !pop.querySelector('.listing-line')) {
+      const host = pop.querySelector('.speech .grid') || pop.querySelector('.grid') || pop.querySelector('.speech') || pop;
+      host.insertAdjacentHTML('beforeend', line);
+    }
+  };
+  drawPop._b27 = true;
+}
+
+function installDrawPop27() {
+  if (typeof drawPop !== 'function' || drawPop._b27) return;
+  const prev = drawPop;
+  drawPop = function drawPop27() {
+    prev.apply(this, arguments);
+    const pop = document.getElementById('tpop') || document.querySelector('.tpop') || document.getElementById('pop');
+    if (!pop || typeof TV === 'undefined' || !TV.pop) return;
+    const line = listingLineHTML(TV.pop);
+    if (line && !pop.querySelector('.listing-line')) {
+      const host = pop.querySelector('.speech .grid') || pop.querySelector('.grid') || pop.querySelector('.speech') || pop;
+      host.insertAdjacentHTML('beforeend', line);
+    }
+  };
+  drawPop._b27 = true;
+}
+
+function installB27() {
+  if (typeof handleAct === 'function' && !handleAct._b27) {
+    const prev = handleAct;
+    handleAct = function handleAct27(act, el) {
+      if (act === 'calconnect') { flipCalConnect27(el); return; }
+      return prev(act, el);
+    };
+    handleAct._b27 = true;
+  }
+  installDrawPop27();
+  installRender27();
+  applyCalendarToggleLabels();
+}
+
+if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB27);
+setTimeout(installB27, 0);
+document.addEventListener('click', installB27, true);
+
+function installRender27() {
+  if (typeof render !== 'function' || render._b27) return;
+  const prev = render;
+  render = function render27() {
+    const out = prev.apply(this, arguments);
+    applyCalendarToggleLabels();
+    return out;
+  };
+  render._b27 = true;
+}
+
+setTimeout(async () => {
+  if (!canServer27()) return;
+  {
+    await refreshCalendarStatus();
+    await refreshListings();
+    applyCalendarToggleLabels();
+    if (S && S.tab === 'deals') enrichVisibleDealComps();
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+  }
+}, 900);
 </script>
 <script>'use strict';
 const TAB_TITLE = { tree: 'Trade tree', chats: 'Chats', deals: 'Deals', money: 'Money', settings: 'Settings' };

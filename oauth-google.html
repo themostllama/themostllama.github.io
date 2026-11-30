@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperflip · Google Calendar</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 28rem; color: #111; }
+  .ok { color: #0a7; } .err { color: #b00; }
+</style>
+<p id="m">Connecting Google Calendar…</p>
+<script>
+(async () => {
+  const m = document.getElementById('m');
+  const q = new URLSearchParams(location.search);
+  const err = q.get('error');
+  const code = q.get('code');
+  const state = q.get('state');
+  if (err) { m.className = 'err'; m.textContent = 'Google returned: ' + err; return; }
+  if (!code || !state) { m.className = 'err'; m.textContent = 'Missing code from Google.'; return; }
+  let api = '';
+  try {
+    const r = await fetch('api-base.json', { cache: 'no-store' });
+    const j = await r.json();
+    api = (j && j.apiBase) || '';
+  } catch (e) {}
+  if (!api) { m.className = 'err'; m.textContent = 'Could not find the Paperflip API.'; return; }
+  try {
+    const r = await fetch(api.replace(/\/$/, '') + '/api/calendar/oauth/callback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, state })
+    });
+    const j = await r.json();
+    if (j && j.ok && j.connected) {
+      m.className = 'ok';
+      m.textContent = 'Google Calendar is connected' + (j.email ? ' as ' + j.email : '') + '. You can close this tab and go back to Paperflip.';
+    } else {
+      m.className = 'err';
+      m.textContent = (j && (j.error || j.note)) || 'Could not finish connecting.';
+    }
+  } catch (e) {
+    m.className = 'err';
+    m.textContent = 'Could not reach the Paperflip server.';
+  }
+})();
+</script>
