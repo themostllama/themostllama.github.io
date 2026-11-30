@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 28 -->
+<!-- playtest build 29 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -847,6 +847,70 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 #tour .tour-card { max-height: calc(100% - 140px); overflow-y: auto; }
 #view.tour-padded, #page.tour-padded { box-sizing: border-box; }
 .deckbar .role-seg { margin-top: 8px; width: 100%; }
+
+/* Build 29 */
+.hdr .free-mode-hdr {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: -0.02em;
+  white-space: nowrap; margin-right: 8px; flex-shrink: 0;
+  color: var(--ink);
+}
+.hdr .free-mode-hdr input { width: 16px; height: 16px; accent-color: var(--gain); margin: 0; }
+.hdr .wm { min-width: 0; flex-shrink: 1; }
+.bots-wrap { max-width: none; flex-shrink: 0; }
+.bots-switch { gap: 7px; }
+.bots-wrap.off .bots-lab, .bots-wrap.offline .bots-lab { color: var(--bad); }
+.bots-wrap.on .bots-lab { color: var(--gain); }
+.bots-lab.left { display: none; }
+.veh-card .mpg-wrap.hidden, .mpg-wrap[hidden] { display: none !important; }
+.day-blocks { margin: 0 0 8px; }
+.day-blocks .day-head { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.day-blocks .blocks { margin: 4px 0 0 28px; }
+.day-block { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; font-weight: 600; }
+.day-block button.tm {
+  flex: 1; border: 1px solid var(--line2); background: var(--elev);
+  border-radius: 10px; padding: 8px 10px; font: inherit; text-align: left; color: inherit;
+}
+.day-block .rm { border: 0; background: none; color: var(--muted); font-size: 18px; padding: 0 6px; }
+.day-add { margin: 2px 0 0 28px; font-size: 13px; font-weight: 650; border: 0; background: none; color: var(--ink); padding: 4px 0; }
+.wheel-sheet .wheels { display: flex; gap: 10px; height: 220px; justify-content: center; margin: 8px 0 4px; position: relative; }
+.wheel-sheet .wheels::before {
+  content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 44px; margin-top: -22px;
+  border-radius: 10px; background: rgba(0,0,0,.05); pointer-events: none; z-index: 0;
+}
+.wheel-sheet .wheel {
+  width: 92px; height: 220px; overflow-y: auto; overflow-x: hidden;
+  scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line2); border-radius: 14px; background: var(--elev);
+  display: block; flex-shrink: 0; z-index: 1;
+}
+.wheel-sheet .wheel .wh-item {
+  height: 44px; min-height: 44px; max-height: 44px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  scroll-snap-align: center; font-size: 20px; font-weight: 650; line-height: 44px;
+  padding: 0; width: 100%;
+}
+.wheel-sheet .wheel .wh-item.hi { font-weight: 800; }
+.sale-map { position: relative; flex: 1; min-height: 0; height: calc(100dvh - 130px); background: #dce8d4; overflow: hidden; touch-action: none; }
+.sale-map .tiles { position: absolute; inset: 0; }
+.sale-map img.tile { position: absolute; width: 256px; height: 256px; pointer-events: none; }
+.sale-map .pin {
+  position: absolute; width: 22px; height: 22px; margin: -22px 0 0 -11px;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--bad); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+.sale-map .pin.on { background: var(--gain); z-index: 2; }
+.sale-map .attr { position: absolute; right: 8px; bottom: 8px; font-size: 10px; color: #333; background: rgba(255,255,255,.8); padding: 2px 6px; border-radius: 6px; }
+.sale-pop {
+  position: absolute; left: 12px; right: 12px; bottom: 28px;
+  background: var(--card, #fff); border-radius: 16px; padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.16); z-index: 3;
+}
+.sale-pop .t { font-weight: 750; font-size: 16px; }
+.sale-pop .m { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.sale-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 0; }
+.sale-bar .t { font-weight: 750; }
+.cond-stops .stops span, .age-stops .stops span { font-size: 10px; }
 </style>
 </head>
 <body>
@@ -1693,7 +1757,7 @@ function defaultState() {
       home: '', radius: 15, age: 1, size: 1, sizes: [false, true, false, true, true, false, false],
       capOn: false, cap: 2, pct: 3, availabilitySet: false,
       days: [false, false, false, false, false, false, false], dayHours: ['','','','','','',''], windows: [],
-      markets: { 'Facebook Marketplace': true, OfferUp: true, Craigslist: true, eBay: true, Mercari: true, Nextdoor: true }, itemLimitOn: false, itemLimitIn: { depth: '', width: '', height: '' },
+      markets: { 'Facebook Marketplace': false, OfferUp: false, Craigslist: false, eBay: false, Mercari: false, Nextdoor: false }, itemLimitOn: false, itemLimitIn: { depth: '', width: '', height: '' },
       vehicles: [], locations: [], storages: [],
       niches: {}, noNiches: true,
       seeking: [], gas: '', noFixedHome: false, cargo: '',
@@ -1908,13 +1972,13 @@ function toast(msg) {
 
 const PROFILE_KEY = 'paperflip.profile.v1' + (typeof CUR_USER !== 'undefined' && CUR_USER ? `:${CUR_USER}:${CUR_MODE}` : '');
 const SCHEMA_VERSION = 2;
-const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin', 'calSuggestTimes', 'conditionFilter', 'excludeKeywords', 'homeLat', 'homeLng'];
+const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin', 'calSuggestTimes', 'conditionFilter', 'conditionFilterOn', 'conditionMin', 'excludeKeywords', 'homeLat', 'homeLng', 'availabilityLimiters', 'batchVolume'];
 const SAMPLE_SETTINGS = {
   home: 'Sampletown · ZIP 12345', radius: 15, age: 1, size: 1,
   sizes: [false, true, false, true, true, false, false],
   capOn: false, cap: 2, pct: 3, availabilitySet: true,
   days: [true, true, true, true, true, true, true], gas: '', noNiches: false,
-  markets: { 'Facebook Marketplace': true, OfferUp: true, Craigslist: true, eBay: true, Mercari: true, Nextdoor: true },
+  markets: { 'Facebook Marketplace': false, OfferUp: false, Craigslist: false, eBay: false, Mercari: false, Nextdoor: false },
 };
 const SAMPLE_NICHES = { Electronics: true, Furniture: true, Instruments: true, Tools: false, 'Sports gear': false };
 const SAMPLE_VEHICLES = ['2008 Camry Hybrid', 'Rental Corolla'];
@@ -2785,7 +2849,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '28';
+const BUILD = '29';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -4105,7 +4169,7 @@ function effectiveGasPrice() {
 function tripGasCost(miles) {
   const v = tripVehicle();
   const price = effectiveGasPrice();
-  if (!v || !v.mpg || !price || !miles) return null;
+  if (!v || v.isTrailer || v.isVehicle === false || !v.mpg || !price || !miles) return null;
   return Math.round((miles / v.mpg) * price * 100) / 100;
 }
 async function loadGasQuote() {
@@ -6315,7 +6379,6 @@ function marketsBlock() {
   return `<div class="sblock" id="markets"><div class="lh"><span class="k">Marketplaces</span></div>
     ${toggles}
     ${cards}
-    <button class="addrow mt8" data-act="addplat">＋ Add platform</button>
   </div>`;
 }
 
@@ -6397,7 +6460,7 @@ function drawPlatWiz() {
       <div class="s2">${i === 0 ? 'Pick one to see the integration path we’d design for it.' : i === 1 ? 'I’ll be honest about APIs, sessions, and limits — including when we should not automate.' : i === 2 ? 'I will never ask for a password in Paperflip.' : i === 3 ? 'This becomes the default area for this platform.' : i === 4 ? 'You can change this later on the marketplace card.' : 'These are stand-ins so we can design the result.'}</div></div></div>
       <div class="mt12">${body}</div></div>
     <div class="wiz-foot">${i > 0 ? '<button class="btn sec" data-pw="back" style="margin-bottom:8px">Back</button>' : ''}
-      <button class="btn" data-pw="next" ${nextDisabled ? 'disabled' : ''}>${last ? 'Add platform' : 'Continue'}</button></div></div>`;
+      <button class="btn" data-pw="next" ${nextDisabled ? 'disabled' : ''}>${last ? 'Connect' : 'Continue'}</button></div></div>`;
   bindPlatWiz();
 }
 
@@ -6485,7 +6548,7 @@ function finishPlatform() {
 }
 
 function platformAct(act, el) {
-  if (act === 'addplat') { openPlatformWizard(); return true; }
+  if (act === 'addplat') { return true; }
   if (act === 'platstatus') {
     const p = S.platforms.find((x) => x.uid === el.dataset.id); if (!p) return true;
     p.status = el.dataset.v;
@@ -6582,7 +6645,9 @@ function bindStorageFields(root) {
 }
 
 const RADIUS_MAX = 100;
-const AGE_STOPS = ['1d', '3d', '1w', '2w', '1mo'];
+const AGE_STOPS = ['1 day', '3 days', '1 week', '2 weeks', '1 month', '3 months', '6 months'];
+const AGE_STEP_IDS = ['1d', '3d', '1w', '2w', '1m', '3m', '6m'];
+const AGE_STEP_DAYS = [1, 3, 7, 14, 30, 90, 180];
 const SIZE_STOPS = ['Pocket', 'Small', 'Medium', 'Large', 'XL'];
 const CAP_STOPS = [25, 50, 100, 200, 400];
 const PCT_STOPS = [10, 25, 40, 50, 75, 100];
@@ -6694,7 +6759,22 @@ function bindSettings() {
       const k = r.dataset.rng, v = Number(r.value), s = S.settings;
       const lo = Number(r.min || 0), hi = Number(r.max || 1); r.style.setProperty('--p', ((v - lo) / Math.max(1, hi - lo)) * 100 + '%');
       if (k === 'radius') { s.radius = Math.max(1, v); $('#v-radius').textContent = s.radius + ' mi'; }
-      if (k === 'age') { s.age = v; if ($('#v-age')) $('#v-age').textContent = AGE_STOPS[v]; if ($('#st-age')) $('#st-age').innerHTML = stopsHTML(AGE_STOPS, v); }
+      if (k === 'age' || k === 'agemax') {
+        s.age = v;
+        if (s.ageMinOn && (Number(s.ageMin) || 0) > v) s.ageMin = v;
+        if ($('#v-age')) $('#v-age').textContent = AGE_STOPS[s.age];
+        if ($('#st-age')) $('#st-age').innerHTML = stopsHTML(AGE_STOPS, s.age);
+        markSetting('age');
+      }
+      if (k === 'agemin') {
+        s.ageMin = v;
+        if (s.ageMaxOn && (Number(s.age) || 0) < v) s.age = v;
+        if ($('#v-agemin')) $('#v-agemin').textContent = AGE_STOPS[s.ageMin];
+        if ($('#st-agemin')) $('#st-agemin').innerHTML = stopsHTML(AGE_STOPS, s.ageMin);
+        if ($('#v-age')) $('#v-age').textContent = AGE_STOPS[s.age];
+        if ($('#st-age')) $('#st-age').innerHTML = stopsHTML(AGE_STOPS, s.age);
+        markSetting('ageMin'); markSetting('age');
+      }
       if (k === 'size') {
         s.size = v;
         const n = (typeof ITEM_LIMIT_CUBES !== 'undefined' && ITEM_LIMIT_CUBES[v]) || [6, 12, 24, 36, 48][v];
@@ -6938,7 +7018,8 @@ function settingsAct(act, el) {
           s.markets[name] = false;
           markSetting('markets');
           save();
-          if (typeof openPlatformWizard === 'function') openPlatformWizard(name, { fromSettings: true });
+          if (typeof showBundleLockFlippy === 'function') showBundleLockFlippy('This marketplace is not connected, so it stays off.', 'Marketplaces');
+          else if (typeof toast === 'function') toast('This marketplace is not connected, so it stays off.');
           return true;
         }
         s.markets[name] = true;
@@ -7358,12 +7439,12 @@ function vehicleRowHTML(v, wz, isBlank) {
   const active = !isBlank && !!(typeof activeVehicle === 'function' && activeVehicle() && activeVehicle().id === v.id);
   const cg = primaryCargo(v);
   const endBtn = isBlank
-    ? `<button type="button" class="btn sm" ${attr('addvehrow')}>Add vehicle</button>`
+    ? `<button type="button" class="btn sm" ${attr('addvehrow')}>Add vehicle/transport</button>`
     : `<button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>`;
   return `<div class="veh-card ${active ? 'on' : ''} ${isBlank ? 'veh-blank' : ''}" data-veh="${v.id}">
     <div class="veh-line">
       <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle/transport name" value="${esc(v.name || '')}"></div>
-      <div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
+      <div class="mpg-wrap"${trailer ? ' hidden' : ''}><div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div></div>
       ${endBtn}
     </div>
     <div class="lab mt8">Cargo space</div>
@@ -8157,14 +8238,20 @@ function bindWizard() {
       const name = b.dataset.v;
       const turningOn = !S.settings.markets[name];
       if (turningOn) {
-        S.settings.markets[name] = true;
-        if (typeof markSetting === 'function') markSetting('markets');
-        save();
-        const already = (S.platforms || []).some((p) => (p.displayName || p.id) === name || (name === 'eBay' && /ebay/i.test(p.displayName || p.id || '')));
-        if (!already && typeof openPlatformWizard === 'function') {
-          openPlatformWizard(name, { fromSetup: true });
+        const already = (S.platforms || []).some((p) => {
+          const n = p.displayName || p.name || p.id || '';
+          const ok = n === name || (name === 'eBay' && /ebay/i.test(String(n))) || (p.id && name && p.id.toLowerCase() === String(name).toLowerCase());
+          return ok && (p.status === 'connected');
+        });
+        if (!already) {
+          S.settings.markets[name] = false;
+          if (typeof showBundleLockFlippy === 'function') showBundleLockFlippy('This marketplace is not connected, so it stays off.', 'Marketplaces');
+          else if (typeof toast === 'function') toast('This marketplace is not connected, so it stays off.');
+          save(); render();
           return;
         }
+        S.settings.markets[name] = true;
+        if (typeof markSetting === 'function') markSetting('markets');
       } else {
         S.settings.markets[name] = false;
         if (typeof markSetting === 'function') markSetting('markets');
@@ -9462,12 +9549,12 @@ function vehicleRowHTML(v, wz, isBlank) {
   const active = !isBlank && !!(typeof activeVehicle === 'function' && activeVehicle() && activeVehicle().id === v.id);
   const cg = (typeof primaryCargo === 'function') ? primaryCargo(v) : { id: 'cargo1', height: '', width: '', depth: '' };
   const endBtn = isBlank
-    ? `<button type="button" class="btn sm" ${attr('addvehrow')}>Add vehicle</button>`
+    ? `<button type="button" class="btn sm" ${attr('addvehrow')}>Add vehicle/transport</button>`
     : `<button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>`;
   return `<div class="veh-card ${active ? 'on' : ''} ${isBlank ? 'veh-blank' : ''}" data-veh="${v.id}">
     <div class="veh-line">
       <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle/transport name" value="${esc(v.name || '')}"></div>
-      <div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
+      <div class="mpg-wrap"${(v.isTrailer || v.isVehicle === false) ? ' hidden' : ''}><div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div></div>
       ${endBtn}
     </div>
     <div class="lab mt8">Cargo space</div>
@@ -10041,14 +10128,14 @@ function vehicleRowHTML(v, wz, isBlank, opts) {
   const editing = !!(opts && opts.editing);
   const endBtn = isBlank
     ? `<div class="veh-line" style="justify-content:flex-start;gap:8px;margin-top:8px">
-        <button type="button" class="btn sm" ${attr('addvehrow')}>${editing ? 'Save' : 'Add vehicle'}</button>
+        <button type="button" class="btn sm" ${attr('addvehrow')}>${editing ? 'Save' : 'Add vehicle/transport'}</button>
         ${editing ? `<button type="button" class="btn sm sec" ${attr('canceleditveh')}>Cancel</button>` : ''}
       </div>`
     : `<button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>`;
   return `<div class="veh-card ${isBlank ? 'veh-blank' : ''}" data-veh="${v.id}">
     <div class="veh-line">
       <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle/transport name" value="${esc(v.name || '')}"></div>
-      <div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
+      <div class="mpg-wrap"${trailer ? ' hidden' : ''}><div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div></div>
     </div>
     <div class="lab mt8">Cargo space</div>
     <div class="row3">
@@ -13430,6 +13517,687 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   if (typeof maybeStartTour === 'function') maybeStartTour();
   if (S.setupDone && S.botsActive && !S.settings.availabilitySet && S.lastDaily !== todayKey()) setTimeout(() => availPrompt(null), 900);
 })();
+</script>
+<script>'use strict';
+
+/* Build 29: filters, platforms, availability blocks, header free mode,
+   trailer MPG, garage-sale map, batch volume. Bots are not switched on here. */
+
+const CONDITION_SCALE29 = [
+  { id: 'new', label: 'New' },
+  { id: 'like-new', label: 'Like new' },
+  { id: 'good', label: 'Good' },
+  { id: 'fair', label: 'Fair' },
+  { id: 'poor', label: 'Poor / for parts' },
+];
+const AGE_LABELS29 = (typeof AGE_STOPS !== 'undefined' && AGE_STOPS.length === 7)
+  ? AGE_STOPS
+  : ['1 day', '3 days', '1 week', '2 weeks', '1 month', '3 months', '6 months'];
+
+function clampAge29() {
+  const s = S.settings;
+  let lo = Math.max(0, Math.min(6, Number(s.ageMin) || 0));
+  let hi = Math.max(0, Math.min(6, Number(s.age) || 0));
+  if (s.ageMinOn && s.ageMaxOn && lo > hi) hi = lo;
+  s.ageMin = lo; s.age = hi;
+}
+
+function platformConnected29(name) {
+  return ((S.platforms || []).some((p) => {
+    const n = p.displayName || p.name || p.id || '';
+    const match = n === name || (name === 'eBay' && /ebay/i.test(String(n)))
+      || (p.id && name && String(p.id).toLowerCase() === String(name).toLowerCase());
+    return match && p.status === 'connected';
+  }));
+}
+
+function normalizeMarkets29() {
+  if (!S.settings) return;
+  S.settings.markets = S.settings.markets || {};
+  (typeof MARKET_DEFAULTS !== 'undefined' ? MARKET_DEFAULTS : Object.keys(S.settings.markets)).forEach((n) => {
+    if (S.settings.markets[n] && !platformConnected29(n)) S.settings.markets[n] = false;
+  });
+}
+
+/* ---------- day blocks + wheel ---------- */
+function dayBlocks29(i) {
+  if (typeof ensureDayHours === 'function') ensureDayHours();
+  const raw = (S.settings.dayHours || [])[i];
+  const asBlock = (x) => {
+    if (!x && x !== 0) return null;
+    if (typeof x === 'object' && x.start && x.end) return { start: x.start, end: x.end };
+    const s = String(x).replace(/[–—]/g, '-');
+    if (s.indexOf('-') < 0) return null;
+    const [a, b] = s.split('-');
+    const pa = parseClock29(a), pb = parseClock29(b);
+    if (!pa || !pb) return null;
+    return { start: pa, end: pb };
+  };
+  if (Array.isArray(raw)) return raw.map(asBlock).filter(Boolean);
+  const one = asBlock(raw);
+  return one ? [one] : [];
+}
+function setDayBlocks29(i, blocks) {
+  if (typeof ensureDayHours === 'function') ensureDayHours();
+  S.settings.dayHours = (S.settings.dayHours || ['', '', '', '', '', '', '']).slice();
+  while (S.settings.dayHours.length < 7) S.settings.dayHours.push('');
+  S.settings.dayHours[i] = (blocks || []).map((b) => ({ start: b.start, end: b.end }));
+  if (typeof markSetting === 'function') markSetting('dayHours');
+  if (typeof syncWindowsFromDayHours === 'function') {
+    // syncWindows expects strings; write a joined label for windows only
+    const hold = S.settings.dayHours.slice();
+    S.settings.dayHours = hold.map((h, idx) => dayBlocks29(idx).map((b) => clockLabel29(b.start) + '–' + clockLabel29(b.end)).join(', '));
+    syncWindowsFromDayHours();
+    S.settings.dayHours = hold;
+  }
+  if (typeof save === 'function') save();
+}
+function parseClock29(s) {
+  s = String(s || '').trim().toLowerCase().replace(/\./g, '');
+  const m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+  if (!m) return null;
+  let h = Number(m[1]), mi = Number(m[2] || 0);
+  const ap = m[3];
+  if (ap === 'pm' && h < 12) h += 12;
+  if (ap === 'am' && h === 12) h = 0;
+  if (h > 23 || mi > 59) return null;
+  return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+}
+function clockLabel29(hhmm) {
+  const p = parseClock29(hhmm);
+  if (!p) return hhmm || '';
+  let h = Number(p.slice(0, 2)), mi = p.slice(3);
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return h + ':' + mi + ' ' + ap;
+}
+
+function dayBlocksHTML29() {
+  const days = (typeof DAY_LABELS !== 'undefined') ? DAY_LABELS : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const short = days.map((d) => d.slice(0, 3));
+  if (!Array.isArray(S.settings.days) || S.settings.days.length !== 7) S.settings.days = [true, true, true, true, true, true, true];
+  return `<div class="day-blocks" id="day-blocks">${short.map((lab, i) => {
+    const on = !!S.settings.days[i];
+    const blocks = on ? dayBlocks29(i) : [];
+    const rows = blocks.map((b, j) => `<div class="day-block">
+        <button type="button" class="tm" data-act="edittime" data-i="${i}" data-j="${j}" data-edge="start">${esc(clockLabel29(b.start))}</button>
+        <span class="muted">–</span>
+        <button type="button" class="tm" data-act="edittime" data-i="${i}" data-j="${j}" data-edge="end">${esc(clockLabel29(b.end))}</button>
+        <button type="button" class="rm" data-act="rmblock" data-i="${i}" data-j="${j}" aria-label="Remove">×</button>
+      </div>`).join('');
+    return `<div class="day-head">
+        <button type="button" class="chip ${on ? 'on' : ''}" data-act="day" data-i="${i}">${esc(lab)}</button>
+      </div>
+      ${on ? `${rows || ''}<button type="button" class="day-add" data-act="addblock" data-i="${i}">+ Add block</button>` : ''}`;
+  }).join('')}</div>`;
+}
+
+function openTimeWheel29(dayI, blockJ, edge) {
+  const blocks = dayBlocks29(dayI);
+  const cur = (blocks[blockJ] || {})[edge] || (edge === 'start' ? '09:00' : '17:00');
+  const [hs, ms] = cur.split(':');
+  let h24 = Number(hs) || 0;
+  let minute = Number(ms) || 0;
+  minute = [0, 15, 30, 45].reduce((a, m) => Math.abs(m - minute) < Math.abs(a - minute) ? m : a, 0);
+  const hours12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const ap0 = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 || 12;
+  if (typeof openSheet !== 'function') return;
+  openSheet(`<div class="wheel-sheet"><div class="sh-t">Time</div>
+    <div class="wheels">
+      <div class="wheel" id="wh-h">${hours12.map((h) => `<div class="wh-item ${h === h12 ? 'hi' : ''}" data-h="${h}">${h}</div>`).join('')}</div>
+      <div class="wheel" id="wh-m">${[0, 15, 30, 45].map((m) => `<div class="wh-item ${m === minute ? 'hi' : ''}" data-m="${m}">:${m < 10 ? '0' : ''}${m}</div>`).join('')}</div>
+      <div class="wheel" id="wh-ap">${['AM', 'PM'].map((a) => `<div class="wh-item ${a === ap0 ? 'hi' : ''}" data-ap="${a}">${a}</div>`).join('')}</div>
+    </div>
+    <button type="button" class="btn" id="wh-go">Set time</button></div>`);
+  const snap = (el, sel, val) => {
+    const node = el.querySelector('[' + sel + '="' + val + '"]');
+    if (node) node.scrollIntoView({ block: 'center' });
+  };
+  const hEl = document.getElementById('wh-h');
+  const mEl = document.getElementById('wh-m');
+  const aEl = document.getElementById('wh-ap');
+  const pad = (el) => {
+    const space = Math.max(0, (el.clientHeight / 2) - 22);
+    el.style.paddingTop = space + 'px';
+    el.style.paddingBottom = space + 'px';
+  };
+  const jump = (el, attr, val) => {
+    pad(el);
+    const node = el.querySelector('[' + attr + '="' + val + '"]');
+    if (!node) return;
+    el.scrollTop = node.offsetTop - el.clientHeight / 2 + node.offsetHeight / 2;
+  };
+  requestAnimationFrame(() => {
+    jump(hEl, 'data-h', h12);
+    jump(mEl, 'data-m', minute);
+    jump(aEl, 'data-ap', ap0);
+  });
+  const pick = (wheel, attr) => {
+    const mid = wheel.getBoundingClientRect();
+    const y = mid.top + mid.height / 2;
+    let best = null, bestD = 1e9;
+    wheel.querySelectorAll('[' + attr + ']').forEach((n) => {
+      const r = n.getBoundingClientRect();
+      const d = Math.abs((r.top + r.height / 2) - y);
+      if (d < bestD) { bestD = d; best = n; }
+    });
+    return best;
+  };
+  const go = document.getElementById('wh-go');
+  if (go) go.onclick = () => {
+    const hN = pick(hEl, 'data-h');
+    const mN = pick(mEl, 'data-m');
+    const aN = pick(aEl, 'data-ap');
+    let h = Number(hN && hN.dataset.h) || 9;
+    const mi = Number(mN && mN.dataset.m) || 0;
+    const ap = (aN && aN.dataset.ap) || 'AM';
+    if (ap === 'PM' && h < 12) h += 12;
+    if (ap === 'AM' && h === 12) h = 0;
+    const val = (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+    const next = dayBlocks29(dayI);
+    while (next.length <= blockJ) next.push({ start: '09:00', end: '17:00' });
+    next[blockJ][edge] = val;
+    if (next[blockJ].start >= next[blockJ].end && edge === 'start') {
+      const [hh, mm] = val.split(':').map(Number);
+      let h2 = hh + 1; if (h2 > 23) h2 = 23;
+      next[blockJ].end = (h2 < 10 ? '0' : '') + h2 + ':' + (mm < 10 ? '0' : '') + mm;
+    }
+    if (next[blockJ].start >= next[blockJ].end && edge === 'end') {
+      const [hh, mm] = val.split(':').map(Number);
+      let h2 = hh - 1; if (h2 < 0) h2 = 0;
+      next[blockJ].start = (h2 < 10 ? '0' : '') + h2 + ':' + (mm < 10 ? '0' : '') + mm;
+    }
+    setDayBlocks29(dayI, next);
+    if (typeof closeOverlay === 'function') closeOverlay(true);
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else if (typeof render === 'function') render();
+  };
+}
+
+/* ---------- availability HTML ---------- */
+const _availPrev29 = (typeof availabilitySettingsHTML === 'function') ? availabilitySettingsHTML : null;
+availabilitySettingsHTML = function availabilitySettingsHTML29() {
+  const s = S.settings || {};
+  const src = s.availabilitySource || 'manual';
+  const calOn = s.availabilitySet && src === 'calendar';
+  const showBlocks = !!(s.availabilitySet && (src === 'manual' || (src === 'calendar' && s.availabilityLimiters)));
+  const srcToggle = (typeof availabilitySourceToggleHTML === 'function')
+    ? availabilitySourceToggleHTML(src)
+    : `<div class="seg2 mt8"><button type="button" class="${src === 'calendar' ? 'on' : ''}" data-act="availsrc" data-v="calendar">Integrate calendar</button>
+        <button type="button" class="${src === 'manual' ? 'on' : ''}" data-act="availsrc" data-v="manual">Manual entry</button></div>`;
+  const calBits = calOn ? `${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('st-') : ''}
+      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest"><i></i></button></div>
+      <div class="lh mt8"><span class="k">Additional limiters</span><button type="button" class="toggle sm ${s.availabilityLimiters ? 'on' : ''}" data-act="limiters"><i></i></button></div>` : '';
+  return `<div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
+      ${s.availabilitySet ? `${srcToggle}${calBits}${showBlocks ? dayBlocksHTML29() : ''}` : ''}
+    </div>`;
+};
+
+/* ---------- search params (filters panel) ---------- */
+const _searchPrev29 = (typeof searchParamsHTML === 'function') ? searchParamsHTML : null;
+searchParamsHTML = function searchParamsHTML29() {
+  const s = S.settings;
+  if (typeof ensureItemCap === 'function') ensureItemCap();
+  clampAge29();
+  const capOn = !!s.itemCapOn;
+  const bp = (typeof buyingPowerAmt === 'function' ? buyingPowerAmt() : Number(S.money && S.money.start) || 0);
+  const capn = Number(s.itemCapUsd) || Math.max(1, Math.round(bp / 2) || 50);
+  const mx = Math.max(bp, capn, 100);
+  const stops = (typeof sizeLimitStops === 'function') ? sizeLimitStops() : [{ id: 'pocket', label: 'Pocket/Backpack' }];
+  const cur = (typeof currentSizeLimit === 'function' && currentSizeLimit()) || stops[0] || { id: 'pocket', label: 'Pocket/Backpack' };
+  const pct = Math.max(1, Math.min(100, Number(s.maxCashOfferPct) || 50));
+  const ageMaxOn = !!s.ageMaxOn;
+  const ageMinOn = !!s.ageMinOn;
+  const ageI = Math.max(0, Math.min(6, Number(s.age) || 0));
+  const ageMinI = Math.max(0, Math.min(6, Number(s.ageMin) || 0));
+  const condOn = !!s.conditionFilterOn;
+  let condI = CONDITION_SCALE29.findIndex((c) => c.id === s.conditionMin);
+  if (condI < 0) condI = 4;
+  const batch = Math.max(1, Math.min(20, Number(s.batchVolume) || 5));
+  const row = (label, extra, toggle) =>
+    `<div class="search-row lh"><span class="k">${label}</span>${extra || ''}${toggle || ''}</div>`;
+  const tog = (act, on) => `<button type="button" class="toggle sm ${on ? 'on' : ''}" data-act="${act}"><i></i></button>`;
+  const slide = (typeof slider === 'function') ? slider : (k, max, val) =>
+    `<input type="range" class="rng" data-rng="${k}" min="0" max="${max}" step="1" value="${val}">`;
+  const stopsH = (typeof stopsHTML === 'function') ? stopsHTML : (arr, i) => arr.map((x, j) => `<span class="${j === i ? 'hi' : ''}">${x}</span>`).join('');
+  return `<div class="sblock" id="search-params">
+    <div class="lh search-head"><span class="k">Additional search parameters</span></div>
+    <div class="search-rows">
+    ${row('Minimum listing age', ageMinOn ? `<span class="v" id="v-agemin">${esc(AGE_LABELS29[ageMinI])}</span>` : '', tog('ageminon', ageMinOn))}
+    ${ageMinOn ? `<div class="search-extra age-stops">${slide('agemin', 6, ageMinI)}<div id="st-agemin">${stopsH(AGE_LABELS29, ageMinI)}</div></div>` : ''}
+    ${row('Maximum listing age', ageMaxOn ? `<span class="v" id="v-age">${esc(AGE_LABELS29[ageI])}</span>` : '', tog('agemaxon', ageMaxOn))}
+    ${ageMaxOn ? `<div class="search-extra age-stops">${slide('age', 6, ageI)}<div id="st-age">${stopsH(AGE_LABELS29, ageI)}</div></div>` : ''}
+    ${row('Condition filter', condOn ? `<span class="v" id="v-cond">${esc(CONDITION_SCALE29[condI].label)}</span>` : '', tog('condfilteron', condOn))}
+    ${condOn ? `<div class="search-extra cond-stops">${slide('condmin', 4, condI)}<div id="st-cond">${stopsH(CONDITION_SCALE29.map((c) => c.label), condI)}</div></div>` : ''}
+    ${row('Batch volume', `<span class="v" id="v-batch">${batch}</span>`, '')}
+    <div class="search-extra">${slide('batchvol', 20, batch).replace('min="0"', 'min="1"')}<div class="stops"><span>1</span><span>10</span><span>20</span></div></div>
+    <div class="search-row lh" id="item-limit"><span class="k">Limit item size</span>${tog('itemlimit', s.itemLimitOn)}</div>
+    ${s.itemLimitOn ? `<div class="search-extra"><select class="field-select" id="sizestop-dd" data-size="stop">${stops.map((x) => `<option value="${esc(x.id)}" ${x.id === cur.id ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></div>` : ''}
+    ${row('Cap budget per item', '', tog('capon', capOn))}
+    ${capOn ? `<div class="search-extra"><span class="v" id="v-cap">$${capn}</span><input type="range" class="rng" data-rng="itemcapusd" min="1" max="${mx}" step="1" value="${capn}" style="--p:${((capn - 1) / Math.max(1, mx - 1)) * 100}%"></div>` : ''}
+    <div class="search-section search-spend">
+      <div class="search-row lh search-row-static"><span class="k">Max spend per offer</span><span class="v" id="v-pct">${pct}%</span></div>
+      <div class="pct-ends"><span>More trades</span><span>Bigger trades</span></div>
+      <input type="range" class="rng" data-rng="maxcashpct" min="1" max="100" step="1" value="${pct}" style="--p:${((pct - 1) / 99) * 100}%">
+      <div class="pct-ticks"><span>1%</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+    </div>
+    <div class="search-section">
+      <div class="lab">Keywords to exclude</div>
+      <div class="field"><input id="exclude-kw" data-act="excludekw" placeholder="Words listings shouldn't include" value="${esc(s.excludeKeywords || '')}"></div>
+    </div>
+    </div>
+  </div>`;
+};
+
+/* ---------- header: Free mode + single bots label ---------- */
+const _hdrPrev29 = (typeof headerHTML === 'function') ? headerHTML : null;
+headerHTML = function headerHTML29() {
+  const on = !!S.botsActive;
+  const offline = !!S.apiOffline;
+  const free = !!(S.settings && S.settings.freeStuffOn);
+  return `<div class="wm">${bird(34)}<div class="wt"><span class="w">Paperflip</span><span class="s">${(typeof TAB_TITLE !== 'undefined' && TAB_TITLE[S.tab]) || ''}</span></div></div>
+    <div class="bots-wrap ${on ? 'on' : 'off'}${offline ? ' offline' : ''}">
+      <label class="free-mode-hdr"><input type="checkbox" data-act="freestuff" ${free ? 'checked' : ''}><span>Free mode</span></label>
+      <button type="button" class="bots-switch" data-act="bots" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="Bots ${on ? 'active' : 'inactive'}">
+        <span class="toggle ${on ? 'on' : ''}"><i></i></span>
+        <span class="bots-lab">${on ? 'Bots active' : 'Bots inactive'}</span>
+      </button>
+    </div>`;
+};
+
+function toggleFreeMode29() {
+  S.settings = S.settings || {};
+  S.settings.freeStuffOn = !S.settings.freeStuffOn;
+  if (typeof markSetting === 'function') markSetting('freeStuffOn');
+  if (typeof save === 'function') save();
+  if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+  else if (typeof render === 'function') render();
+  else if (typeof refreshChrome === 'function') refreshChrome();
+}
+
+/* ---------- trailer MPG hide ---------- */
+function applyTrailerMpg29(root) {
+  (root || document).querySelectorAll('.veh-card, [data-veh]').forEach((card) => {
+    const box = card.querySelector('[data-vehf="isTrailer"]');
+    const mpg = card.querySelector('[data-vehf="mpg"]');
+    if (!mpg) return;
+    let wrap = mpg.closest('.mpg-wrap') || mpg.closest('.mpg-mini');
+    if (wrap && !wrap.classList.contains('mpg-wrap')) {
+      const w = document.createElement('div');
+      w.className = 'mpg-wrap';
+      wrap.parentNode.insertBefore(w, wrap);
+      w.appendChild(wrap);
+      wrap = w;
+    }
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'mpg-wrap';
+      mpg.parentNode.insertBefore(wrap, mpg);
+      wrap.appendChild(mpg);
+    }
+    const on = !!(box && box.checked);
+    wrap.hidden = on;
+    wrap.classList.toggle('hidden', on);
+  });
+}
+
+/* ---------- garage sale map ---------- */
+function tileUrl29(x, y, z) {
+  return 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
+}
+function project29(lat, lng, z) {
+  const n = Math.PI;
+  const x = (Number(lng) + 180) / 360 * Math.pow(2, z);
+  const s = Math.sin(Number(lat) * Math.PI / 180);
+  const y = (1 - Math.log((1 + s) / (1 - s)) / (2 * n)) / 2 * Math.pow(2, z);
+  return { x, y };
+}
+function drawSaleMap29() {
+  const root = document.getElementById('sale-map');
+  if (!root || !S.garageMap) return;
+  const { lat, lng, z, pins, selected } = S.garageMap;
+  const w = root.clientWidth, h = root.clientHeight;
+  const c = project29(lat, lng, z);
+  const ox = w / 2 - c.x * 256, oy = h / 2 - c.y * 256;
+  const zInt = Math.round(z);
+  const tiles = [];
+  const minX = Math.floor((0 - ox) / 256), maxX = Math.floor((w - ox) / 256);
+  const minY = Math.floor((0 - oy) / 256), maxY = Math.floor((h - oy) / 256);
+  const n = Math.pow(2, zInt);
+  for (let x = minX; x <= maxX; x++) {
+    for (let y = minY; y <= maxY; y++) {
+      if (y < 0 || y >= n) continue;
+      const wx = ((x % n) + n) % n;
+      tiles.push(`<img class="tile" alt="" src="${tileUrl29(wx, y, zInt)}" style="left:${Math.round(ox + x * 256)}px;top:${Math.round(oy + y * 256)}px">`);
+    }
+  }
+  const marks = (pins || []).filter((p) => p.lat != null && p.lng != null).map((p) => {
+    const pt = project29(p.lat, p.lng, z);
+    const left = ox + pt.x * 256, top = oy + pt.y * 256;
+    return `<button type="button" class="pin ${selected && selected.id === p.id ? 'on' : ''}" data-act="salepin" data-id="${esc(p.id)}" style="left:${left}px;top:${top}px" aria-label="${esc(p.title || 'Sale')}"></button>`;
+  }).join('');
+  const sel = selected;
+  const pop = sel ? `<div class="sale-pop"><div class="t">${esc(sel.title || 'Garage sale')}</div>
+      <div class="m">${esc(sel.when || '')}${sel.miles != null ? ' · ' + sel.miles + ' mi' : ''}</div>
+      <div class="m">${esc(sel.address || '')}</div>
+      ${sel.description ? `<div class="m">${esc(sel.description)}</div>` : ''}
+      ${sel.url ? `<a class="btn sm mt8" href="${esc(sel.url)}" target="_blank" rel="noopener">Details</a>` : ''}
+    </div>` : '';
+  root.innerHTML = `<div class="tiles">${tiles.join('')}</div>${marks}${pop}<div class="attr">© OpenStreetMap · ${esc((S.garageMap.source) || '')}</div>`;
+}
+function bindSaleMap29() {
+  const root = document.getElementById('sale-map');
+  if (!root || root._b29) return;
+  root._b29 = true;
+  let px = 0, py = 0, last = null, moved = false;
+  root.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('button, a, .sale-pop')) return;
+    last = { x: e.clientX, y: e.clientY }; moved = false;
+    try { root.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  root.addEventListener('pointermove', (e) => {
+    if (!last) return;
+    const dx = e.clientX - last.x, dy = e.clientY - last.y;
+    if (Math.hypot(dx, dy) > 3) moved = true;
+    last = { x: e.clientX, y: e.clientY };
+    const m = S.garageMap;
+    const c = project29(m.lat, m.lng, m.z);
+    c.x -= dx / 256; c.y -= dy / 256;
+    const n = Math.pow(2, m.z);
+    const lng = c.x / n * 360 - 180;
+    const rad = Math.atan(Math.sinh(Math.PI * (1 - 2 * c.y / n)));
+    m.lat = rad * 180 / Math.PI;
+    m.lng = lng;
+    drawSaleMap29();
+  });
+  const up = () => { last = null; };
+  root.addEventListener('pointerup', up);
+  root.addEventListener('pointercancel', up);
+  root.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const m = S.garageMap;
+    m.z = Math.max(8, Math.min(16, m.z + (e.deltaY > 0 ? -0.4 : 0.4)));
+    drawSaleMap29();
+  }, { passive: false });
+}
+
+async function enterGarageMode29() {
+  S.garageMode = true;
+  S.tab = 'deals';
+  const s = S.settings || {};
+  let lat = Number(s.homeLat), lng = Number(s.homeLng);
+  const zip = (String(s.home || '').match(/\b(\d{5})\b/) || [])[1] || '';
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) { lat = 32.86; lng = -96.85; } // Dallas 75220 fallback
+  S.garageMap = { lat, lng, z: 11, pins: [], selected: null, source: '', loading: true };
+  if (typeof render === 'function') render();
+  try {
+    const r = await api('/api/garage-sales?zip=' + encodeURIComponent(zip) + '&radius=' + encodeURIComponent(s.radius || 40)
+      + (Number.isFinite(Number(s.homeLat)) ? '&lat=' + s.homeLat + '&lng=' + s.homeLng : ''));
+    if (r && r.ok) {
+      S.garageMap.pins = r.sales || [];
+      S.garageMap.source = r.source || '';
+      if (r.center && r.center.lat != null) { S.garageMap.lat = r.center.lat; S.garageMap.lng = r.center.lng; }
+    } else if (typeof toast === 'function') toast((r && r.error) || "Can't load garage sales right now");
+  } catch (e) {
+    if (typeof toast === 'function') toast("Can't load garage sales right now");
+  }
+  S.garageMap.loading = false;
+  if (typeof render === 'function') render();
+  requestAnimationFrame(() => { bindSaleMap29(); drawSaleMap29(); });
+}
+function exitGarageMode29() {
+  S.garageMode = false;
+  S.garageMap = null;
+  if (typeof render === 'function') render();
+}
+function garageViewHTML29() {
+  const n = (S.garageMap && S.garageMap.pins || []).length;
+  const loading = S.garageMap && S.garageMap.loading;
+  return `<div class="sale-bar"><div class="t">Garage sales${loading ? '' : ' · ' + n}</div>
+      <button type="button" class="btn sm sec" data-act="exitgarage">Back to Deals</button></div>
+    <div class="sale-map" id="sale-map"></div>`;
+}
+
+/* ---------- deals view wrap ---------- */
+const _dealsPrev29 = (typeof dealsView === 'function') ? dealsView : null;
+dealsView = function dealsView29() {
+  if (S.garageMode) return garageViewHTML29();
+  return _dealsPrev29 ? _dealsPrev29() : '';
+};
+
+/* ---------- tours ---------- */
+if (typeof SURFACE_TOURS === 'object') {
+  if (SURFACE_TOURS.settings) {
+    SURFACE_TOURS.settings.body = 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Additional limiters under Integrate calendar set the hours you will meet, on top of whatever is already busy on Google Calendar. Check the days and add time blocks — I only suggest times inside those hours.';
+  }
+  if (SURFACE_TOURS.deals) {
+    SURFACE_TOURS.deals.body = 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active when you want your agent working. Swipe right to pursue, left to skip, up for As is. Long-press the Deals tab, or press and slide up on it, for Garage sale mode.';
+  }
+}
+
+/* ---------- handleAct / bindSettings / render ---------- */
+function handleAct29Extras(act, el) {
+  if (act === 'freestuff') { toggleFreeMode29(); return true; }
+  if (act === 'limiters') {
+    S.settings.availabilityLimiters = !S.settings.availabilityLimiters;
+    if (typeof markSetting === 'function') markSetting('availabilityLimiters');
+    if (S.settings.availabilityLimiters && typeof showBundleLockFlippy === 'function') {
+      showBundleLockFlippy('Additional limiters are your meeting hours on top of Google Calendar. Check the days and add time blocks. I only suggest times that are free on your calendar and inside those hours.', 'Additional limiters');
+    }
+    if (typeof save === 'function') save();
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'addblock') {
+    const i = Number(el && el.dataset && el.dataset.i);
+    const blocks = dayBlocks29(i);
+    blocks.push({ start: '09:00', end: '17:00' });
+    S.settings.days[i] = true;
+    setDayBlocks29(i, blocks);
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'rmblock') {
+    const i = Number(el.dataset.i), j = Number(el.dataset.j);
+    const blocks = dayBlocks29(i).filter((_, k) => k !== j);
+    setDayBlocks29(i, blocks);
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'edittime') {
+    openTimeWheel29(Number(el.dataset.i), Number(el.dataset.j), el.dataset.edge || 'start');
+    return true;
+  }
+  if (act === 'condfilteron') {
+    S.settings.conditionFilterOn = !S.settings.conditionFilterOn;
+    if (S.settings.conditionFilterOn && !S.settings.conditionMin) S.settings.conditionMin = 'poor';
+    if (typeof markSetting === 'function') markSetting('conditionFilterOn');
+    if (typeof save === 'function') save();
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'exitgarage') { exitGarageMode29(); return true; }
+  if (act === 'salepin') {
+    const id = el && el.dataset && el.dataset.id;
+    const pin = ((S.garageMap && S.garageMap.pins) || []).find((p) => String(p.id) === String(id));
+    if (S.garageMap) S.garageMap.selected = pin || null;
+    drawSaleMap29();
+    return true;
+  }
+  return false;
+}
+
+function installHandleAct29() {
+  if (typeof handleAct !== 'function' || handleAct._b29) return;
+  const prev = handleAct;
+  handleAct = function handleAct29(act, el) {
+    if (handleAct29Extras(act, el)) return;
+    return prev(act, el);
+  };
+  handleAct._b29 = true;
+}
+
+function installBindSettings29() {
+  if (typeof bindSettings !== 'function' || bindSettings._b29) return;
+  const prev = bindSettings;
+  bindSettings = function bindSettings29() {
+    prev();
+    $$('[data-rng]').forEach((r) => {
+      const prevIn = r.oninput;
+      r.oninput = function (e) {
+        if (prevIn) prevIn.call(this, e);
+        const k = r.dataset.rng, v = Number(r.value), s = S.settings;
+        if (k === 'condmin') {
+          s.conditionMin = (CONDITION_SCALE29[v] || CONDITION_SCALE29[4]).id;
+          s.conditionFilterOn = true;
+          if ($('#v-cond')) $('#v-cond').textContent = CONDITION_SCALE29[v].label;
+          if ($('#st-cond') && typeof stopsHTML === 'function') $('#st-cond').innerHTML = stopsHTML(CONDITION_SCALE29.map((c) => c.label), v);
+          if (typeof markSetting === 'function') markSetting('conditionMin');
+          if (typeof save === 'function') save();
+        }
+        if (k === 'batchvol') {
+          s.batchVolume = Math.max(1, Math.min(20, v || 5));
+          if ($('#v-batch')) $('#v-batch').textContent = String(s.batchVolume);
+          if (typeof markSetting === 'function') markSetting('batchVolume');
+          if (typeof save === 'function') save();
+        }
+      };
+    });
+    document.querySelectorAll('[data-vehf="isTrailer"]').forEach((box) => {
+      box.addEventListener('change', () => applyTrailerMpg29(box.closest('.veh-card') || document));
+    });
+    applyTrailerMpg29();
+  };
+  bindSettings._b29 = true;
+}
+
+function installRender29() {
+  if (typeof render !== 'function' || render._b29b) return;
+  const prev = render;
+  render = function render29() {
+    normalizeMarkets29();
+    const out = prev.apply(this, arguments);
+    applyTrailerMpg29();
+    document.querySelectorAll('[data-act="addplat"]').forEach((b) => { if (b.parentNode) b.parentNode.removeChild(b); });
+    if (S.garageMode && document.getElementById('sale-map')) {
+      bindSaleMap29();
+      drawSaleMap29();
+    }
+    return out;
+  };
+  render._b29b = true;
+}
+
+/* long-press / slide-up on Deals tab → garage mode (deck bar still flips Pursue/Finalize) */
+function bindGarageTab29() {
+  const el = document.querySelector('#tabbar [data-tab="deals"], #tabbar [data-act="tab"][data-v="deals"]');
+  if (!el || el._b29g) return;
+  el._b29g = true;
+  let t = null, startY = 0, tracking = false;
+  el.addEventListener('pointerdown', (e) => {
+    startY = e.clientY; tracking = true;
+    t = setTimeout(() => {
+      if (typeof suppressClick !== 'undefined') suppressClick = true;
+      if (typeof vibe === 'function') vibe(25);
+      enterGarageMode29();
+    }, 450);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!tracking) return;
+    if (startY - e.clientY > 36) {
+      clearTimeout(t); tracking = false;
+      if (typeof suppressClick !== 'undefined') suppressClick = true;
+      enterGarageMode29();
+    }
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, () => { clearTimeout(t); tracking = false; }));
+}
+
+const _bindHoldsPrev29 = (typeof bindHolds === 'function') ? bindHolds : null;
+bindHolds = function bindHolds29() {
+  if (_bindHoldsPrev29) {
+    const deals = document.querySelector('[data-tab="deals"]');
+    const bar = document.getElementById('deckbar');
+    // Temporarily hide the deals tab so the old long-press only binds the deck bar.
+    if (deals) deals.removeAttribute('data-tab');
+    _bindHoldsPrev29();
+    if (deals) deals.setAttribute('data-tab', 'deals');
+  }
+  bindGarageTab29();
+};
+
+/* lane updates for batch auto-pause */
+function reportLane29(id, lane) {
+  if (!id || typeof api !== 'function') return;
+  try { api('/api/deals/lane', { method: 'POST', body: { id, lane } }).then((r) => {
+    if (r && r.ok && r.state === 'paused' && r.autoPaused && typeof S !== 'undefined') {
+      S.botsActive = false;
+      if (typeof render === 'function') render();
+    }
+  }).catch(() => {}); } catch (e) {}
+}
+if (typeof swipeCard === 'function') {
+  const _sw = swipeCard;
+  swipeCard = function swipeCard29(dir) {
+    const id = (typeof curCard === 'function' && curCard() && curCard().id) || (S.pursue && S.pursue[0] && S.pursue[0].id);
+    const deck = S.deck;
+    const ret = _sw.apply(this, arguments);
+    if (id && deck === 'pursue') {
+      if (dir === 'right') reportLane29(id, 'finalize');
+      else if (dir === 'left') reportLane29(id, 'skipped');
+    }
+    return ret;
+  };
+}
+
+function installB29() {
+  if (typeof headerHTML === 'function' && !headerHTML._b29) {
+    headerHTML = headerHTML29;
+    headerHTML._b29 = true;
+  }
+  if (typeof searchParamsHTML === 'function' && !searchParamsHTML._b29) {
+    searchParamsHTML = searchParamsHTML29;
+    searchParamsHTML._b29 = true;
+  }
+  if (typeof availabilitySettingsHTML === 'function' && !availabilitySettingsHTML._b29) {
+    availabilitySettingsHTML = availabilitySettingsHTML29;
+    availabilitySettingsHTML._b29 = true;
+  }
+  if (typeof dealsView === 'function' && !dealsView._b29) {
+    if (!dealsView29._prev) dealsView29._prev = dealsView;
+    dealsView = function dealsView29b() {
+      if (S.garageMode) return garageViewHTML29();
+      return dealsView29._prev ? dealsView29._prev() : '';
+    };
+    dealsView._b29 = true;
+  }
+  if (typeof bindHolds === 'function' && !bindHolds._b29) {
+    bindHolds = bindHolds29;
+    bindHolds._b29 = true;
+  }
+  installHandleAct29();
+  installBindSettings29();
+  installRender29();
+  bindGarageTab29();
+}
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t && t.getAttribute && t.getAttribute('data-vehf') === 'isTrailer') {
+    applyTrailerMpg29(t.closest('.veh-card') || document);
+  }
+}, true);
+if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB29);
+setTimeout(installB29, 0);
+document.addEventListener('click', installB29, true);
+if (typeof S !== 'undefined') {
+  S.settings = S.settings || {};
+  if (S.settings.batchVolume == null) S.settings.batchVolume = 5;
+}
 </script>
 </body>
 </html>

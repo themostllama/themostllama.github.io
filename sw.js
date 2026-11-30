@@ -1,5 +1,5 @@
 // Network-first: playtest updates land on refresh; cached copy when offline.
-const C = 'paperflip-v28';
+const C = 'paperflip-v29';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k))))
