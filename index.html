@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 29 -->
+<!-- playtest build 30 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -911,6 +911,10 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .sale-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 0; }
 .sale-bar .t { font-weight: 750; }
 .cond-stops .stops span, .age-stops .stops span { font-size: 10px; }
+
+/* Build 30 */
+.sale-map .pin.curb { background: var(--gain); }
+.travel-stops .stops span { font-size: 10px; }
 </style>
 </head>
 <body>
@@ -1972,7 +1976,7 @@ function toast(msg) {
 
 const PROFILE_KEY = 'paperflip.profile.v1' + (typeof CUR_USER !== 'undefined' && CUR_USER ? `:${CUR_USER}:${CUR_MODE}` : '');
 const SCHEMA_VERSION = 2;
-const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin', 'calSuggestTimes', 'conditionFilter', 'conditionFilterOn', 'conditionMin', 'excludeKeywords', 'homeLat', 'homeLng', 'availabilityLimiters', 'batchVolume'];
+const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin', 'calSuggestTimes', 'conditionFilter', 'conditionFilterOn', 'conditionMin', 'excludeKeywords', 'homeLat', 'homeLng', 'availabilityLimiters', 'batchVolume', 'travelBufferMin'];
 const SAMPLE_SETTINGS = {
   home: 'Sampletown · ZIP 12345', radius: 15, age: 1, size: 1,
   sizes: [false, true, false, true, true, false, false],
@@ -2849,7 +2853,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '29';
+const BUILD = '30';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -12691,11 +12695,17 @@ function installHandleAct26() {
 }
 function installCurCard26() {
   if (typeof curCard !== 'function' || curCard._b26) return;
-  curCard = function curCard26() {
-    const decks = decksForRole();
+  const wrapped = function curCard26() {
+    const decks = typeof decksForRole === 'function' ? decksForRole() : { pursue: S.pursue || [], finalize: S.finalize || [] };
     return (S.deck === 'finalize' ? decks.finalize : decks.pursue)[0] || null;
   };
-  curCard._b26 = true;
+  wrapped._b26 = true;
+  try {
+    curCard = wrapped;
+  } catch (e) {
+    // curCard is declared const in a later file; don't spam the console.
+    curCard._b26 = true;
+  }
 }
 function installB26() { installHandleAct26(); installCurCard26(); }
 if (typeof handleAct === 'function') installHandleAct26();
@@ -14156,30 +14166,8 @@ if (typeof swipeCard === 'function') {
 }
 
 function installB29() {
-  if (typeof headerHTML === 'function' && !headerHTML._b29) {
-    headerHTML = headerHTML29;
-    headerHTML._b29 = true;
-  }
-  if (typeof searchParamsHTML === 'function' && !searchParamsHTML._b29) {
-    searchParamsHTML = searchParamsHTML29;
-    searchParamsHTML._b29 = true;
-  }
-  if (typeof availabilitySettingsHTML === 'function' && !availabilitySettingsHTML._b29) {
-    availabilitySettingsHTML = availabilitySettingsHTML29;
-    availabilitySettingsHTML._b29 = true;
-  }
-  if (typeof dealsView === 'function' && !dealsView._b29) {
-    if (!dealsView29._prev) dealsView29._prev = dealsView;
-    dealsView = function dealsView29b() {
-      if (S.garageMode) return garageViewHTML29();
-      return dealsView29._prev ? dealsView29._prev() : '';
-    };
-    dealsView._b29 = true;
-  }
-  if (typeof bindHolds === 'function' && !bindHolds._b29) {
-    bindHolds = bindHolds29;
-    bindHolds._b29 = true;
-  }
+  // Named function expressions are not in this scope; wrappers are already
+  // assigned at load time (b29.js is included after main.js).
   installHandleAct29();
   installBindSettings29();
   installRender29();
@@ -14198,6 +14186,296 @@ if (typeof S !== 'undefined') {
   S.settings = S.settings || {};
   if (S.settings.batchVolume == null) S.settings.batchVolume = 5;
 }
+</script>
+<script>'use strict';
+
+/* Build 30: travel buffer, discrete batch volume, swipe-gated batches,
+   garage-sale vs curb-alert map. Bots are not switched on here. */
+
+const BATCH_STOPS30 = [1, 5, 10, 20];
+const TRAVEL_STOPS30 = [0, 15, 30, 45, 60, 90];
+
+function snapStop30(n, stops, fallback) {
+  n = Number(n);
+  if (!Number.isFinite(n)) return fallback;
+  let best = stops[0], bestD = Infinity;
+  stops.forEach((s) => {
+    const d = Math.abs(s - n);
+    if (d < bestD || (d === bestD && s > best)) { best = s; bestD = d; }
+  });
+  return best;
+}
+function batchVolume30() {
+  S.settings = S.settings || {};
+  const n = snapStop30(S.settings.batchVolume, BATCH_STOPS30, 5);
+  S.settings.batchVolume = n;
+  return n;
+}
+function travelBuffer30() {
+  S.settings = S.settings || {};
+  const n = snapStop30(S.settings.travelBufferMin, TRAVEL_STOPS30, 30);
+  S.settings.travelBufferMin = n;
+  return n;
+}
+
+/* ---------- availability: travel buffer slider ---------- */
+function availabilitySettingsHTML30() {
+  const s = S.settings || {};
+  const src = s.availabilitySource || 'manual';
+  const calOn = s.availabilitySet && src === 'calendar';
+  const showBlocks = !!(s.availabilitySet && (src === 'manual' || (src === 'calendar' && s.availabilityLimiters)));
+  const srcToggle = (typeof availabilitySourceToggleHTML === 'function')
+    ? availabilitySourceToggleHTML(src)
+    : `<div class="seg2 mt8"><button type="button" class="${src === 'calendar' ? 'on' : ''}" data-act="availsrc" data-v="calendar">Integrate calendar</button>
+        <button type="button" class="${src === 'manual' ? 'on' : ''}" data-act="availsrc" data-v="manual">Manual entry</button></div>`;
+  const buf = travelBuffer30();
+  const bufI = TRAVEL_STOPS30.indexOf(buf);
+  const slide = (typeof slider === 'function') ? slider : (k, max, val) =>
+    `<input type="range" class="rng" data-rng="${k}" min="0" max="${max}" step="1" value="${val}">`;
+  const stopsH = (typeof stopsHTML === 'function') ? stopsHTML : (arr, i) => arr.map((x, j) => `<span class="${j === i ? 'hi' : ''}">${x}</span>`).join('');
+  const bufLabel = buf === 0 ? 'Off' : buf + ' min';
+  const travel = `<div class="lh mt12"><span class="k">Travel buffer</span><span class="v" id="v-travel">${esc(bufLabel)}</span></div>
+      <div class="search-extra travel-stops">${slide('travelbuf', TRAVEL_STOPS30.length - 1, bufI < 0 ? 2 : bufI)}<div id="st-travel">${stopsH(TRAVEL_STOPS30.map((m) => m === 0 ? 'Off' : m + 'm'), bufI < 0 ? 2 : bufI)}</div></div>`;
+  const calBits = calOn ? `${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('st-') : ''}
+      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest"><i></i></button></div>
+      ${travel}
+      <div class="lh mt8"><span class="k">Additional limiters</span><button type="button" class="toggle sm ${s.availabilityLimiters ? 'on' : ''}" data-act="limiters"><i></i></button></div>` : '';
+  return `<div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
+      ${s.availabilitySet ? `${srcToggle}${calBits}${showBlocks ? (typeof dayBlocksHTML29 === 'function' ? dayBlocksHTML29() : '') : ''}` : ''}
+    </div>`;
+}
+availabilitySettingsHTML = availabilitySettingsHTML30;
+
+/* ---------- batch volume: discrete 1 / 5 / 10 / 20 ---------- */
+const _searchPrev30 = searchParamsHTML;
+searchParamsHTML = function searchParamsHTML30() {
+  const html = _searchPrev30();
+  const n = batchVolume30();
+  const idx = Math.max(0, BATCH_STOPS30.indexOf(n));
+  const slide = (typeof slider === 'function') ? slider : (k, max, val) =>
+    `<input type="range" class="rng" data-rng="${k}" min="0" max="${max}" step="1" value="${val}">`;
+  const stopsH = (typeof stopsHTML === 'function') ? stopsHTML : (arr, i) => arr.map((x, j) => `<span class="${j === i ? 'hi' : ''}">${x}</span>`).join('');
+  const block = `${slide('batchvol', 3, idx)}<div id="st-batch">${stopsH(BATCH_STOPS30.map(String), idx)}</div>`;
+  return html.replace(/<div class="search-extra">[\s\S]*?<div class="stops"><span>1<\/span><span>10<\/span><span>20<\/span><\/div><\/div>/,
+    `<div class="search-extra">${block}</div>`);
+};
+
+function bindBatchTravel30() {
+  const rBatch = document.querySelector('[data-rng="batchvol"]');
+  if (rBatch) {
+    const n = batchVolume30();
+    const idx = Math.max(0, BATCH_STOPS30.indexOf(n));
+    rBatch.min = '0'; rBatch.max = '3'; rBatch.step = '1'; rBatch.value = String(idx);
+    if ($('#v-batch')) $('#v-batch').textContent = String(n);
+    const wrap = document.getElementById('st-batch') || rBatch.parentElement;
+    if (wrap && typeof stopsHTML === 'function') {
+      const inner = (wrap.id === 'st-batch') ? wrap : wrap.querySelector('.stops') || wrap;
+      inner.innerHTML = stopsHTML(BATCH_STOPS30.map(String), idx);
+    }
+  }
+  $$('[data-rng]').forEach((r) => {
+    const prev = r.oninput;
+    r.oninput = function (e) {
+      if (prev) prev.call(this, e);
+      const k = r.dataset.rng, v = Number(r.value), s = S.settings;
+      if (k === 'batchvol') {
+        s.batchVolume = BATCH_STOPS30[Math.max(0, Math.min(3, v))] || 5;
+        if ($('#v-batch')) $('#v-batch').textContent = String(s.batchVolume);
+        if ($('#st-batch') && typeof stopsHTML === 'function') $('#st-batch').innerHTML = stopsHTML(BATCH_STOPS30.map(String), BATCH_STOPS30.indexOf(s.batchVolume));
+        if (typeof markSetting === 'function') markSetting('batchVolume');
+        if (typeof save === 'function') save();
+      }
+      if (k === 'travelbuf') {
+        s.travelBufferMin = TRAVEL_STOPS30[Math.max(0, Math.min(TRAVEL_STOPS30.length - 1, v))] ?? 30;
+        if ($('#v-travel')) $('#v-travel').textContent = s.travelBufferMin === 0 ? 'Off' : (s.travelBufferMin + ' min');
+        if ($('#st-travel') && typeof stopsHTML === 'function') {
+          $('#st-travel').innerHTML = stopsHTML(TRAVEL_STOPS30.map((m) => m === 0 ? 'Off' : m + 'm'), TRAVEL_STOPS30.indexOf(s.travelBufferMin));
+        }
+        if (typeof markSetting === 'function') markSetting('travelBufferMin');
+        if (typeof save === 'function') save();
+      }
+    };
+  });
+}
+
+/* ---------- map: garage sales vs curb alerts ---------- */
+function mapMode30() {
+  return (S.settings && S.settings.freeStuffOn) ? 'curbs' : 'sales';
+}
+async function enterMapMode30() {
+  S.garageMode = true;
+  S.tab = 'deals';
+  const s = S.settings || {};
+  const mode = mapMode30();
+  S.mapMode = mode;
+  let lat = Number(s.homeLat), lng = Number(s.homeLng);
+  const zip = (String(s.home || '').match(/\b(\d{5})\b/) || [])[1] || '';
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) { lat = 32.86; lng = -96.85; }
+  S.garageMap = { lat, lng, z: 11, pins: [], selected: null, source: '', loading: true, mode };
+  if (typeof render === 'function') render();
+  try {
+    const q = '/api/garage-sales?mode=' + encodeURIComponent(mode)
+      + '&zip=' + encodeURIComponent(zip)
+      + '&radius=' + encodeURIComponent(s.radius || 40)
+      + (Number.isFinite(Number(s.homeLat)) ? '&lat=' + s.homeLat + '&lng=' + s.homeLng : '');
+    const r = await api(q);
+    if (r && r.ok) {
+      S.garageMap.pins = r.sales || [];
+      S.garageMap.source = r.source || (r.sources || []).join(', ');
+      S.garageMap.sources = r.sources || [];
+      S.garageMap.mode = r.mode || mode;
+      if (r.center && r.center.lat != null) { S.garageMap.lat = r.center.lat; S.garageMap.lng = r.center.lng; }
+    } else if (typeof toast === 'function') toast((r && r.error) || "Can't load the map right now");
+  } catch (e) {
+    if (typeof toast === 'function') toast("Can't load the map right now");
+  }
+  S.garageMap.loading = false;
+  if (typeof render === 'function') render();
+  requestAnimationFrame(() => {
+    if (typeof bindSaleMap29 === 'function') bindSaleMap29();
+    drawMap30();
+  });
+}
+
+function drawMap30() {
+  if (typeof drawSaleMap29 === 'function') {
+    const prev = drawSaleMap29;
+    // Color pins by kind: curb alerts use the gain green.
+    const root = document.getElementById('sale-map');
+    if (root && S.garageMap) {
+      prev();
+      (S.garageMap.pins || []).forEach((p) => {
+        const el = root.querySelector('.pin[data-id="' + CSS.escape(String(p.id)) + '"]');
+        if (el && (p.kind === 'curb' || S.garageMap.mode === 'curbs')) el.classList.add('curb');
+      });
+    }
+  }
+}
+
+const _garageViewPrev = (typeof garageViewHTML29 === 'function') ? garageViewHTML29 : null;
+garageViewHTML29 = function garageViewHTML30() {
+  const n = (S.garageMap && S.garageMap.pins || []).length;
+  const loading = S.garageMap && S.garageMap.loading;
+  const mode = (S.garageMap && S.garageMap.mode) || mapMode30();
+  const title = mode === 'curbs' ? 'Curb alerts' : 'Garage sales';
+  return `<div class="sale-bar"><div class="t">${title}${loading ? '' : ' · ' + n}</div>
+      <button type="button" class="btn sm sec" data-act="exitgarage">Back to Deals</button></div>
+    <div class="sale-map" id="sale-map"></div>`;
+};
+if (typeof enterGarageMode29 === 'function') {
+  enterGarageMode29 = enterMapMode30;
+}
+
+// Redraw after pin select should keep curb class
+const _drawPrev = (typeof drawSaleMap29 === 'function') ? drawSaleMap29 : null;
+if (_drawPrev) {
+  drawSaleMap29 = function drawSaleMap30wrapped() {
+    _drawPrev();
+    const root = document.getElementById('sale-map');
+    if (!root || !S.garageMap) return;
+    (S.garageMap.pins || []).forEach((p) => {
+      const el = root.querySelector('.pin[data-id="' + (window.CSS && CSS.escape ? CSS.escape(String(p.id)) : String(p.id)) + '"]');
+      if (el && (p.kind === 'curb' || S.garageMap.mode === 'curbs')) el.classList.add('curb');
+    });
+    if (S.garageMap.mode === 'curbs' && S.garageMap.selected && !S.garageMap.selected.title) {
+      /* keep pop copy */
+    }
+  };
+}
+
+/* ---------- Flippy: waiting on Pursue swipes ---------- */
+function maybeFlippyWaiting30(rec) {
+  if (!rec || !rec.waitingOnSwipes) {
+    S._b30WaitFlippy = '';
+    return;
+  }
+  const bid = (rec.batch && rec.batch.id) || 'batch';
+  if (S._b30WaitFlippy === bid) return;
+  S._b30WaitFlippy = bid;
+  const n = (rec.batch && rec.batch.openPursue) || 0;
+  const note = n > 1
+    ? 'I have a full batch ready. I’ll start the next one after you swipe all ' + n + ' Pursue cards — right to go after one, left to skip.'
+    : 'I have a full batch ready. I’ll start the next one after you swipe every Pursue card — right to go after one, left to skip.';
+  if (typeof showBundleLockFlippy === 'function') showBundleLockFlippy(note, 'Waiting on you');
+  else if (typeof toast === 'function') toast(note);
+}
+
+if (typeof reportLane29 === 'function') {
+  const _rep = reportLane29;
+  reportLane29 = function reportLane30(id, lane) {
+    if (!id || typeof api !== 'function') return _rep(id, lane);
+    try {
+      api('/api/deals/lane', { method: 'POST', body: { id, lane } }).then((r) => {
+        if (!r) return;
+        if (r.state === 'paused' && r.autoPaused && typeof S !== 'undefined') {
+          S.botsActive = false;
+          if (typeof render === 'function') render();
+        }
+        maybeFlippyWaiting30(r);
+      }).catch(() => {});
+    } catch (e) {}
+  };
+}
+
+async function pollBotsWaiting30() {
+  if (typeof api !== 'function' || !S.botsActive) return;
+  try {
+    const r = await api('/api/bots');
+    if (r) maybeFlippyWaiting30(r);
+  } catch (e) {}
+}
+
+/* ---------- tours ---------- */
+if (typeof SURFACE_TOURS === 'object') {
+  if (SURFACE_TOURS.settings) {
+    SURFACE_TOURS.settings.body = 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Under Integrate calendar, the travel buffer pads busy times so I don’t suggest a meetup too tight against what’s already on your calendar. Additional limiters set the hours you will meet, on top of those busy blocks.';
+  }
+  if (SURFACE_TOURS.deals) {
+    SURFACE_TOURS.deals.body = 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active when you want your agent working. I search in batches — when a batch is full I pause, and I only start the next one after you swipe every Pursue card. Swipe right to pursue, left to skip, up for As is. Long-press the Deals tab, or press and slide up on it, for a map: garage sales, or curb alerts when Free mode is on.';
+  }
+}
+
+/* ---------- free mode toggles map if already open ---------- */
+const _freePrev = (typeof toggleFreeMode29 === 'function') ? toggleFreeMode29 : null;
+toggleFreeMode29 = function toggleFreeMode30() {
+  if (_freePrev) _freePrev();
+  if (S.garageMode) enterMapMode30();
+};
+
+function installBindSettings30() {
+  if (typeof bindSettings !== 'function' || bindSettings._b30) return;
+  const prev = bindSettings;
+  bindSettings = function bindSettings30() {
+    prev();
+    bindBatchTravel30();
+  };
+  bindSettings._b30 = true;
+}
+
+function installB30() {
+  if (typeof availabilitySettingsHTML30 === 'function') {
+    availabilitySettingsHTML = availabilitySettingsHTML30;
+  }
+  if (typeof handleAct === 'function' && !handleAct._b30free) {
+    const prev = handleAct;
+    handleAct = function handleAct30(act, el) {
+      if (act === 'freestuff' && S.garageMode) {
+        const ret = prev(act, el);
+        enterMapMode30();
+        return ret;
+      }
+      return prev(act, el);
+    };
+    handleAct._b30free = true;
+  }
+  installBindSettings30();
+  if (S && S.settings && S.settings.batchVolume == null) S.settings.batchVolume = 5;
+  if (S && S.settings && S.settings.travelBufferMin == null) S.settings.travelBufferMin = 30;
+  pollBotsWaiting30();
+}
+if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB30);
+setTimeout(installB30, 0);
+document.addEventListener('click', installB30, true);
 </script>
 </body>
 </html>
