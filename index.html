@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 27 -->
+<!-- playtest build 28 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2785,7 +2785,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '27b';
+const BUILD = '28';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -6919,12 +6919,12 @@ function settingsAct(act, el) {
     case 'calconnect': {
       S.settings.calendar = S.settings.calendar || { google: {}, apple: {} };
       const which = el.dataset.v;
+      if (which !== 'google') break;
       const rec = S.settings.calendar[which] || {};
       rec.connected = !rec.connected;
       rec.connectedAt = rec.connected ? (typeof nowISO === 'function' ? nowISO() : new Date().toISOString()) : '';
       S.settings.calendar[which] = rec;
       markSetting('calendar');
-      if (rec.connected && typeof toast === 'function') toast(which === 'google' ? 'Google Calendar marked connected · events open in Google Calendar' : 'Apple Calendar marked connected · events download as a .ics file');
       break;
     }
     case 'market': {
@@ -6975,7 +6975,7 @@ const WIZ_BUBBLES = {
   inventory: 'Log anything you already have to flip: tools in the garage, a lamp you don\'t use, whatever\'s ready. You can even add things you still use and lock them so they only trade for the same kind of item, like a different model. You can skip and add items later from the trade tree.',
   buying: 'Buying power is how much you can put into flips right now. Optionally cap how much goes into any one item, so you can work more than one deal. If you enter $0, your bots start your journey by searching for free stuff worth picking up that fits your transport and storage and is within your max driving distance. You can switch this on or off anytime in Settings.',
   markets: 'These are the marketplaces your agent will search. Bots won\'t start looking for deals until you activate the main toggle in the app\'s header.',
-  calendar: 'So the app can put meetups on your calendar and remind you before you go. Connecting opens your calendar (Google in a new tab, Apple via a calendar file on this device). Paperflip never sees your calendar password.',
+  calendar: 'So the app can put meetups on your calendar and remind you before you go. Connect Google Calendar to add events with reminders.',
   lockmeetup: 'Bots will only offer the spot selected. Change anytime.',
 };
 const WIZ_UI = { bubble: '', scroll: 0 };
@@ -8562,8 +8562,8 @@ function addMeetupToCalendar(opts) {
   const loc = (opts && opts.place) || '';
   if (s.google && s.google.connected) {
     window.open(googleCalendarUrl(title, details, loc, ev.start, ev.end), '_blank', 'noopener');
-  }
-  if ((s.apple && s.apple.connected) || !((s.google && s.google.connected))) {
+  } else {
+    // Generic .ics fallback when Google Calendar is not connected. Not an Apple integration.
     downloadICS(title, details, loc, ev.start, ev.end, opts && opts.includeReminder ? ev.alarm : 0);
   }
   if (typeof toast === 'function') toast('Calendar event ready');
@@ -8688,7 +8688,6 @@ function calendarFieldsHTML(prefix) {
   return `<div class="sblock" id="calendar-settings">
     <div class="lh"><span class="k">Calendar and reminders</span></div>
     <div class="trow mt8"><span>Google Calendar / Reminders</span><button type="button" class="toggle sm ${(cal.google && cal.google.connected) ? 'on' : ''}" data-act="calconnect" data-v="google"><i></i></button></div>
-    <div class="trow mt8"><span>Apple Reminders / Calendar</span><button type="button" class="toggle sm ${(cal.apple && cal.apple.connected) ? 'on' : ''}" data-act="calconnect" data-v="apple"><i></i></button></div>
     <div class="lab mt12">Default reminder</div>
     <select class="vsel" id="${prefix}lead" data-set="remindersLead">${REMINDER_LEADS.map((r) => `<option value="${r.min}" ${lead === r.min ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select>
   </div>`;
@@ -9426,7 +9425,7 @@ if (typeof WIZ_BUBBLES === 'object') {
   WIZ_BUBBLES.markets = 'These are the marketplaces your agent will search. Paperflip never contacts a marketplace and never asks for a password — your own agent signs in on its own browser. Bots won\'t start looking for deals until you activate the main toggle in the app\'s header.';
   WIZ_BUBBLES.additem = 'Fill in what you can — every field is optional except a name. The bots fill in the blanks. If you leave Came from blank, I start a new seed tree on its own page, or on that niche\'s page if you picked a niche. Purchased items ask whether the money came from your budget or is additional. Lock a meetup spot or schedule if this item has to stay put.';
   WIZ_BUBBLES.lockschedule = 'Bots will only offer the hours you enter here. Change anytime.';
-  WIZ_BUBBLES.availcal = 'Calendar availability is a stub for now — connecting still opens Google in a new tab or an Apple calendar file. It does not read your free/busy times yet. Switch to Manual entry to set hours per day.';
+  WIZ_BUBBLES.availcal = 'Connect Google Calendar so I can work around times you are already busy, suggest meetup times, and add events with reminders. Switch to Manual entry to set hours per day instead.';
 }
 
 if (typeof SURFACE_TOURS === 'object' && SURFACE_TOURS['add-bubble']) {
@@ -9495,7 +9494,7 @@ function availabilitySettingsHTML() {
     : '';
   return `<div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
       ${s.availabilitySet ? `<div class="seg2 mt8" role="radiogroup" aria-label="Availability source">
-        <button type="button" class="${src === 'calendar' ? 'on' : ''}" data-act="availsrc" data-v="calendar">Google/Apple Calendar</button>
+        <button type="button" class="${src === 'calendar' ? 'on' : ''}" data-act="availsrc" data-v="calendar">Google Calendar</button>
         <button type="button" class="${src === 'manual' ? 'on' : ''}" data-act="availsrc" data-v="manual">Manual entry</button>
       </div>
       ${src === 'calendar' ? '' : days}` : ''}
@@ -9544,7 +9543,6 @@ function calendarFieldsHTML(prefix) {
   return `<div class="sblock" id="calendar-settings">
     <div class="lh"><span class="k">Calendar and reminders</span></div>
     <div class="trow mt8"><span>Google Calendar / Reminders</span><button type="button" class="toggle sm ${(cal.google && cal.google.connected) ? 'on' : ''}" data-act="calconnect" data-v="google"><i></i></button></div>
-    <div class="trow mt8"><span>Apple Reminders / Calendar</span><button type="button" class="toggle sm ${(cal.apple && cal.apple.connected) ? 'on' : ''}" data-act="calconnect" data-v="apple"><i></i></button></div>
     <div class="lab mt12">Default reminder</div>
     <select class="vsel" id="${prefix}lead" data-set="remindersLead">${REMINDER_LEADS.map((r) => `<option value="${r.min}" ${lead === r.min ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select>
   </div>`;
@@ -10757,8 +10755,8 @@ if (!window._b23FocusScroll) {
 if (typeof WIZ_BUBBLES === 'object') {
   WIZ_BUBBLES.schedule = 'Set the hours you can usually meet each day, or integrate a calendar so I can work from it. Skip, and I\'ll ask you per deal you pursue instead. When a schedule is on, I only offer the next couple of days, unless a seller is out of town until a later date — then I can refer to the rest of the week.';
   WIZ_BUBBLES.buying = 'Buying power is how much you can put into flips right now. Optionally cap how much goes into any one item, so you can work more than one deal. If you enter $0, your bots start your journey by searching for free stuff worth picking up that fits your transport and storage and is within your max driving distance. You can switch free mode on or off anytime in Settings.';
-  WIZ_BUBBLES.availcal = 'Connect Google Calendar in a new tab, or add an Apple calendar file on this device. Paperflip never sees your calendar password.';
-  WIZ_BUBBLES.calendar = 'So the app can put meetups on your calendar and remind you before you go. Connecting opens your calendar (Google in a new tab, Apple via a calendar file on this device). Paperflip never sees your calendar password.';
+  WIZ_BUBBLES.availcal = 'Connect Google Calendar so I can work around times you are already busy, suggest meetup times, and add events with reminders.';
+  WIZ_BUBBLES.calendar = 'So the app can put meetups on your calendar and remind you before you go. Connect Google Calendar to add events with reminders.';
 }
 if (typeof SURFACE_TOURS === 'object' && SURFACE_TOURS['deals-finalize']) {
   SURFACE_TOURS['deals-finalize'].body = 'On these cards, your bots have already shared your availability and usual spots and asked for their best time and place within those. When you accept, a confirmation with your final time and place is sent to them. You can also set your calendar and reminders right from here. Swipe right to accept, left to decline.';
@@ -11572,6 +11570,7 @@ function flipCalConnect(el) {
   S.settings = S.settings || {};
   S.settings.calendar = S.settings.calendar || { google: {}, apple: {} };
   const which = (el && el.dataset && el.dataset.v) || 'google';
+  if (which !== 'google') return;
   const rec = S.settings.calendar[which] || {};
   rec.connected = !rec.connected;
   rec.connectedAt = rec.connected ? (typeof nowISO === 'function' ? nowISO() : new Date().toISOString()) : '';
@@ -11581,9 +11580,6 @@ function flipCalConnect(el) {
   document.querySelectorAll('[data-act="calconnect"][data-v="' + which + '"], [data-wz="calconnect"][data-v="' + which + '"]').forEach((b) => {
     b.classList.toggle('on', !!rec.connected);
   });
-  if (rec.connected && typeof toast === 'function') {
-    toast(which === 'google' ? 'Google Calendar marked connected · events open in Google Calendar' : 'Apple Calendar marked connected · events download as a .ics file');
-  }
   if (!S.setupDone && typeof render === 'function') render();
   else if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
   else if (typeof render === 'function') render();
@@ -12767,10 +12763,7 @@ function showCalFlippy(text) {
 
 async function flipCalConnect27(el) {
   const which = (el && el.dataset && el.dataset.v) || 'google';
-  if (which === 'apple') {
-    showCalFlippy('Apple Calendar is not a live account link yet. Connect Google Calendar to read free/busy, suggest times, and create events with reminders.');
-    return;
-  }
+  if (which !== 'google') return;
   if (!canServer27()) {
     showCalFlippy('Sign in to connect Google Calendar.');
     return;
@@ -13071,6 +13064,52 @@ setTimeout(async () => {
     if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
   }
 }, 900);
+</script>
+<script>'use strict';
+
+/* Build 28: Google Calendar is the only calendar integration.
+   Remove leftover Apple rows/toggles if an older view still paints them.
+   The unlabeled .ics download remains a fallback when Google is not connected. */
+
+function stripAppleCalendarUI(root) {
+  root = root || document;
+  if (!root.querySelectorAll) return;
+  root.querySelectorAll('[data-act="calconnect"][data-v="apple"], [data-wz="calconnect"][data-v="apple"]').forEach((b) => {
+    const row = b.closest('.trow') || b.parentElement;
+    if (row && row.parentNode) row.parentNode.removeChild(row);
+    else if (b.parentNode) b.parentNode.removeChild(b);
+  });
+  root.querySelectorAll('[data-act="availsrc"][data-v="calendar"], [data-wz="availsrc"][data-v="calendar"]').forEach((b) => {
+    if (/Apple/i.test(b.textContent || '')) b.textContent = 'Google Calendar';
+  });
+}
+
+const _calFieldsPrev28 = (typeof calendarFieldsHTML === 'function') ? calendarFieldsHTML : null;
+calendarFieldsHTML = function calendarFieldsHTML28(prefix) {
+  let html = _calFieldsPrev28 ? _calFieldsPrev28(prefix) : '';
+  html = html.replace(/<div class="trow[^"]*">\s*<span>Apple Reminders \/ Calendar<\/span>[\s\S]*?<\/div>/g, '');
+  html = html.replace(/Google\/Apple Calendar/g, 'Google Calendar');
+  return html;
+};
+
+function installRender28() {
+  if (typeof render !== 'function' || render._b28) return;
+  const prev = render;
+  render = function render28() {
+    const out = prev.apply(this, arguments);
+    stripAppleCalendarUI(document);
+    return out;
+  };
+  render._b28 = true;
+}
+
+function installB28() {
+  installRender28();
+  stripAppleCalendarUI(document);
+}
+if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB28);
+setTimeout(installB28, 0);
+document.addEventListener('click', installB28, true);
 </script>
 <script>'use strict';
 const TAB_TITLE = { tree: 'Trade tree', chats: 'Chats', deals: 'Deals', money: 'Money', settings: 'Settings' };
