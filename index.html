@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 24c -->
+<!-- playtest build 25 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -794,6 +794,17 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 /* Highlight without raising #view (or list rows) above the bubble */
 .tour-hi { z-index: auto; }
 #view.tour-hi { box-shadow: none; outline: 3px solid var(--btn); outline-offset: -3px; }
+
+
+/* Build 25: tighter Additional search parameters rows */
+#search-params .search-rows { display: flex; flex-direction: column; gap: 0; }
+#search-params .search-rows > .lh { margin-top: 0; padding: 8px 0; min-height: 36px; align-items: center; }
+#search-params .search-rows > .sblock { margin: 0; }
+#search-params .search-rows > .lab { margin-top: 8px; }
+#use-current-loc { width: 100%; }
+
+.rowl.turnover-line { font-size: 12px; color: var(--muted); font-weight: 560; margin-top: 2px; }
+.rowl.turnover-line .k { font-weight: 560; }
 </style>
 </head>
 <body>
@@ -1646,7 +1657,7 @@ function defaultState() {
       seeking: [], gas: '', noFixedHome: false, cargo: '',
       storage: { has: false, name: '', location: '', size: '', monthly: '' },
       spots: [],
-      freeStuffOn: false, ageMaxOn: false, ageMinOn: false, itemCapOn: false, availabilitySource: 'manual', calSuggestTimes: false,
+      freeStuffOn: false, ageMaxOn: false, ageMinOn: false, itemCapOn: false, availabilitySource: 'calendar', calSuggestTimes: false, conditionFilter: [], excludeKeywords: '',
     },
     platforms: [],
     sim: [], todayAvail: null, lastDaily: null,
@@ -1855,7 +1866,7 @@ function toast(msg) {
 
 const PROFILE_KEY = 'paperflip.profile.v1' + (typeof CUR_USER !== 'undefined' && CUR_USER ? `:${CUR_USER}:${CUR_MODE}` : '');
 const SCHEMA_VERSION = 2;
-const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin', 'calSuggestTimes'];
+const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin', 'calSuggestTimes', 'conditionFilter', 'excludeKeywords', 'homeLat', 'homeLng'];
 const SAMPLE_SETTINGS = {
   home: 'Sampletown · ZIP 12345', radius: 15, age: 1, size: 1,
   sizes: [false, true, false, true, true, false, false],
@@ -2061,6 +2072,7 @@ function migrateState() {
   if (typeof migrateBuild22 === 'function') migrateBuild22();
   if (typeof migrateBuild22b === 'function') migrateBuild22b();
   if (typeof migrateBuild23 === 'function') migrateBuild23();
+  if (typeof migrateBuild25 === 'function') migrateBuild25();
   S.updatedAt = t;
 }
 
@@ -2711,7 +2723,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '24c';
+const BUILD = '25';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -3115,6 +3127,9 @@ function dealToCard(d) {
     riskReasons: [d.stale ? 'Listing info is more than 3 days old' : 'Recent listing', res ? 'Has a resale range' : 'No sold comps yet', 'Meet in a public place'],
     reasons, platform: SRC_LABEL[d.source] || d.source || '', listingUrl: d.listing_url || null, posted: t, stale: !!d.stale,
     contacted: d.contacted || null, record: { id: d.id, source: d.source, listing_id: d.listing_id, listing_url: d.listing_url, item: d.item, origin: d.origin },
+    nicheTurnoverDays: d.niche_turnover_days || d.nicheTurnoverDays || (d.comps && (d.comps.niche_days || d.comps.nicheDays)) || null,
+    itemTurnoverDays: d.item_turnover_days || d.itemTurnoverDays || d.turnover_days || d.days_to_sell || (d.comps && (d.comps.item_days || d.comps.avg_days || d.comps.avgDays)) || null,
+    comps: d.comps || null,
   };
   if (typeof applyItemSize === 'function' && typeof itemSizeRecord === 'function') {
     const sz = itemSizeRecord(d);
@@ -3525,7 +3540,7 @@ function dealsView() {
         : `<div class="empty">${bird(56)}<div>Looking for deals…</div></div>`));
   } else body = `<div class="ghost g2"></div><div class="ghost"></div>${S.deck === 'pursue' ? pursueCardHTML(top) : finalCardHTML(top)}`;
   const hints = S.deck === 'pursue'
-    ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  As is</button><button class="r" data-act="swipe" data-d="right">Negotiate  →</button></div>`
+    ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  As is</button><button class="r" data-act="swipe" data-d="right">Pursue  →</button></div>`
     : `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Decline</button><button class="r" data-act="swipe" data-d="right">Accept  →</button></div>`;
   const tip = '';
   return `${paused}<div class="deckbar" id="deckbar"><div class="seg2"><button class="${S.deck === 'pursue' ? 'on' : ''}" data-act="deck" data-v="pursue">Pursue <span class="cnt">${pursue.length}</span></button><button class="${S.deck === 'finalize' ? 'on' : ''}" data-act="deck" data-v="finalize">Finalize <span class="cnt">${finalize.length}</span></button></div></div>
@@ -4994,12 +5009,17 @@ function editBubbleSheet(id) {
       ${typeof itemTradePolicyHTML === 'function' ? itemTradePolicyHTML('eb-', n) : ''}
       ${typeof itemLockMeetupHTML === 'function' ? itemLockMeetupHTML('eb-', n) : ''}
       ${typeof pickupExpenseFieldsHTML === 'function' ? pickupExpenseFieldsHTML('eb-', n.pickupExpenses) : ''}
+      ${typeof receiptAttachHTML === 'function' ? receiptAttachHTML('eb-', n) : ''}
+      ${n.st !== 'sold' && typeof markItemSoldSheet === 'function' ? '<button type="button" class="btn sec mt8" id="eb-marksold">Mark as sold</button>' : (n.st === 'sold' ? `<div class="split mt8" id="eb-soldinfo"><div class="lab">Sold</div><div>Sale ${typeof money === 'function' ? money(n.sold || 0) : (n.sold || 0)}</div></div>` : '')}
       <button class="btn mt8" id="eb-go">Save item</button>
       <button class="btn sec mt8" id="eb-del" style="color:var(--bad)">Delete item</button>`;
     if (document.querySelector('#overlay .sheet')) { if (typeof updateSheetHTML === 'function') updateSheetHTML(html); else openSheet(html); }
     else openSheet(html);
     if (typeof bindItemSizeFields === 'function') bindItemSizeFields('eb-', vals);
     if (typeof bindItemExtra === 'function') bindItemExtra('eb-', n, draw);
+    if (typeof bindReceiptAttach === 'function') bindReceiptAttach('eb-', n);
+    const markBtn = document.getElementById('eb-marksold');
+    if (markBtn && typeof markItemSoldSheet === 'function') markBtn.onclick = () => markItemSoldSheet(n, () => editBubbleSheet(id));
     const estBtn = $('#eb-est');
     if (estBtn) estBtn.onclick = () => {
       const size = typeof readItemSizeFields === 'function' ? readItemSizeFields('eb-', vals) : { rec: {} };
@@ -7280,7 +7300,7 @@ function vehicleRowHTML(v, wz, isBlank) {
     : `<button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>`;
   return `<div class="veh-card ${active ? 'on' : ''} ${isBlank ? 'veh-blank' : ''}" data-veh="${v.id}">
     <div class="veh-line">
-      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle name" value="${esc(v.name || '')}"></div>
+      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle/transport name" value="${esc(v.name || '')}"></div>
       <div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
       ${endBtn}
     </div>
@@ -8019,6 +8039,8 @@ function bindWizard() {
     const a = b.dataset.wz, i = S.wizStep || 0, w = WIZ[i];
     const finish = (skipped) => {
       S.setupDone = true; S.wizStep = 0;
+      S.tab = 'deals';
+      S.tour = { open: false, done: false, skipped: false };
       if (typeof recordSetup === 'function') recordSetup({ skipped: !!skipped });
       save(); render();
       toast('Setup done · happy flipping!');
@@ -8095,11 +8117,11 @@ function bindWizard() {
 /* First-run walkthrough. Skippable, replayable from Settings. */
 
 const TOUR_STEPS = [
+  { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble or a new page (another tree canvas), hold-and-drag to arrange (a child always stays above the items that fed it), or turn on Drag screen to pan. Glow means you own it; a cash bubble is a sale. Open a notes chat from any item. When you add or edit an item, you can mark it as a Small item (about 12×12×12 in) or type its depth, width, height, and weight so I can check whether it fits your vehicle.' },
+  { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
   { tab: 'deals', sel: '.bots-wrap', title: 'Your bots switch', body: 'This is the master switch for flipping. Slide the toggle right to turn bots on (then confirm Activate). Slide it left to turn them off. It starts off, and nothing is sent while it is off.' },
   { tab: 'deals', sel: '#deckbar', title: 'Pursue and Finalize', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Hold this bar, or hold the Deals tab, to switch decks.' },
   { tab: 'deals', sel: '#deck', title: 'Your deal decks', body: 'These are your deal decks. The Pursue deck is a stack of freshly curated listings based on your settings and preferences. Swipe right to pursue, left to skip, or up for As is. The Finalize deck is a stack of completed negotiations. Swipe right to agree to the set time and date, or left to decline.' },
-  { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
-  { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble or a new page (another tree canvas), hold-and-drag to arrange (a child always stays above the items that fed it), or turn on Drag screen to pan. Glow means you own it; a cash bubble is a sale. Open a notes chat from any item. When you add or edit an item, you can mark it as a Small item (about 12×12×12 in) or type its depth, width, height, and weight so I can check whether it fits your vehicle.' },
   { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — edits ask for a reason so you can keep track of your profit history. Mileage entries show the vehicle you used. Expenses show the total since you started, and an average per month once you have three months of data. Recurring costs and the reinvest vs take-home split live on this tab.' },
   { tab: 'money', sel: '#expenses-stat', title: 'Expenses so far', body: 'This is everything you have paid since you started — recurring costs plus pickup expenses like gas and fees. Average per month stays as a dash until you have at least three months of data.' },
   { tab: 'money', sel: '#costs-summary', title: 'Recurring costs', body: 'Storage, vehicle rentals, and other recurring costs are tracked here with a tax category, so tax time is easier. Open the breakdown anytime from this card.' },
@@ -8110,8 +8132,8 @@ const TOUR_STEPS = [
 function tourActive() { return !!(S && S.tour && S.tour.open); }
 
 function maybeStartTour() {
-  if (!S || !S.setupDone || lockActive() || !S.setupDone) return;
-  if (S.tour && (S.tour.done || S.tour.skipped)) return;
+  if (!S || !S.setupDone || lockActive()) return;
+  if (S.tour && (S.tour.done || S.tour.skipped || S.tour.open)) return;
   startTour(0);
 }
 function startTour(at) {
@@ -8133,6 +8155,7 @@ function endTour(skipped) {
   hideTour();
   if (typeof closeCostsPageQuiet === 'function') closeCostsPageQuiet();
   else { const p = $('#page'); if (p && p.querySelector('.costs-page')) p.innerHTML = ''; }
+  S.tab = 'deals';
   save();
   render();
   if (typeof maybeShowMeetupLog === 'function') setTimeout(maybeShowMeetupLog, 250);
@@ -8637,7 +8660,7 @@ function itemLockMeetupHTML(prefix, rec) {
   rec = rec || {};
   const locs = (typeof lockableMeetupLocations === 'function') ? lockableMeetupLocations() : [];
   const locked = !!rec.lockMeetup;
-  return `<label class="veh-check mt12"><input type="checkbox" id="${prefix}lockmeet" ${locked ? 'checked' : ''}><span>Lock meetup location</span></label>
+  return `<label class="veh-check mt12"><input type="checkbox" id="${prefix}lockmeet" ${locked ? 'checked' : ''}><span>Lock to meetup location</span></label>
     ${locked ? `<div class="chips mt8" id="${prefix}locklocs">${locs.map((l) => `<button type="button" class="chip ${rec.lockMeetupLocationId === l.id ? 'on' : ''}" data-lockloc="${esc(l.id)}">${esc(l.label)}</button>`).join('') || '<span class="muted small">Add a home or storage in Settings first.</span>'}</div>` : ''}`;
 }
 function itemPolicyFieldsHTML(prefix, rec) {
@@ -9368,7 +9391,7 @@ function vehicleRowHTML(v, wz, isBlank) {
     : `<button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>`;
   return `<div class="veh-card ${active ? 'on' : ''} ${isBlank ? 'veh-blank' : ''}" data-veh="${v.id}">
     <div class="veh-line">
-      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle name" value="${esc(v.name || '')}"></div>
+      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle/transport name" value="${esc(v.name || '')}"></div>
       <div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
       ${endBtn}
     </div>
@@ -9584,9 +9607,9 @@ function itemLockMeetupHTML(prefix, rec) {
   const locs = (typeof lockableMeetupLocations === 'function') ? lockableMeetupLocations() : [];
   const locked = !!rec.lockMeetup;
   const lockSched = !!rec.lockSchedule;
-  return `<label class="veh-check mt12"><input type="checkbox" id="${prefix}lockmeet" ${locked ? 'checked' : ''}><span>Lock meetup location</span></label>
+  return `<label class="veh-check mt12"><input type="checkbox" id="${prefix}lockmeet" ${locked ? 'checked' : ''}><span>Lock to meetup location</span></label>
     ${locked ? `<div class="chips mt8" id="${prefix}locklocs">${locs.map((l) => `<button type="button" class="chip ${rec.lockMeetupLocationId === l.id ? 'on' : ''}" data-lockloc="${esc(l.id)}">${esc(l.label)}</button>`).join('') || ''}</div>` : ''}
-    <label class="veh-check mt8"><input type="checkbox" id="${prefix}locksched" ${lockSched ? 'checked' : ''}><span>Lock proposed meetup schedule</span></label>
+    <label class="veh-check mt8"><input type="checkbox" id="${prefix}locksched" ${lockSched ? 'checked' : ''}><span>Lock to meetup schedule</span></label>
     ${lockSched ? `<div class="field mt8"><input id="${prefix}lockschedtxt" placeholder="e.g. Weekdays 5–8 PM" value="${esc(rec.lockScheduleText || '')}"></div>` : ''}`;
 }
 
@@ -9738,6 +9761,7 @@ function addBubbleSheet() {
       ${st === 'sold' && typeof saleSplitHTML === 'function' ? saleSplitHTML('ab', Number(rec.sold || 0) || Number((document.getElementById('ab-sold')||{}).value)||0) : ''}
       ${itemLockMeetupHTML('ab-', rec)}
       ${pickupExpenseFieldsHTML('ab-', rec.pickupEx)}
+      ${typeof receiptAttachHTML === 'function' ? receiptAttachHTML('ab-', rec) : ''}
       <button class="btn" id="ab-go">Add to inventory</button>`;
     if (document.querySelector('#overlay .sheet')) { if (typeof updateSheetHTML === 'function') updateSheetHTML(html); else openSheet(html); }
     else openSheet(html);
@@ -9748,6 +9772,7 @@ function addBubbleSheet() {
     if (typeof bindItemSizeFields === 'function') bindItemSizeFields('ab-', draw.vals);
     if (typeof bindItemExtra === 'function') bindItemExtra('ab-', draw.vals, draw);
     if (typeof bindSplitSlider === 'function') bindSplitSlider();
+    if (typeof bindReceiptAttach === 'function') bindReceiptAttach('ab-', draw.vals);
     $$('[data-st]').forEach((b) => b.onclick = () => { st = b.dataset.st; draw(); });
     $$('[data-from]').forEach((b) => b.onclick = () => { const id = b.dataset.from; from.has(id) ? from.delete(id) : from.add(id); draw(); });
     const nameEl = $('#ab-name');
@@ -9774,6 +9799,7 @@ function addBubbleSheet() {
         nd.pickupExpenses = logPickupExpenses(name, ex, nd.pickupExpenses);
         draw.vals.pickupEx = ex;
       }
+      if (draw.vals.receipt || draw.vals.receiptFile) nd.receipt = draw.vals.receipt || draw.vals.receiptFile;
       if (st === 'sold') {
         const sold = Number(($('#ab-sold') || {}).value) || 0, cost = Number(($('#ab-cost') || {}).value) || 0;
         if (sold) { nd.sold = sold; nd.cashPop = true; const cash = S.money.locations.find((l) => /cash/i.test(l.name)) || S.money.locations[0]; if (cash) cash.amt += sold; S.money.profit += sold - cost; S.money.records.unshift(touchUser({ kind: 'Sale', note: `${name} sold`, amt: sold, reason: 'Sale', date: shortDate() })); S.settingsMeta.profit = { source: 'user', updatedAt: nowISO() }; }
@@ -9947,7 +9973,7 @@ function vehicleRowHTML(v, wz, isBlank, opts) {
     : `<button type="button" class="x" ${attr('delveh', ` data-id="${v.id}"`)} aria-label="Remove">×</button>`;
   return `<div class="veh-card ${isBlank ? 'veh-blank' : ''}" data-veh="${v.id}">
     <div class="veh-line">
-      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle name" value="${esc(v.name || '')}"></div>
+      <div class="field"><input data-vehf="name" data-id="${v.id}" placeholder="Vehicle/transport name" value="${esc(v.name || '')}"></div>
       <div class="field mpg-mini"><span class="small muted">Avg MPG</span><input data-vehf="mpg" data-id="${v.id}" inputmode="decimal" placeholder="—" value="${v.mpg != null && v.mpg !== '' ? esc(String(v.mpg)) : ''}"></div>
     </div>
     <div class="lab mt8">Cargo space</div>
@@ -10524,7 +10550,7 @@ function dealsView() {
         : `<div class="empty">${bird(56)}<div>Looking for deals…</div></div>`));
   } else body = `<div class="ghost g2"></div><div class="ghost"></div>${S.deck === 'pursue' ? pursueCardHTML(top) : finalCardHTML(top)}`;
   const hints = S.deck === 'pursue'
-    ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  As is</button><button class="r" data-act="swipe" data-d="right">Negotiate  →</button></div>`
+    ? `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Skip</button><button class="m" data-act="swipe" data-d="up">↑  As is</button><button class="r" data-act="swipe" data-d="right">Pursue  →</button></div>`
     : `<div class="swipes"><button class="l" data-act="swipe" data-d="left">←  Decline</button><button class="r" data-act="swipe" data-d="right">Accept  →</button></div>`;
   const tip = '';
   return `${paused}<div class="deckbar" id="deckbar"><div class="seg2"><button class="${S.deck === 'pursue' ? 'on' : ''}" data-act="deck" data-v="pursue">Pursue</button><button class="${S.deck === 'finalize' ? 'on' : ''}" data-act="deck" data-v="finalize">Finalize</button></div></div>
@@ -10858,7 +10884,7 @@ function settingsView() {
     ${availabilitySettingsHTML()}
     <div class="sblock" id="vehicles-settings">${typeof placesFormHTML === 'function' ? placesFormHTML('st', ['vehicles']) : ''}</div>
     ${typeof marketsBlock === 'function' ? marketsBlock() : ''}
-    ${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('st-') : ''}
+    ${(S.settings.availabilitySet && S.settings.availabilitySource === 'calendar') ? '' : (typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('st-') : '')}
     ${typeof searchParamsHTML === 'function' ? searchParamsHTML() : ''}
     <div class="sblock" id="appearance-settings"><div class="lh"><span class="k">Appearance</span></div><div class="seg2 mt8">${th.map((t) => `<button class="${S.theme === t ? 'on' : ''}" data-act="theme" data-v="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
     <div class="sblock" id="settings-end">
@@ -11188,6 +11214,795 @@ function landOnDecksIfReady() {
   if (typeof S === 'undefined' || !S || !S.setupDone) return;
   S.tab = 'deals';
 }
+</script>
+<script>'use strict';
+
+/* Build 25: current location, storage A/B, trailer hides MPG, calendar
+   default + working toggles, lock labels, receipt attach, search params,
+   mark as sold, money history CSV, wizard -> tour (Tree…Settings). */
+
+function migrateBuild25() {
+  if (!S || !S.settings) return;
+  const s = S.settings;
+  if (!s.availabilitySource) s.availabilitySource = 'calendar';
+  if (!Array.isArray(s.conditionFilter)) s.conditionFilter = [];
+  if (s.excludeKeywords == null) s.excludeKeywords = '';
+  (s.locations || []).forEach((loc) => {
+    if (!loc) return;
+    if (!Array.isArray(loc.storageUnits) || !loc.storageUnits.length) {
+      if (loc.unitH || loc.unitW || loc.unitD) {
+        loc.storageUnits = [{ id: (loc.id || 'loc') + '_su1', unitH: loc.unitH || '', unitW: loc.unitW || '', unitD: loc.unitD || '' }];
+      } else {
+        loc.storageUnits = [];
+      }
+    }
+  });
+}
+
+function locationStorageUnits(loc) {
+  if (loc && Array.isArray(loc.storageUnits) && loc.storageUnits.length) {
+    return loc.storageUnits.map((u, i) => ({
+      id: u.id || ((loc.id || 'loc') + '_su' + (i + 1)),
+      unitH: u.unitH != null ? u.unitH : (u.h || ''),
+      unitW: u.unitW != null ? u.unitW : (u.w || ''),
+      unitD: u.unitD != null ? u.unitD : (u.d || ''),
+    }));
+  }
+  if (loc && (loc.unitH || loc.unitW || loc.unitD)) {
+    return [{ id: (loc.id || 'loc') + '_su1', unitH: loc.unitH || '', unitW: loc.unitW || '', unitD: loc.unitD || '' }];
+  }
+  return [{ id: (loc && loc.id ? loc.id : 'new') + '_su1', unitH: '', unitW: '', unitD: '' }];
+}
+function storageLineLabel(i, total) {
+  if (total <= 1) return 'Storage size';
+  return 'Storage ' + String.fromCharCode(65 + i) + ' size';
+}
+function syncStorageUnitsToLegacy(rec) {
+  const units = locationStorageUnits(rec);
+  const first = units[0] || { unitH: '', unitW: '', unitD: '' };
+  rec.unitH = first.unitH; rec.unitW = first.unitW; rec.unitD = first.unitD;
+  rec.storageUnits = units;
+  return rec;
+}
+
+/* ---------- Use current location ---------- */
+async function reverseGeocode(lat, lng) {
+  const tryFetch = async (url) => {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    return r.json();
+  };
+  try {
+    const url = (typeof apiUrl === 'function' ? apiUrl('/api/geo/reverse?') : '/api/geo/reverse?') +
+      'lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+    const j = await tryFetch(url);
+    if (j && j.ok && j.label) return j;
+    if (j && j.ok && j.results && j.results[0] && j.results[0].label) return j.results[0];
+  } catch (e) {}
+  try {
+    const j = await tryFetch('https://photon.komoot.io/reverse?lang=en&lon=' + encodeURIComponent(lng) + '&lat=' + encodeURIComponent(lat));
+    const feat = j && j.features && j.features[0];
+    if (feat && typeof formatPhotonFeature === 'function') {
+      const rec = formatPhotonFeature(feat);
+      if (rec && rec.label) return rec;
+    }
+    const p = feat && feat.properties;
+    if (p) {
+      const parts = [p.housenumber && p.street ? (p.housenumber + ' ' + p.street) : (p.street || p.name), p.city, p.state, p.postcode].filter(Boolean);
+      if (parts.length) return { label: parts.join(', '), lat, lng, source: 'photon' };
+    }
+  } catch (e) {}
+  try {
+    const j = await tryFetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng));
+    if (j && j.display_name) return { label: j.display_name, lat, lng, source: 'nominatim' };
+  } catch (e) {}
+  return { label: Number(lat).toFixed(5) + ', ' + Number(lng).toFixed(5), lat, lng, source: 'coords' };
+}
+
+async function useCurrentLocation() {
+  if (!navigator.geolocation) {
+    if (typeof toast === 'function') toast("This phone can't share a location.");
+    return null;
+  }
+  if (typeof toast === 'function') toast('Getting your location…');
+  const pos = await new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      (err) => {
+        if (typeof toast === 'function') toast(err && err.code === 1 ? 'Location permission was declined.' : "Couldn't get your location.");
+        resolve(null);
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+    );
+  });
+  if (!pos) return null;
+  const rec = await reverseGeocode(pos.lat, pos.lng);
+  const label = (rec && rec.label) || (pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5));
+  S.settings.homeKind = 'address';
+  S.settings.home = label;
+  S.settings.homeLat = rec && rec.lat != null ? rec.lat : pos.lat;
+  S.settings.homeLng = rec && rec.lng != null ? rec.lng : pos.lng;
+  if (typeof markSetting === 'function') markSetting('home');
+  if (typeof save === 'function') save();
+  const addr = document.querySelector('[data-origin="addr"]') || document.getElementById('wz-home');
+  if (addr) {
+    addr.value = label;
+    addr.dataset.lat = String(S.settings.homeLat);
+    addr.dataset.lng = String(S.settings.homeLng);
+  }
+  if (typeof refreshPlacesUi === 'function') refreshPlacesUi();
+  else if (typeof render === 'function') render();
+  if (typeof toast === 'function') toast('Using your current location');
+  return { label, lat: S.settings.homeLat, lng: S.settings.homeLng };
+}
+
+const _placesOriginPrev = (typeof placesOriginHTML === 'function') ? placesOriginHTML : null;
+placesOriginHTML = function placesOriginHTML25(kind) {
+  const wz = kind === 'wz';
+  const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+  const html = _placesOriginPrev ? _placesOriginPrev(kind) : '';
+  if (!html || /Use current location/.test(html)) return html;
+  const btn = `<button type="button" class="btn sm sec mt8" id="use-current-loc" ${attr('usecurrent')}>Use current location</button>`;
+  // Under the heading, above the "Start typing an address" field (after Address/ZIP, before the address input).
+  return html.replace(
+    /(<div class="seg2 mt8" role="radiogroup" aria-label="Address or ZIP">[\s\S]*?<\/div>)/,
+    '$1\n      ' + btn
+  );
+};
+
+/* ---------- Storage A/B lines on a location ---------- */
+function storageLinesHTML(loc, wz, isBlank) {
+  const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+  const units = locationStorageUnits(loc);
+  const id = isBlank ? 'new' : (loc.id || 'new');
+  const lines = units.map((u, i) => {
+    const sid = esc(u.id || (id + '_su' + (i + 1)));
+    const del = units.length > 1
+      ? `<button type="button" class="x" ${attr('delstorline', ` data-id="${esc(id)}" data-sid="${sid}"`)} aria-label="Remove storage line">×</button>`
+      : '';
+    return `<div class="stor-line" data-suid="${sid}">
+      <div class="lab mt8" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>${esc(storageLineLabel(i, units.length))}</span>${del}</div>
+      <div class="row3 mt8">
+        <div class="field"><input data-suf="unitH" data-locf="unitH" data-id="${esc(id)}" data-sid="${sid}" data-bubble="storagedim" inputmode="decimal" placeholder="H" value="${esc(u.unitH || '')}"><span class="small muted">ft</span></div>
+        <div class="field"><input data-suf="unitW" data-locf="unitW" data-id="${esc(id)}" data-sid="${sid}" data-bubble="storagedim" inputmode="decimal" placeholder="W" value="${esc(u.unitW || '')}"><span class="small muted">ft</span></div>
+        <div class="field"><input data-suf="unitD" data-locf="unitD" data-id="${esc(id)}" data-sid="${sid}" data-bubble="storagedim" inputmode="decimal" placeholder="D" value="${esc(u.unitD || '')}"><span class="small muted">ft</span></div>
+      </div>
+    </div>`;
+  }).join('');
+  const add = `<button type="button" class="btn sm sec mt8" ${attr('addstorline', ` data-id="${esc(id)}"`)}>Add another storage</button>`;
+  return lines + add;
+}
+locationRowHTML = function locationRowHTML25(loc, wz, isBlank, opts) {
+  const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+  const flags = (typeof locRoleFlags === 'function')
+    ? locRoleFlags(loc)
+    : { home: !!(loc && loc.isHome), storage: !!(loc && (loc.isStorage || loc.type === 'storage')), meetup: !!(loc && loc.isMeetup) };
+  const id = isBlank ? 'new' : (loc.id || 'new');
+  const editing = !!(opts && opts.editing);
+  const stor = flags.storage ? storageLinesHTML(loc, wz, isBlank) : '';
+  const roles = (typeof PLACE_TYPES !== 'undefined' ? PLACE_TYPES : [
+    { id: 'home', label: 'Home base' }, { id: 'storage', label: 'Storage' }, { id: 'meetup', label: 'Meetup spot' },
+  ]).map((ty) => {
+    const on = !!(flags[ty.id]);
+    return `<label class="veh-check"><input type="checkbox" ${attr('loctype', ` data-id="${id}" data-v="${ty.id}"`)} ${on ? 'checked' : ''}><span>${esc(ty.label)}</span></label>`;
+  }).join('');
+  const action = isBlank
+    ? `<div class="veh-line mt8" style="justify-content:flex-start;gap:8px">
+        <button type="button" class="btn sm" ${attr('addloc')}>${editing ? 'Save' : 'Add location'}</button>
+        ${editing ? `<button type="button" class="btn sm sec" ${attr('canceleditloc')}>Cancel</button>` : ''}
+      </div>`
+    : `<button type="button" class="loc-del" ${attr('delloc', ` data-id="${id}"`)} aria-label="Remove location">×</button>`;
+  return `<div class="loc-row ${isBlank ? 'loc-blank' : ''}" data-loc="${id}">
+    <div class="field"><input data-locf="nickname" data-id="${id}" placeholder="Nickname" value="${esc(loc.nickname || loc.name || '')}" autocomplete="off"></div>
+    <div class="field mt8"><input data-locf="address" data-id="${id}" data-geo="loc" placeholder="Address" value="${esc(loc.address || '')}" autocomplete="off"></div>
+    <div class="lab mt8">Check all that apply</div>
+    <div class="loc-roles mt8">${roles}</div>
+    ${stor}
+    ${action}
+  </div>`;
+};
+
+const _readLocPrev = (typeof readLocForm === 'function') ? readLocForm : null;
+readLocForm = function readLocForm25(row) {
+  const rec = _readLocPrev ? _readLocPrev(row) : null;
+  if (!rec || !row) return rec;
+  const units = [];
+  row.querySelectorAll('.stor-line[data-suid]').forEach((line, i) => {
+    const sid = line.getAttribute('data-suid') || ('su' + (i + 1));
+    const val = (f) => ((line.querySelector('[data-suf="' + f + '"]') || {}).value || '').trim();
+    units.push({ id: sid, unitH: val('unitH'), unitW: val('unitW'), unitD: val('unitD') });
+  });
+  if (units.length) {
+    rec.storageUnits = units;
+    rec.unitH = units[0].unitH; rec.unitW = units[0].unitW; rec.unitD = units[0].unitD;
+  }
+  return rec;
+};
+
+/* ---------- Vehicle/transport name + trailer hides MPG ---------- */
+const _vehicleRowPrev = (typeof vehicleRowHTML === 'function') ? vehicleRowHTML : null;
+vehicleRowHTML = function vehicleRowHTML25(v, wz, isBlank, opts) {
+  const html = _vehicleRowPrev ? _vehicleRowPrev(v, wz, isBlank, opts) : '';
+  if (!html) return html;
+  let out = html.replace(/placeholder="Vehicle name"/g, 'placeholder="Vehicle/transport name"');
+  const trailer = !!(v && (v.isTrailer || v.isVehicle === false));
+  if (trailer) out = out.replace(/<div class="field mpg-mini">/, '<div class="field mpg-mini" style="display:none">');
+  return out;
+};
+
+/* ---------- Availability: Integrate calendar first + default; working toggles ---------- */
+function availabilitySourceToggleHTML(src) {
+  src = src === 'manual' ? 'manual' : 'calendar';
+  return `<div class="seg2 mt8" role="radiogroup" aria-label="Availability source">
+      <button type="button" class="${src === 'calendar' ? 'on' : ''}" data-act="availsrc" data-wz="availsrc" data-v="calendar">Integrate calendar</button>
+      <button type="button" class="${src === 'manual' ? 'on' : ''}" data-act="availsrc" data-wz="availsrc" data-v="manual">Manual entry</button>
+    </div>`;
+}
+
+const _calFieldsPrev25 = (typeof calendarFieldsHTML === 'function') ? calendarFieldsHTML : function () { return ''; };
+calendarFieldsHTML = function calendarFieldsHTML25(prefix) {
+  let html = _calFieldsPrev25(prefix);
+  // Always keep data-act so Settings clicks work. Also add data-wz for the wizard.
+  if (prefix === 'wz-') {
+    html = html.replace(/data-wz="calconnect"/g, 'data-act="calconnect" data-wz="calconnect"');
+    if (html.indexOf('data-wz="calconnect"') < 0) {
+      html = html.replace(/data-act="calconnect"/g, 'data-act="calconnect" data-wz="calconnect"');
+    }
+  }
+  return html;
+};
+
+function scheduleStepHTML() {
+  if (typeof ensureDayHours === 'function') ensureDayHours();
+  const s = S.settings || {};
+  const src = s.availabilitySource === 'manual' ? 'manual' : 'calendar';
+  const days = (typeof DAY_LABELS !== 'undefined' ? DAY_LABELS : ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']).map((name, i) => `
+        <div class="day-row">
+          <label class="veh-check"><input type="checkbox" data-dayon="${i}" ${s.days && s.days[i] ? 'checked' : ''}><span>${esc(name)}</span></label>
+          <div class="field"><input data-dayh="${i}" placeholder="Hours" value="${esc((s.dayHours && s.dayHours[i]) || '')}" ${s.days && s.days[i] ? '' : 'disabled'}></div>
+        </div>`).join('');
+  const cal = src === 'calendar'
+    ? `${calendarFieldsHTML('wz-')}
+      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>`
+    : days;
+  return `
+    <section class="place-sec" data-bubble="schedule" id="sec-schedule">
+      <div class="place-h">When can you usually meet?</div>
+      ${availabilitySourceToggleHTML(src)}
+      ${cal}
+    </section>`;
+}
+
+function availabilitySettingsHTML() {
+  const s = S.settings;
+  const src = s.availabilitySource === 'manual' ? 'manual' : 'calendar';
+  const days = (s.availabilitySet && src === 'manual')
+    ? ((typeof ensureDayHours === 'function' ? ensureDayHours() : null), (typeof DAY_LABELS !== 'undefined' ? DAY_LABELS : ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']).map((name, i) => `
+        <div class="day-row">
+          <label class="veh-check"><input type="checkbox" data-dayon="${i}" ${s.days[i] ? 'checked' : ''}><span>${esc(name)}</span></label>
+          <div class="field day-hours"><input data-dayh="${i}" placeholder="Hours" value="${esc((s.dayHours && s.dayHours[i]) || '')}" ${s.days[i] ? '' : 'disabled'}></div>
+        </div>`).join(''))
+    : '';
+  const cal = (s.availabilitySet && src === 'calendar')
+    ? `${calendarFieldsHTML('st-')}
+      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>`
+    : '';
+  return `<div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
+      ${s.availabilitySet ? `${availabilitySourceToggleHTML(src)}${src === 'calendar' ? cal : days}` : ''}
+    </div>`;
+}
+
+function flipCalConnect(el) {
+  S.settings = S.settings || {};
+  S.settings.calendar = S.settings.calendar || { google: {}, apple: {} };
+  const which = (el && el.dataset && el.dataset.v) || 'google';
+  const rec = S.settings.calendar[which] || {};
+  rec.connected = !rec.connected;
+  rec.connectedAt = rec.connected ? (typeof nowISO === 'function' ? nowISO() : new Date().toISOString()) : '';
+  S.settings.calendar[which] = rec;
+  if (typeof markSetting === 'function') markSetting('calendar');
+  if (typeof save === 'function') save();
+  document.querySelectorAll('[data-act="calconnect"][data-v="' + which + '"], [data-wz="calconnect"][data-v="' + which + '"]').forEach((b) => {
+    b.classList.toggle('on', !!rec.connected);
+  });
+  if (rec.connected && typeof toast === 'function') {
+    toast(which === 'google' ? 'Google Calendar marked connected · events open in Google Calendar' : 'Apple Calendar marked connected · events download as a .ics file');
+  }
+  if (!S.setupDone && typeof render === 'function') render();
+  else if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+  else if (typeof render === 'function') render();
+}
+function flipCalSuggest() {
+  S.settings = S.settings || {};
+  S.settings.calSuggestTimes = !S.settings.calSuggestTimes;
+  if (typeof markSetting === 'function') markSetting('calSuggestTimes');
+  if (typeof save === 'function') save();
+  document.querySelectorAll('[data-act="calsuggest"], [data-wz="calsuggest"]').forEach((b) => {
+    b.classList.toggle('on', !!S.settings.calSuggestTimes);
+  });
+  if (!S.setupDone && typeof render === 'function') render();
+  else if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+  else if (typeof render === 'function') render();
+}
+
+/* ---------- Search parameters ---------- */
+function searchParamsHTML() {
+  const s = S.settings;
+  if (typeof ensureItemCap === 'function') ensureItemCap();
+  const capOn = !!s.itemCapOn;
+  const bp = (typeof buyingPowerAmt === 'function' ? buyingPowerAmt() : Number(S.money && S.money.start) || 0);
+  const capn = Number(s.itemCapUsd) || Math.max(1, Math.round(bp / 2) || 50);
+  const mx = Math.max(bp, capn, 100);
+  const stops = (typeof sizeLimitStops === 'function') ? sizeLimitStops() : [{ id: 'pocket', label: 'Pocket/Backpack' }];
+  const cur = (typeof currentSizeLimit === 'function' && currentSizeLimit()) || stops[0] || { id: 'pocket', label: 'Pocket/Backpack' };
+  const pct = Math.max(1, Math.min(100, Number(s.maxCashOfferPct) || 50));
+  const ageStops = (typeof AGE_STOPS !== 'undefined') ? AGE_STOPS : ['1d', '3d', '1w', '2w', '1mo'];
+  const ageMaxOn = !!s.ageMaxOn;
+  const ageMinOn = !!s.ageMinOn;
+  const ageI = Math.max(0, Math.min(ageStops.length - 1, Number(s.age) || 0));
+  const ageMinI = Math.max(0, Math.min(ageStops.length - 1, Number(s.ageMin) || 0));
+  const conds = [
+    { id: 'new', label: 'New' },
+    { id: 'used', label: 'Used' },
+    { id: 'parts', label: 'For parts' },
+  ];
+  const selected = Array.isArray(s.conditionFilter) ? s.conditionFilter : [];
+  const kw = s.excludeKeywords || '';
+  return `<div class="sblock" id="search-params">
+    <div class="lh"><span class="k">Additional search parameters</span></div>
+    <div class="search-rows">
+    <div class="lh"><span class="k">Free stuff mode</span><button class="toggle sm ${s.freeStuffOn ? 'on' : ''}" data-act="freestuff"><i></i></button></div>
+    <div class="lh"><span class="k">Limit listing search: max age</span>${ageMaxOn ? `<span class="v" id="v-age">${esc(ageStops[ageI])}</span>` : ''}<button class="toggle sm ${ageMaxOn ? 'on' : ''}" data-act="agemaxon"><i></i></button></div>
+    ${ageMaxOn ? `${slider('age', 4, ageI)}<div id="st-age">${stopsHTML(ageStops, ageI)}</div>` : ''}
+    <div class="lh"><span class="k">Limit listing search: min age</span>${ageMinOn ? `<span class="v" id="v-agemin">${esc(ageStops[ageMinI])}</span>` : ''}<button class="toggle sm ${ageMinOn ? 'on' : ''}" data-act="ageminon"><i></i></button></div>
+    ${ageMinOn ? `${slider('agemin', 4, ageMinI)}<div id="st-agemin">${stopsHTML(ageStops, ageMinI)}</div>` : ''}
+    <div class="sblock ${s.itemLimitOn ? '' : 'off'}" id="item-limit" style="padding:0;border:0;box-shadow:none;background:none;margin:0">
+      <div class="lh"><span class="k">Limit item size</span><button class="toggle sm ${s.itemLimitOn ? 'on' : ''}" data-act="itemlimit"><i></i></button></div>
+      ${s.itemLimitOn ? `<select class="field-select" id="sizestop-dd" data-size="stop">${stops.map((x) => `<option value="${esc(x.id)}" ${x.id === cur.id ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>` : ''}
+    </div>
+    <div class="sblock ${capOn ? '' : 'off'}" style="padding:0;border:0;box-shadow:none;background:none;margin:0"><div class="lh"><span class="k">Cap budget per item</span><button class="toggle sm ${capOn ? 'on' : ''}" data-act="capon"><i></i></button></div>
+      ${capOn ? `<span class="v" id="v-cap">$${capn}</span><input type="range" class="rng" data-rng="itemcapusd" min="1" max="${mx}" step="1" value="${capn}" style="--p:${((capn - 1) / Math.max(1, mx - 1)) * 100}%">` : ''}</div>
+    <div class="lh"><span class="k">Max spend per offer</span><span class="v" id="v-pct">${pct}%</span></div>
+    <div class="pct-ends"><span>More trades</span><span>Bigger trades</span></div>
+    <input type="range" class="rng" data-rng="maxcashpct" min="1" max="100" step="1" value="${pct}" style="--p:${((pct - 1) / 99) * 100}%">
+    <div class="pct-ticks"><span>1%</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+    <div class="lab">Condition filter</div>
+    <div class="chips mt8" id="cond-filter">${conds.map((c) => `<button type="button" class="chip ${selected.indexOf(c.id) >= 0 ? 'on' : ''}" data-act="condfilter" data-v="${c.id}">${esc(c.label)}</button>`).join('')}</div>
+    <div class="lab mt8">Keywords to exclude</div>
+    <div class="field mt8"><input id="exclude-kw" data-act="excludekw" placeholder="Words listings shouldn't include" value="${esc(kw)}"></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Attach receipt + Mark as sold ---------- */
+function receiptAttachHTML(prefix, rec) {
+  rec = rec || {};
+  const r = rec.receipt || rec.receiptFile || null;
+  if (r && r.name) {
+    return `<div class="agree mt12" id="${prefix}receipt-box"><div class="lab">Attach receipt</div>
+      <div class="agree-file"><span>${esc(r.name)}${r.size ? ' · ' + Math.max(1, Math.round(r.size / 1024)) + ' KB' : ''}</span>
+        <button type="button" class="chip" data-act="viewinvreceipt" data-prefix="${esc(prefix)}">View</button>
+        <button type="button" class="chip" data-act="delinvreceipt" data-prefix="${esc(prefix)}">Remove</button>
+      </div></div>`;
+  }
+  return `<div class="agree mt12" id="${prefix}receipt-box"><div class="lab">Attach receipt <span class="small muted">(optional photo or file)</span></div>
+    <input type="file" accept="image/*,.pdf,application/pdf" id="${prefix}receipt-file" hidden>
+    <button type="button" class="addrow" data-act="pickinvreceipt" data-prefix="${esc(prefix)}">＋ Attach receipt</button>
+  </div>`;
+}
+
+function bindReceiptAttach(prefix, rec) {
+  const pick = document.querySelector('[data-act="pickinvreceipt"][data-prefix="' + prefix + '"]');
+  const inp = document.getElementById(prefix + 'receipt-file');
+  if (pick && inp) pick.onclick = () => inp.click();
+  if (inp) inp.onchange = async () => {
+    if (!inp.files || !inp.files[0]) return;
+    try {
+      const file = inp.files[0];
+      const saved = (typeof fileToAgreement === 'function') ? await fileToAgreement(file) : null;
+      if (!saved) return toast('Could not read that file');
+      rec.receipt = saved;
+      rec.receiptFile = saved;
+      const box = document.getElementById(prefix + 'receipt-box');
+      if (box) box.outerHTML = receiptAttachHTML(prefix, rec);
+      bindReceiptAttach(prefix, rec);
+      toast('Receipt attached · ' + saved.name);
+    } catch (e) { toast((e && e.message) || 'Could not save that file'); }
+  };
+  const view = document.querySelector('[data-act="viewinvreceipt"][data-prefix="' + prefix + '"]');
+  if (view) view.onclick = () => {
+    const ag = rec.receipt || rec.receiptFile;
+    if (!ag) return toast('No receipt attached');
+    if (ag.dataUrl && (ag.type || '').indexOf('image/') === 0) {
+      openSheet(`<div class="sh-t">${esc(ag.name)}</div><img alt="" src="${ag.dataUrl}" style="width:100%;border-radius:12px;margin-top:10px">`);
+    } else if (ag.dataUrl) {
+      const w = window.open();
+      if (w) w.document.write('<iframe src="' + ag.dataUrl + '" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>');
+      else toast('Allow pop-ups to view the file');
+    } else toast(ag.name);
+  };
+  const del = document.querySelector('[data-act="delinvreceipt"][data-prefix="' + prefix + '"]');
+  if (del) del.onclick = () => {
+    rec.receipt = null; rec.receiptFile = null;
+    const box = document.getElementById(prefix + 'receipt-box');
+    if (box) box.outerHTML = receiptAttachHTML(prefix, rec);
+    bindReceiptAttach(prefix, rec);
+  };
+}
+
+function itemCostBasis(n) {
+  if (!n) return 0;
+  if (n.cost != null && n.cost !== '') return Number(n.cost) || 0;
+  if (n.invested != null && n.invested !== '') return Number(n.invested) || 0;
+  const ex = n.pickupExpenses || n.pickupEx || {};
+  const pickup = (Number(ex.gas) || 0) + (Number(ex.fees) || 0) + (Number(ex.other) || 0);
+  if (pickup) return pickup;
+  if (n.value && n.value[0] != null && n.value[0] !== '') return Number(n.value[0]) || 0;
+  return 0;
+}
+
+function applyMarkSold(n, sale, cost) {
+  sale = Number(sale) || 0;
+  cost = Number(cost) || 0;
+  const profit = Math.round((sale - cost) * 100) / 100;
+  n.st = 'sold';
+  n.sold = sale;
+  n.cost = cost;
+  n.soldProfit = profit;
+  n.cashPop = true;
+  if (typeof touchUser === 'function') touchUser(n);
+  const cash = (S.money.locations || []).find((l) => /cash/i.test(l.name)) || (S.money.locations || [])[0];
+  if (cash && sale) cash.amt = (Number(cash.amt) || 0) + sale;
+  S.money.profit = (Number(S.money.profit) || 0) + profit;
+  S.money.records = S.money.records || [];
+  S.money.records.unshift(touchUser({
+    kind: 'Sale',
+    note: (n.label || n.name || 'Item') + ' sold',
+    amt: sale,
+    cost,
+    profit,
+    itemId: n.id,
+    item: n.label || n.name || '',
+    reason: 'Sale',
+    date: (typeof shortDate === 'function' ? shortDate() : ''),
+  }));
+  if (S.settingsMeta) S.settingsMeta.profit = { source: 'user', updatedAt: (typeof nowISO === 'function' ? nowISO() : new Date().toISOString()) };
+}
+
+function markItemSoldSheet(n, after) {
+  const cost0 = itemCostBasis(n);
+  const html = `<div class="sh-t">Mark as sold</div>
+    <div class="sh-s">Log the actual sale price. Profit goes into Money.</div>
+    <div class="lab mt12">Actual sale price</div>
+    <div class="field"><span class="pre">$</span><input id="ms-sale" inputmode="decimal" placeholder="0"></div>
+    <div class="lab mt8">Cost</div>
+    <div class="field"><span class="pre">$</span><input id="ms-cost" inputmode="decimal" value="${cost0 ? esc(String(cost0)) : ''}"></div>
+    <div class="small muted mt8" id="ms-profit">Profit will show here</div>
+    <button class="btn mt12" id="ms-go">Save sale</button>
+    <button class="btn sec mt8" id="ms-cancel">Cancel</button>`;
+  openSheet(html);
+  const saleEl = document.getElementById('ms-sale');
+  const costEl = document.getElementById('ms-cost');
+  const prev = document.getElementById('ms-profit');
+  const upd = () => {
+    const sale = Number(saleEl.value) || 0, cost = Number(costEl.value) || 0;
+    const profit = sale - cost;
+    if (prev) prev.textContent = 'Profit: ' + ((profit >= 0 ? '+' : '−') + (typeof money === 'function' ? money(Math.abs(profit)) : Math.abs(profit).toFixed(2)));
+  };
+  if (saleEl) saleEl.oninput = upd;
+  if (costEl) costEl.oninput = upd;
+  const go = document.getElementById('ms-go');
+  if (go) go.onclick = () => {
+    const sale = Number(saleEl.value);
+    if (!sale) return toast('Enter the actual sale price');
+    applyMarkSold(n, sale, Number(costEl.value) || 0);
+    if (typeof save === 'function') save();
+    if (typeof closeOverlay === 'function') closeOverlay(true);
+    if (typeof render === 'function') render();
+    toast('Sold · profit added to Money');
+    if (after) after();
+  };
+  const cancel = document.getElementById('ms-cancel');
+  if (cancel) cancel.onclick = () => { if (typeof closeOverlay === 'function') closeOverlay(true); };
+}
+
+const _moneyViewPrev = (typeof moneyView === 'function') ? moneyView : null;
+moneyView = function moneyView25() {
+  let html = _moneyViewPrev ? _moneyViewPrev() : '';
+  if (html && html.indexOf('exportmoney') < 0) {
+    html = html.replace('data-act="openrecords">Records</button>',
+      'data-act="openrecords">Records</button><button type="button" class="btn sec mt8 recs-link" data-act="exportmoney">Export full money history (CSV)</button>');
+  }
+  return html;
+};
+
+/* ---------- Full money history CSV ---------- */
+function moneyHistoryRows() {
+  const rows = [];
+  ((S.money && S.money.records) || []).forEach((r) => {
+    rows.push({
+      date: r.date || r.addedAt || r.createdAt || '',
+      kind: r.kind || '',
+      note: r.note || '',
+      reason: r.reason || '',
+      amount: r.amt != null ? r.amt : '',
+      cost: r.cost != null ? r.cost : '',
+      profit: r.profit != null ? r.profit : '',
+      item: r.item || r.itemId || '',
+    });
+  });
+  return rows;
+}
+
+function exportMoneyHistoryCSV() {
+  const escCsv = (typeof csvEscape === 'function') ? csvEscape : function (v) {
+    const s = v == null ? '' : String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const rows = moneyHistoryRows();
+  const lines = [['Date', 'Kind', 'Note', 'Reason', 'Amount', 'Cost', 'Profit', 'Item'].join(',')];
+  rows.forEach((r) => {
+    lines.push([r.date, r.kind, r.note, r.reason, r.amount, r.cost, r.profit, r.item].map(escCsv).join(','));
+  });
+  const csv = lines.join('\n') + '\n';
+  const name = 'paperflip-money-history-' + (typeof chicagoISODate === 'function' ? chicagoISODate() : new Date().toISOString().slice(0, 10)) + '.csv';
+  try {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (typeof toast === 'function') toast('Downloaded ' + name);
+  } catch (e) {
+    if (typeof toast === 'function') toast('Could not download the CSV');
+  }
+  return { name, csv };
+}
+
+const _openRecordsPrev = (typeof openRecordsPage === 'function') ? openRecordsPage : null;
+openRecordsPage = function openRecordsPage25() {
+  if (_openRecordsPrev) _openRecordsPrev();
+  const page = document.getElementById('page');
+  const hdr = page && page.querySelector('.pghdr .tt');
+  if (!page || page.querySelector('[data-act="exportmoney"]')) return;
+  const scroll = page.querySelector('.scroll');
+  const btn = `<button type="button" class="btn sm sec mt8" data-act="exportmoney" style="width:100%">Export full money history (CSV)</button>`;
+  if (scroll) scroll.insertAdjacentHTML('afterbegin', btn);
+  else if (hdr) hdr.insertAdjacentHTML('afterend', btn);
+};
+
+
+/* ---------- Average turnover on Pursue cards (t811u) ---------- */
+function _hashDays(s, min, max) {
+  let h = 0;
+  String(s || '').split('').forEach((ch) => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
+  return min + (h % (Math.max(1, max - min + 1)));
+}
+function parseListedDays(c) {
+  const blob = ((c && c.reasons) || []).concat((c && c.riskReasons) || []).join(' ');
+  const m = blob.match(/listed\s+(\d+)\s+day/i);
+  if (m) return Number(m[1]);
+  const w = blob.match(/listed\s+(\d+)\s+week/i);
+  if (w) return Number(w[1]) * 7;
+  return null;
+}
+function cardTurnover(c) {
+  if (!c) return null;
+  const comps = c.comps || c.soldComps || (c.record && (c.record.comps || c.record.sold_comps)) || {};
+  const pick = (...vals) => {
+    for (let i = 0; i < vals.length; i++) {
+      const n = Number(vals[i]);
+      if (Number.isFinite(n) && n > 0) return Math.round(n);
+    }
+    return null;
+  };
+  const fromData = {
+    niche: pick(c.nicheTurnoverDays, c.niche_turnover_days, comps.nicheDays, comps.niche_days, comps.avgNicheDays, c.categoryTurnoverDays),
+    item: pick(c.itemTurnoverDays, c.item_turnover_days, c.turnoverDays, c.daysToSell, comps.itemDays, comps.item_days, comps.avgDays, comps.avg_days_on_market, c.daysOnMarket),
+    source: 'comps',
+  };
+  if (fromData.niche || fromData.item) {
+    if (!fromData.niche) fromData.niche = fromData.item;
+    if (!fromData.item) fromData.item = fromData.item || parseListedDays(c) || fromData.niche;
+    return fromData;
+  }
+  // Heuristic when no sold-comps turnover is on the card (sample decks, or a live listing with no days-on-market yet).
+  const niche = c.niche || c.category || 'General';
+  const base = ({ Electronics: 9, Furniture: 22, Toys: 14, Appliances: 16, 'Sports gear': 18, Vintage: 20, Tools: 15, Instruments: 17 })[niche] || 14;
+  const listed = parseListedDays(c);
+  const item = listed || _hashDays((c.name || c.item || '') + niche, Math.max(3, base - 6), base + 8);
+  const nicheDays = _hashDays(niche, Math.max(5, base - 3), base + 5);
+  return { niche: nicheDays, item, source: (c.real && !c.sampleDemo) ? 'heuristic' : 'sample' };
+}
+function turnoverLineHTML(c) {
+  const t = cardTurnover(c);
+  if (!t) return '';
+  const note = t.source === 'sample' ? ' · sample comps' : (t.source === 'heuristic' ? ' · estimated' : '');
+  const text = 'Avg turnover: niche ' + t.niche + ' days · this item ' + t.item + ' days';
+  return `<div class="rowl turnover-line"><span class="k">${esc(text)}${note ? `<span class="muted">${esc(note)}</span>` : ''}</span></div>`;
+}
+const _pursueCardPrev = (typeof pursueCardHTML === 'function') ? pursueCardHTML : null;
+pursueCardHTML = function pursueCardHTML25(c) {
+  let html = _pursueCardPrev ? _pursueCardPrev(c) : '';
+  if (!html) return html;
+  const line = turnoverLineHTML(c);
+  if (!line) return html;
+  if (html.indexOf('turnover-line') >= 0) return html;
+  if (/<div class="rowl"><span class="k">Est\. resale/.test(html) || /<div class="rowl"><span class="k">Your ask/.test(html)) {
+    html = html.replace(/(<div class="rowl"><span class="k">(?:Est\. resale|Your ask)<\/span><span class="v">[\s\S]*?<\/div>)/, '$1' + line);
+  } else if (html.indexOf('class="gain"') >= 0) {
+    html = html.replace(/(<div class="gain")/, line + '$1');
+  }
+  return html;
+};
+
+/* ---------- Act wrappers ---------- */
+const _placesAct24 = (typeof placesAct === 'function') ? placesAct : function () { return false; };
+placesAct = function placesAct25(act, el) {
+  if (act === 'usecurrent') {
+    useCurrentLocation();
+    return true;
+  }
+  if (act === 'calsuggest') {
+    flipCalSuggest();
+    return true;
+  }
+  if (act === 'calconnect') {
+    flipCalConnect(el);
+    return true;
+  }
+  if (act === 'addstorline') {
+    const row = el && el.closest && el.closest('.loc-row');
+    const draft = (typeof readLocForm === 'function' && row) ? readLocForm(row) : null;
+    if (draft) {
+      draft.id = (el && el.dataset && el.dataset.id) || 'new';
+      const units = locationStorageUnits(draft);
+      units.push({ id: draft.id + '_su' + (units.length + 1), unitH: '', unitW: '', unitD: '' });
+      draft.storageUnits = units;
+      const wz = !!(row && (row.closest('[data-places="wz"]') || document.querySelector('.wiz')));
+      if (row) {
+        row.outerHTML = locationRowHTML(draft, wz, draft.id === 'new' || !!(typeof PLACES_UI !== 'undefined' && PLACES_UI.editLocId), { editing: !!(typeof PLACES_UI !== 'undefined' && PLACES_UI.editLocId) });
+        if (typeof bindPlacesForm === 'function') bindPlacesForm(document.querySelector('.places-form') || document.querySelector('.wiz') || document);
+      }
+    }
+    return true;
+  }
+  if (act === 'delstorline') {
+    const row = el && el.closest && el.closest('.loc-row');
+    const draft = (typeof readLocForm === 'function' && row) ? readLocForm(row) : null;
+    if (draft) {
+      draft.id = (el && el.dataset && el.dataset.id) || 'new';
+      const sid = el.dataset.sid;
+      draft.storageUnits = locationStorageUnits(draft).filter((u) => u.id !== sid);
+      if (!draft.storageUnits.length) draft.storageUnits = [{ id: draft.id + '_su1', unitH: '', unitW: '', unitD: '' }];
+      syncStorageUnitsToLegacy(draft);
+      const wz = !!(row && (row.closest('[data-places="wz"]') || document.querySelector('.wiz')));
+      if (row) {
+        row.outerHTML = locationRowHTML(draft, wz, draft.id === 'new' || !!(typeof PLACES_UI !== 'undefined' && PLACES_UI.editLocId), { editing: !!(typeof PLACES_UI !== 'undefined' && PLACES_UI.editLocId) });
+        if (typeof bindPlacesForm === 'function') bindPlacesForm(document.querySelector('.places-form') || document.querySelector('.wiz') || document);
+      }
+    }
+    return true;
+  }
+  return _placesAct24(act, el);
+};
+
+const _settingsAct24 = (typeof settingsAct === 'function') ? settingsAct : function () { return false; };
+settingsAct = function settingsAct25(act, el) {
+  if (act === 'usecurrent') {
+    useCurrentLocation();
+    return true;
+  }
+  if (act === 'calsuggest') {
+    flipCalSuggest();
+    return true;
+  }
+  if (act === 'calconnect') {
+    flipCalConnect(el);
+    return true;
+  }
+  if (act === 'condfilter') {
+    S.settings.conditionFilter = Array.isArray(S.settings.conditionFilter) ? S.settings.conditionFilter.slice() : [];
+    const v = el.dataset.v;
+    const i = S.settings.conditionFilter.indexOf(v);
+    if (i >= 0) S.settings.conditionFilter.splice(i, 1);
+    else S.settings.conditionFilter.push(v);
+    if (typeof markSetting === 'function') markSetting('conditionFilter');
+    if (typeof save === 'function') save();
+    if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+    else if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'exportmoney') {
+    exportMoneyHistoryCSV();
+    return true;
+  }
+  if (act === 'addstorline' || act === 'delstorline') {
+    return placesAct(act, el);
+  }
+  return _settingsAct24(act, el);
+};
+
+function installHandleAct25() {
+  if (typeof handleAct !== 'function' || handleAct._b25) return;
+  const prev = handleAct;
+  handleAct = function handleAct25(act, el) {
+    if (act === 'calsuggest') { flipCalSuggest(); return; }
+    if (act === 'calconnect') { flipCalConnect(el); return; }
+    if (act === 'usecurrent') { useCurrentLocation(); return; }
+    if (act === 'exportmoney') { exportMoneyHistoryCSV(); return; }
+    if (act === 'condfilter') { settingsAct('condfilter', el); return; }
+    if (act === 'addstorline' || act === 'delstorline') { placesAct(act, el); return; }
+    if (act === 'marksold') {
+      const id = el && el.dataset && el.dataset.id;
+      const p = S.tree && S.tree.pages && S.tree.pages[S.tree.page];
+      const n = p && p.nodes.find((x) => x.id === id);
+      if (n) markItemSoldSheet(n);
+      return;
+    }
+    return prev(act, el);
+  };
+  handleAct._b25 = true;
+}
+if (typeof handleAct === 'function') installHandleAct25();
+document.addEventListener('click', installHandleAct25, true);
+if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installHandleAct25);
+setTimeout(installHandleAct25, 0);
+
+const _bindPlacesPrev = (typeof bindPlacesForm === 'function') ? bindPlacesForm : null;
+if (_bindPlacesPrev) {
+  bindPlacesForm = function bindPlacesForm25(root) {
+    _bindPlacesPrev(root);
+    const form = root && root.querySelector ? (root.querySelector('.places-form') || root) : root;
+    if (!form) return;
+    form.querySelectorAll('[data-vehf="isTrailer"]').forEach((inp) => {
+      if (inp._b25mpg) return;
+      inp._b25mpg = true;
+      inp.addEventListener('change', () => {
+        const card = inp.closest('.veh-card');
+        const mpg = card && card.querySelector('.mpg-mini');
+        if (mpg) mpg.style.display = inp.checked ? 'none' : '';
+      });
+    });
+    form.querySelectorAll('[data-suf]').forEach((inp) => {
+      if (inp._b25su) return;
+      inp._b25su = true;
+      inp.addEventListener('input', () => {
+        const row = inp.closest('.loc-row');
+        const draft = (typeof readLocForm === 'function' && row) ? readLocForm(row) : null;
+        const id = inp.getAttribute('data-id');
+        if (id && id !== 'new' && typeof findLoc === 'function') {
+          const loc = findLoc(id);
+          if (loc && draft) {
+            loc.storageUnits = draft.storageUnits;
+            syncStorageUnitsToLegacy(loc);
+            if (typeof touchUser === 'function') touchUser(loc);
+            if (typeof save === 'function') save();
+          }
+        }
+      });
+    });
+  };
+}
+
+const _bindSettingsPrev = (typeof bindSettings === 'function') ? bindSettings : null;
+if (_bindSettingsPrev) {
+  bindSettings = function bindSettings25() {
+    _bindSettingsPrev();
+    const kw = document.getElementById('exclude-kw');
+    if (kw && !kw._b25) {
+      kw._b25 = true;
+      kw.addEventListener('input', () => {
+        S.settings.excludeKeywords = kw.value;
+        if (typeof markSetting === 'function') markSetting('excludeKeywords');
+        if (typeof save === 'function') save();
+      });
+    }
+  };
+}
+
+if (typeof S !== 'undefined') migrateBuild25();
 </script>
 <script>'use strict';
 const TAB_TITLE = { tree: 'Trade tree', chats: 'Chats', deals: 'Deals', money: 'Money', settings: 'Settings' };
