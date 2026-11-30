@@ -2785,7 +2785,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '27';
+const BUILD = '27b';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -12777,6 +12777,10 @@ async function flipCalConnect27(el) {
   }
   let st = null;
   try { st = await api('/api/calendar/status'); } catch (e) { st = null; }
+  if (!st) {
+    showCalFlippy("Can't reach the Paperflip server right now. Give it a minute and tap the toggle again.");
+    return;
+  }
   if (st && st.connected) {
     try { await api('/api/calendar/disconnect', { method: 'POST', body: {} }); } catch (e) {}
     S.calendarServer = { configured: true, connected: false };
@@ -12795,8 +12799,7 @@ async function flipCalConnect27(el) {
   try {
     const r = await api('/api/calendar/connect', { method: 'POST', body: {} });
     if (r && r.authUrl) {
-      window.open(r.authUrl, '_blank', 'noopener');
-      if (typeof toast === 'function') toast('Finish signing in with Google, then come back here');
+      window.location.href = r.authUrl;
       setTimeout(async () => {
         const again = await refreshCalendarStatus();
         if (again && again.connected && typeof render === 'function') render();

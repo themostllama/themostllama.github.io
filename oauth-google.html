@@ -32,7 +32,8 @@
     const j = await r.json();
     if (j && j.ok && j.connected) {
       m.className = 'ok';
-      m.textContent = 'Google Calendar is connected' + (j.email ? ' as ' + j.email : '') + '. You can close this tab and go back to Paperflip.';
+      m.textContent = 'Google Calendar is connected' + (j.email ? ' as ' + j.email : '') + '. Taking you back to Paperflip…';
+      setTimeout(() => { location.replace('/'); }, 1500);
     } else {
       m.className = 'err';
       m.textContent = (j && (j.error || j.note)) || 'Could not finish connecting.';
