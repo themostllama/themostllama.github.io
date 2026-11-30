@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 30 -->
+<!-- playtest build 31 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -915,6 +915,14 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 /* Build 30 */
 .sale-map .pin.curb { background: var(--gain); }
 .travel-stops .stops span { font-size: 10px; }
+
+/* Build 31: cash profit number stays on one line */
+.stat.toggle-stat .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 26px; line-height: 1.15; }
+/* New batch outline card — unswipeable */
+.card.new-batch-card { pointer-events: auto; touch-action: auto; box-shadow: none; background: transparent; border: 0; display: flex; align-items: center; justify-content: center; }
+.new-batch-outline { position: absolute; inset: 10px; border: 2px dashed color-mix(in srgb, var(--muted) 55%, transparent); border-radius: 22px; pointer-events: none; }
+.new-batch-inner { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.new-batch-inner .btn { position: relative; z-index: 2; min-width: 160px; }
 </style>
 </head>
 <body>
@@ -1976,7 +1984,7 @@ function toast(msg) {
 
 const PROFILE_KEY = 'paperflip.profile.v1' + (typeof CUR_USER !== 'undefined' && CUR_USER ? `:${CUR_USER}:${CUR_MODE}` : '');
 const SCHEMA_VERSION = 2;
-const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin', 'calSuggestTimes', 'conditionFilter', 'conditionFilterOn', 'conditionMin', 'excludeKeywords', 'homeLat', 'homeLng', 'availabilityLimiters', 'batchVolume', 'travelBufferMin'];
+const SETTING_KEYS = ['home', 'radius', 'age', 'size', 'sizes', 'capOn', 'cap', 'pct', 'availabilitySet', 'days', 'dayHours', 'gas', 'markets', 'noNiches', 'noFixedHome', 'cargo', 'activeVehicleId', 'homeKind', 'itemLimitOn', 'itemLimitIn', 'itemCapOn', 'itemCapUsd', 'phone', 'defaultDealType', 'maxCashOfferPct', 'itemLimitStop', 'itemLimitStopId', 'calendar', 'reminders', 'storages', 'freeStuffOn', 'availabilitySource', 'ageMaxOn', 'ageMinOn', 'ageMin', 'calSuggestTimes', 'conditionFilter', 'conditionFilterOn', 'conditionMin', 'excludeKeywords', 'homeLat', 'homeLng', 'availabilityLimiters', 'batchVolume', 'travelBufferMin', 'matchTextingStyle'];
 const SAMPLE_SETTINGS = {
   home: 'Sampletown · ZIP 12345', radius: 15, age: 1, size: 1,
   sizes: [false, true, false, true, true, false, false],
@@ -2853,7 +2861,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '30';
+const BUILD = '31';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -3987,8 +3995,9 @@ function openThread(id) {
       const v = inp.value.trim(); if (!v) return;
       if (t.mode === 'bot') { t.mode = 'me'; t.msgs.push({ f: 'sys', t: 'You took over from the bot' }); if (isReal() && !notes) queueAction('chat_mode', { threadId: t.id, dealId: t.dealId || null, item: t.name, mode: 'me' }, { summary: `${t.name}: I take over chat`, platform: t.platform }); }
       const m = touchUser({ f: 'me', t: v }); t.time = Date.now();
-      if (isReal() && !notes) m.actionId = queueAction('chat_message', { threadId: t.id, dealId: t.dealId || null, item: t.name, text: v }, { summary: `Message on ${t.name}: “${v.slice(0, 60)}”`, platform: t.platform }).id;
+      if (isReal() && !notes) m.actionId = queueAction('chat_message', { threadId: t.id, dealId: t.dealId || null, item: t.name, text: v, mode: 'me' }, { summary: `Message on ${t.name}: “${v.slice(0, 60)}”`, platform: t.platform }).id;
       t.msgs.push(m);
+      if (typeof recordChatMessage31 === 'function' && !notes) recordChatMessage31(t, m, 'me');
       if (isReal()) { inp.value = ''; save(); draw(); return; }
       if (['Seller replied', 'Offer sent', 'Asked'].includes(t.status) && !S.sim.some((s) => s.tid === t.id)) S.sim.push({ tid: t.id, at: Date.now() + 7000, step: 'outcome' });
       save(); draw();
@@ -12550,8 +12559,8 @@ moneyView = function moneyView26() {
   const invested = (typeof investmentSoFar === 'function') ? investmentSoFar() : 0;
   const growth = invested > 0 ? Math.round((profit / invested) * 100) : null;
   const showG = !!(S.ui && S.ui.showProfitGrowth);
-  const cashTxt = (profit >= 0 ? '' : '−') + (typeof money === 'function' ? money(Math.abs(profit)) : Math.abs(profit)) + ' cash profit';
-  const growthTxt = growth == null ? '— growth' : ((growth >= 0 ? '+' : '') + growth + '% growth');
+  const cashTxt = (profit >= 0 ? '' : '−') + (typeof money === 'function' ? money(Math.abs(profit)) : Math.abs(profit));
+  const growthTxt = growth == null ? '—' : ((growth >= 0 ? '+' : '') + growth + '%');
   const main = showG ? growthTxt : cashTxt;
   const label = showG ? 'Growth so far' : 'Cash profit so far';
   html = html.replace(
@@ -14158,7 +14167,7 @@ if (typeof swipeCard === 'function') {
     const deck = S.deck;
     const ret = _sw.apply(this, arguments);
     if (id && deck === 'pursue') {
-      if (dir === 'right') reportLane29(id, 'finalize');
+      if (dir === 'right' || dir === 'up') reportLane29(id, 'pursued');
       else if (dir === 'left') reportLane29(id, 'skipped');
     }
     return ret;
@@ -14476,6 +14485,339 @@ function installB30() {
 if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB30);
 setTimeout(installB30, 0);
 document.addEventListener('click', installB30, true);
+</script>
+<script>'use strict';
+
+/* Build 31: Match my texting style, New batch outline, auto-inactive when
+   negotiations are done, Money tile already fixed in b26. */
+
+function recordChatMessage31(thread, msg, mode) {
+  if (typeof api !== 'function') return;
+  const text = (msg && (msg.t || msg.text)) || '';
+  if (!text) return;
+  const author = (msg && msg.f === 'bot') ? 'bot' : (msg && msg.f === 'them') ? 'them' : 'user';
+  try {
+    api('/api/chats/messages', {
+      method: 'POST',
+      body: {
+        threadId: thread && thread.id,
+        dealId: thread && thread.dealId,
+        text: text,
+        author: author,
+        mode: mode || (author === 'user' ? 'me' : 'bot'),
+        kind: 'chat',
+      },
+    }).then((r) => {
+      if (r && r.profile) S.textStyle = r.profile;
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+function applyBotsState31(rec) {
+  if (!rec || typeof S === 'undefined') return rec;
+  S._b31NeedsNewBatch = !!rec.needsNewBatch;
+  S._b31Waiting = !!rec.waitingOnSwipes;
+  S._b31NegotiationsOpen = !!rec.negotiationsOpen;
+  if (rec.state === 'paused') {
+    if (rec.autoPaused) {
+      const wasOn = !!S.botsActive;
+      S.botsActive = false;
+      if (wasOn) maybeFlippyAutoPause31(rec);
+    }
+  }
+  maybeFlippyWaiting31(rec);
+  maybeFlippyNewBatch31(rec);
+  return rec;
+}
+
+function maybeFlippyWaiting31(rec) {
+  if (!rec || !rec.waitingOnSwipes) return;
+  const bid = (rec.batch && rec.batch.id) || 'batch';
+  if (S._b31WaitFlippy === bid) return;
+  S._b31WaitFlippy = bid;
+  const n = (rec.batch && rec.batch.openPursue) || 0;
+  const note = n > 1
+    ? 'This batch is full. Swipe the remaining ' + n + ' Pursue cards — right to go after one, left to skip. A New batch button will show up when you are done; I will not start the next batch until you tap it.'
+    : 'This batch is full. Swipe every Pursue card — right to go after one, left to skip. A New batch button will show up when you are done; I will not start the next batch until you tap it.';
+  if (typeof showBundleLockFlippy === 'function') showBundleLockFlippy(note, 'Waiting on you');
+  else if (typeof toast === 'function') toast(note);
+}
+
+function maybeFlippyNewBatch31(rec) {
+  if (!rec || !rec.needsNewBatch || rec.waitingOnSwipes) return;
+  const bid = (rec.batch && rec.batch.id) || 'batch';
+  if (S._b31NewFlippy === bid) return;
+  S._b31NewFlippy = bid;
+  const note = rec.negotiationsOpen
+    ? 'Every Pursue card is swiped. Tap New batch when you want me to search again. I will keep working the deals that are still in negotiation.'
+    : 'Every Pursue card is swiped. Tap New batch when you want me to search again.';
+  if (typeof showBundleLockFlippy === 'function') showBundleLockFlippy(note, 'Batch is done');
+  else if (typeof toast === 'function') toast(note);
+}
+
+function maybeFlippyAutoPause31(rec) {
+  const bid = (rec && rec.batch && rec.batch.id) || 'paused';
+  if (S._b31PauseFlippy === bid) return;
+  S._b31PauseFlippy = bid;
+  const note = 'I turned bots off. Every deal you went after is ready on Finalize.';
+  if (typeof showBundleLockFlippy === 'function') showBundleLockFlippy(note, 'Bots inactive');
+  else if (typeof toast === 'function') toast(note);
+}
+
+function showNewBatchOutline31() {
+  if (typeof S === 'undefined' || S.deck !== 'pursue') return false;
+  if (S.garageMode) return false;
+  const pursue = (typeof activePursue === 'function') ? activePursue() : (S.pursue || []);
+  if (pursue && pursue.length) return false;
+  if (S._b31NeedsNewBatch) return true;
+  if (S._b31LocalEmpty) return true;
+  return false;
+}
+
+function newBatchCardHTML31() {
+  return `<div class="card new-batch-card" id="new-batch-card" data-unswipeable="1">
+    <div class="new-batch-inner">
+      <div class="new-batch-outline" aria-hidden="true"></div>
+      <button type="button" class="btn" data-act="newbatch">New batch</button>
+    </div>
+  </div>`;
+}
+
+const _dealsPrev31 = (typeof dealsView === 'function') ? dealsView : null;
+dealsView = function dealsView31() {
+  let html = _dealsPrev31 ? _dealsPrev31() : '';
+  if (!showNewBatchOutline31()) return html;
+  const card = newBatchCardHTML31();
+  html = html.replace(/<div class="deck[^"]*" id="deck">[\s\S]*?<\/div>/, '<div class="deck" id="deck">' + card + '</div>');
+  html = html.replace(/<div class="swipes">[\s\S]*?<\/div>/, '<div class="swipes"></div>');
+  return html;
+};
+
+async function startNewBatch31() {
+  if (typeof api !== 'function') {
+    S._b31NeedsNewBatch = false;
+    S._b31LocalEmpty = false;
+    if (typeof render === 'function') render();
+    return;
+  }
+  try {
+    const r = await api('/api/deals/new-batch', { method: 'POST', body: {} });
+    if (r && r.ok) {
+      S._b31NeedsNewBatch = false;
+      S._b31LocalEmpty = false;
+      S._b31WaitFlippy = '';
+      S._b31NewFlippy = '';
+      applyBotsState31(r);
+      if (typeof toast === 'function') toast(r.state === 'active' ? 'New batch started' : 'New batch is ready · activate bots when you want me to search');
+    } else if (r && r.error === 'waiting_on_swipes') {
+      if (typeof toast === 'function') toast('Swipe the rest of this Pursue batch first');
+    } else if (r && r.error) {
+      S._b31NeedsNewBatch = false;
+      S._b31LocalEmpty = false;
+      if (typeof toast === 'function') toast('New batch is ready when you activate bots');
+    }
+  } catch (e) {
+    S._b31NeedsNewBatch = false;
+    S._b31LocalEmpty = false;
+  }
+  if (typeof render === 'function') render();
+}
+
+function toggleMatchStyle31() {
+  S.settings = S.settings || {};
+  S.settings.matchTextingStyle = !S.settings.matchTextingStyle;
+  if (typeof markSetting === 'function') markSetting('matchTextingStyle');
+  if (typeof save === 'function') save();
+  if (S.settings.matchTextingStyle && typeof showBundleLockFlippy === 'function') {
+    const n = (S.textStyle && S.textStyle.sampleCount) || 0;
+    const ready = S.textStyle && S.textStyle.ready;
+    const note = ready
+      ? 'I will write like you, using the messages you send yourself in Chats with the toggle on Me.'
+      : 'To train this, reply to some buyers or sellers yourself in Chats with the toggle on Me. I only learn from those messages, never from ones I write.';
+    showBundleLockFlippy(note, 'Match my texting style');
+  }
+  if (typeof renderKeepingScroll === 'function') renderKeepingScroll();
+  else if (typeof render === 'function') render();
+}
+
+const _settingsPrev31 = (typeof settingsView === 'function') ? settingsView : null;
+settingsView = function settingsView31() {
+  let html = _settingsPrev31 ? _settingsPrev31() : '';
+  const on = !!(S.settings && S.settings.matchTextingStyle);
+  const block = `<div class="sblock" id="style-settings"><div class="lh"><span class="k">Match my texting style</span><button type="button" class="toggle sm ${on ? 'on' : ''}" data-act="matchstyle" aria-pressed="${on ? 'true' : 'false'}"><i></i></button></div></div>`;
+  if (html.indexOf('id="style-settings"') < 0) {
+    html = html.replace('<div class="sblock" id="appearance-settings">', block + '<div class="sblock" id="appearance-settings">');
+  }
+  return html;
+};
+
+const _handlePrev31 = (typeof handleAct === 'function') ? handleAct : null;
+if (_handlePrev31 && !_handlePrev31._b31) {
+  handleAct = function handleAct31(act, el) {
+    if (act === 'matchstyle') { toggleMatchStyle31(); return; }
+    if (act === 'newbatch') { startNewBatch31(); return; }
+    return _handlePrev31(act, el);
+  };
+  handleAct._b31 = true;
+}
+
+/* Lane reports go through reportLane29 (b29 now sends pursued / skipped). */
+if (typeof reportLane29 === 'function' && !reportLane29._b31) {
+  const _rep = reportLane29;
+  reportLane29 = function reportLane31(id, lane) {
+    if (!id || typeof api !== 'function') return _rep(id, lane);
+    try {
+      api('/api/deals/lane', { method: 'POST', body: { id, lane } }).then((r) => {
+        if (!r) return;
+        applyBotsState31(r);
+        if (typeof S !== 'undefined' && S.tab === 'deals' && typeof render === 'function') render();
+      }).catch(() => {});
+    } catch (e) {}
+  };
+  reportLane29._b31 = true;
+}
+
+/* Stop auto-refilling sample Pursue cards; show the New batch outline instead. */
+if (typeof commitSwipe === 'function' && !commitSwipe._b31) {
+  const _cs = commitSwipe;
+  commitSwipe = function commitSwipe31(dir) {
+    const before = (typeof isDeckDemo === 'function' && isDeckDemo())
+      ? ((S.deckDemo && S.deckDemo.pursue) || [])
+      : (S.pursue || []);
+    const nBefore = before.length;
+    const deck = S.deck;
+    const ret = _cs.apply(this, arguments);
+    if (deck === 'pursue') {
+      const after = (typeof isDeckDemo === 'function' && isDeckDemo())
+        ? ((S.deckDemo && S.deckDemo.pursue) || [])
+        : (S.pursue || []);
+      // Undo a just-added sample refill (fresh deals pushed when the deck emptied).
+      if (nBefore <= 1 && after.length > nBefore) {
+        if (typeof isDeckDemo === 'function' && isDeckDemo() && S.deckDemo) {
+          S.deckDemo.pursue = [];
+        } else {
+          S.pursue = [];
+        }
+        S._b31LocalEmpty = true;
+        if (typeof render === 'function') render();
+      } else if (after.length === 0) {
+        S._b31LocalEmpty = true;
+      }
+    }
+    return ret;
+  };
+  commitSwipe._b31 = true;
+}
+
+/* When a deal lands on Finalize, tell the server it is qualified. */
+if (typeof S !== 'undefined') {
+  const _push = Array.prototype.push;
+  // Don't patch Array.push globally. Wrap dealToFinal / refresh instead below.
+}
+
+if (typeof dealToFinal === 'function' && !dealToFinal._b31) {
+  const _df = dealToFinal;
+  dealToFinal = function dealToFinal31(d) {
+    const c = _df.apply(this, arguments);
+    const id = (c && (c.id || c.dealId)) || (d && (d.id || d.dealId));
+    if (id && typeof api === 'function') {
+      try { api('/api/deals/lane', { method: 'POST', body: { id, lane: 'qualified' } }).then((r) => applyBotsState31(r)).catch(() => {}); } catch (e) {}
+    }
+    return c;
+  };
+  dealToFinal._b31 = true;
+}
+
+/* Style bot opener drafts (real mode) through the server. */
+if (typeof realNegotiate === 'function' && !realNegotiate._b31) {
+  const _rn = realNegotiate;
+  realNegotiate = function realNegotiate31(c, full) {
+    if (typeof api !== 'function') return _rn(c, full);
+    const N = (typeof cardNums === 'function') ? cardNums(c) : {};
+    const tl = (typeof tradeLabel === 'function') ? tradeLabel(c) : null;
+    const priced = full || (c && c.offer != null) || !!tl;
+    const offerAmt = full ? N.ask : tl ? null : (c.offer != null ? N.off : null);
+    let draft = full ? `Hi! Is the ${c.name} still available? I can pay your asking price of ${typeof money === 'function' ? money(N.ask) : N.ask}.`
+      : tl ? `Hi! Is the ${c.name} still available? Would you consider a trade: ${tl.text}?`
+      : offerAmt != null ? `Hi! Is the ${c.name} still available? Would you take ${typeof money === 'function' ? money(offerAmt) : offerAmt}?`
+      : `Hi! Is the ${c.name} still available?`;
+    api('/api/chats/draft', { method: 'POST', body: { text: draft, kind: 'opener' } }).then((r) => {
+      if (r && r.draft) draft = r.draft;
+      // Rebuild using the styled draft: temporarily patch by calling after style.
+      return finishStyledNegotiate31(c, full, draft, _rn);
+    }).catch(() => _rn(c, full));
+  };
+  realNegotiate._b31 = true;
+}
+
+function finishStyledNegotiate31(c, full, draft, fallback) {
+  if (!S.settings || !S.settings.matchTextingStyle) return fallback(c, full);
+  // Call the original after stashing the styled draft on the card so a wrapped
+  // path can read it; if the original ignores it, queue a second time would
+  // double-fire. Safer: run original only when style is off; when on, clone
+  // the original's behavior with the styled draft. Use fallback if anything
+  // looks off.
+  try {
+    const N = (typeof cardNums === 'function') ? cardNums(c) : {};
+    const tl = (typeof tradeLabel === 'function') ? tradeLabel(c) : null;
+    const priced = full || c.offer != null || !!tl;
+    const offerAmt = full ? N.ask : tl ? null : (c.offer != null ? N.off : null);
+    const agent = (typeof agentForPlatform === 'function') ? agentForPlatform(c.platform) : null;
+    const type = full ? 'super_like' : 'pursue';
+    const a = queueAction(type, {
+      deal: c.record || { item: c.name }, dealId: c.dealId || null, mode: c.mode, offerUsd: offerAmt,
+      trade: tl ? { items: tl.names.map((n) => ({ id: n.id, label: n.label, value: n.value })), cash: c.trade.cash || 0 } : null,
+      openerKind: priced ? 'price' : 'question_only', draftMessage: draft, askUsd: N.ask,
+      cargoFit: typeof fitSnapshot === 'function' ? fitSnapshot(c) : null,
+    }, { summary: `${full ? 'Full asking price' : 'Pursue'}: ${c.name}${offerAmt != null ? ' · offer ' + (typeof money === 'function' ? money(offerAmt) : offerAmt) : tl ? ' · trade' : ' · question only'}`, platform: c.platform, agent });
+    const t = mkThread(c.name, c.emoji, 'Queued', { msgs: [], mode: 'bot', ask: N.ask, offer: offerAmt, resale: N.res, dealId: c.dealId, platform: c.platform, source: 'user' });
+    t.msgs.push({ id: uid(), f: 'sys', t: `Queued for ${typeof agentLabel === 'function' ? agentLabel(agent) : 'your agent'} · nothing is sent until your agent does it`, createdAt: nowISO() });
+    t.msgs.push({ id: uid(), f: 'bot', t: draft, actionId: a.id, draft: true, createdAt: nowISO() });
+    recordChatMessage31(t, t.msgs[t.msgs.length - 1], 'bot');
+    if (typeof touchUser === 'function') touchUser(t);
+    S.threads.unshift(t);
+    if (typeof markSeen === 'function') markSeen(c);
+    if (typeof toast === 'function') toast('Queued for your agent · see Chats');
+  } catch (e) {
+    return fallback(c, full);
+  }
+}
+
+/* Tours */
+if (typeof SURFACE_TOURS === 'object') {
+  if (SURFACE_TOURS.settings) {
+    SURFACE_TOURS.settings.body = 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Under Integrate calendar, the travel buffer pads busy times so I don’t suggest a meetup too tight against what’s already on your calendar. Additional limiters set the hours you will meet, on top of those busy blocks. Match my texting style is how I learn to write like you: reply to some buyers or sellers yourself in Chats with the toggle on Me, and I will only learn from those messages.';
+  }
+  if (SURFACE_TOURS.deals) {
+    SURFACE_TOURS.deals.body = 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active when you want your agent working. I search in batches — when a batch is full I wait, and I only start the next one when you tap New batch at the end of Pursue. I turn bots off only after every card is swiped and every deal you went after is ready on Finalize. Swipe right to pursue, left to skip, up for As is. Long-press the Deals tab, or press and slide up on it, for a map: garage sales, or curb alerts when Free mode is on.';
+  }
+  if (!SURFACE_TOURS.chats) {
+    SURFACE_TOURS.chats = { title: 'Chats', body: '' };
+  }
+  SURFACE_TOURS.chats.body = 'Each thread has a Me / Bot toggle. Leave it on Bot and I handle the back-and-forth. Slide it to Me and anything you type is from you. If Match my texting style is on in Settings, I learn only from those Me messages and then write like you. I never learn from messages I drafted.';
+}
+
+function installB31() {
+  if (typeof handleAct === 'function' && !handleAct._b31) {
+    const prev = handleAct;
+    handleAct = function handleAct31b(act, el) {
+      if (act === 'matchstyle') { toggleMatchStyle31(); return; }
+      if (act === 'newbatch') { startNewBatch31(); return; }
+      return prev(act, el);
+    };
+    handleAct._b31 = true;
+  }
+  if (S && S.settings && S.settings.matchTextingStyle == null) S.settings.matchTextingStyle = false;
+  if (typeof api === 'function') {
+    try {
+      api('/api/bots').then((r) => { if (r) applyBotsState31(r); }).catch(() => {});
+      api('/api/chats/style').then((r) => { if (r && r.profile) S.textStyle = r.profile; }).catch(() => {});
+    } catch (e) {}
+  }
+}
+if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB31);
+setTimeout(installB31, 0);
+document.addEventListener('click', installB31, true);
 </script>
 </body>
 </html>
