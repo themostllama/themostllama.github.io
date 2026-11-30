@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 25 -->
+<!-- playtest build 25b -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -796,11 +796,34 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 #view.tour-hi { box-shadow: none; outline: 3px solid var(--btn); outline-offset: -3px; }
 
 
-/* Build 25: tighter Additional search parameters rows */
-#search-params .search-rows { display: flex; flex-direction: column; gap: 0; }
-#search-params .search-rows > .lh { margin-top: 0; padding: 8px 0; min-height: 36px; align-items: center; }
-#search-params .search-rows > .sblock { margin: 0; }
-#search-params .search-rows > .lab { margin-top: 8px; }
+/* Build 25b: identical toggle rows in Additional search parameters (Settings + wizard cap row) */
+#search-params .search-rows,
+#sec-buying .search-rows { display: flex; flex-direction: column; gap: 0; }
+#search-params .search-row,
+#sec-buying .search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 36px;
+  column-gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+#search-params .search-row .k,
+#sec-buying .search-row .k { min-width: 0; line-height: 1.25; font-size: 15px; }
+#search-params .search-row .v { grid-column: 2; }
+#search-params .search-row .toggle,
+#sec-buying .search-row .toggle { grid-column: 3; justify-self: end; margin: 0; }
+#search-params .search-row-static .v { grid-column: 2 / 4; justify-self: end; }
+#search-params .search-extra { padding: 0 0 4px; }
+#search-params .search-section { margin-top: 16px; }
+#search-params .search-section .lab { margin: 0 0 8px; }
+#search-params .search-section .chips,
+#search-params .search-section .field { margin: 0; }
+#search-params .search-spend .search-row { margin: 0; }
+#search-params .search-head { margin-bottom: 4px; }
 #use-current-loc { width: 100%; }
 
 .rowl.turnover-line { font-size: 12px; color: var(--muted); font-weight: 560; margin-top: 2px; }
@@ -2723,7 +2746,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '25';
+const BUILD = '25b';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -11548,31 +11571,59 @@ function searchParamsHTML() {
   ];
   const selected = Array.isArray(s.conditionFilter) ? s.conditionFilter : [];
   const kw = s.excludeKeywords || '';
+  const row = (label, extra, toggle) =>
+    `<div class="search-row lh"><span class="k">${label}</span>${extra || ''}${toggle || ''}</div>`;
+  const tog = (act, on) => `<button type="button" class="toggle sm ${on ? 'on' : ''}" data-act="${act}"><i></i></button>`;
   return `<div class="sblock" id="search-params">
-    <div class="lh"><span class="k">Additional search parameters</span></div>
+    <div class="lh search-head"><span class="k">Additional search parameters</span></div>
     <div class="search-rows">
-    <div class="lh"><span class="k">Free stuff mode</span><button class="toggle sm ${s.freeStuffOn ? 'on' : ''}" data-act="freestuff"><i></i></button></div>
-    <div class="lh"><span class="k">Limit listing search: max age</span>${ageMaxOn ? `<span class="v" id="v-age">${esc(ageStops[ageI])}</span>` : ''}<button class="toggle sm ${ageMaxOn ? 'on' : ''}" data-act="agemaxon"><i></i></button></div>
-    ${ageMaxOn ? `${slider('age', 4, ageI)}<div id="st-age">${stopsHTML(ageStops, ageI)}</div>` : ''}
-    <div class="lh"><span class="k">Limit listing search: min age</span>${ageMinOn ? `<span class="v" id="v-agemin">${esc(ageStops[ageMinI])}</span>` : ''}<button class="toggle sm ${ageMinOn ? 'on' : ''}" data-act="ageminon"><i></i></button></div>
-    ${ageMinOn ? `${slider('agemin', 4, ageMinI)}<div id="st-agemin">${stopsHTML(ageStops, ageMinI)}</div>` : ''}
-    <div class="sblock ${s.itemLimitOn ? '' : 'off'}" id="item-limit" style="padding:0;border:0;box-shadow:none;background:none;margin:0">
-      <div class="lh"><span class="k">Limit item size</span><button class="toggle sm ${s.itemLimitOn ? 'on' : ''}" data-act="itemlimit"><i></i></button></div>
-      ${s.itemLimitOn ? `<select class="field-select" id="sizestop-dd" data-size="stop">${stops.map((x) => `<option value="${esc(x.id)}" ${x.id === cur.id ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>` : ''}
+    ${row('Free stuff mode', '', tog('freestuff', s.freeStuffOn))}
+    ${row('Limit listing search: max age', ageMaxOn ? `<span class="v" id="v-age">${esc(ageStops[ageI])}</span>` : '', tog('agemaxon', ageMaxOn))}
+    ${ageMaxOn ? `<div class="search-extra">${slider('age', 4, ageI)}<div id="st-age">${stopsHTML(ageStops, ageI)}</div></div>` : ''}
+    ${row('Limit listing search: min age', ageMinOn ? `<span class="v" id="v-agemin">${esc(ageStops[ageMinI])}</span>` : '', tog('ageminon', ageMinOn))}
+    ${ageMinOn ? `<div class="search-extra">${slider('agemin', 4, ageMinI)}<div id="st-agemin">${stopsHTML(ageStops, ageMinI)}</div></div>` : ''}
+    <div class="search-row lh" id="item-limit"><span class="k">Limit item size</span>${tog('itemlimit', s.itemLimitOn)}</div>
+    ${s.itemLimitOn ? `<div class="search-extra"><select class="field-select" id="sizestop-dd" data-size="stop">${stops.map((x) => `<option value="${esc(x.id)}" ${x.id === cur.id ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></div>` : ''}
+    ${row('Cap budget per item', '', tog('capon', capOn))}
+    ${capOn ? `<div class="search-extra"><span class="v" id="v-cap">$${capn}</span><input type="range" class="rng" data-rng="itemcapusd" min="1" max="${mx}" step="1" value="${capn}" style="--p:${((capn - 1) / Math.max(1, mx - 1)) * 100}%"></div>` : ''}
+    <div class="search-section search-spend">
+      <div class="search-row lh search-row-static"><span class="k">Max spend per offer</span><span class="v" id="v-pct">${pct}%</span></div>
+      <div class="pct-ends"><span>More trades</span><span>Bigger trades</span></div>
+      <input type="range" class="rng" data-rng="maxcashpct" min="1" max="100" step="1" value="${pct}" style="--p:${((pct - 1) / 99) * 100}%">
+      <div class="pct-ticks"><span>1%</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
     </div>
-    <div class="sblock ${capOn ? '' : 'off'}" style="padding:0;border:0;box-shadow:none;background:none;margin:0"><div class="lh"><span class="k">Cap budget per item</span><button class="toggle sm ${capOn ? 'on' : ''}" data-act="capon"><i></i></button></div>
-      ${capOn ? `<span class="v" id="v-cap">$${capn}</span><input type="range" class="rng" data-rng="itemcapusd" min="1" max="${mx}" step="1" value="${capn}" style="--p:${((capn - 1) / Math.max(1, mx - 1)) * 100}%">` : ''}</div>
-    <div class="lh"><span class="k">Max spend per offer</span><span class="v" id="v-pct">${pct}%</span></div>
-    <div class="pct-ends"><span>More trades</span><span>Bigger trades</span></div>
-    <input type="range" class="rng" data-rng="maxcashpct" min="1" max="100" step="1" value="${pct}" style="--p:${((pct - 1) / 99) * 100}%">
-    <div class="pct-ticks"><span>1%</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
-    <div class="lab">Condition filter</div>
-    <div class="chips mt8" id="cond-filter">${conds.map((c) => `<button type="button" class="chip ${selected.indexOf(c.id) >= 0 ? 'on' : ''}" data-act="condfilter" data-v="${c.id}">${esc(c.label)}</button>`).join('')}</div>
-    <div class="lab mt8">Keywords to exclude</div>
-    <div class="field mt8"><input id="exclude-kw" data-act="excludekw" placeholder="Words listings shouldn't include" value="${esc(kw)}"></div>
+    <div class="search-section">
+      <div class="lab">Condition filter</div>
+      <div class="chips" id="cond-filter">${conds.map((c) => `<button type="button" class="chip ${selected.indexOf(c.id) >= 0 ? 'on' : ''}" data-act="condfilter" data-v="${c.id}">${esc(c.label)}</button>`).join('')}</div>
+    </div>
+    <div class="search-section">
+      <div class="lab">Keywords to exclude</div>
+      <div class="field"><input id="exclude-kw" data-act="excludekw" placeholder="Words listings shouldn't include" value="${esc(kw)}"></div>
+    </div>
     </div>
   </div>`;
 }
+
+
+buyingStepHTML = function buyingStepHTML25() {
+  if (typeof ensureItemCap === 'function') ensureItemCap();
+  const bp = (S.money && S.money.start) || '';
+  const capOn = !!(S.settings && S.settings.itemCapOn);
+  const cap = (S.settings && S.settings.itemCapUsd) || '';
+  const max = Math.max(Number(bp) || 0, Number(cap) || 0, 100);
+  const capN = Number(cap) || Math.round(max / 2);
+  return `
+    <section class="place-sec" data-bubble="buying" id="sec-buying">
+      <div class="place-h">What's your buying power?</div>
+      <div class="field mt8" style="max-width:200px"><span class="pre">$</span><input id="wz-bp" inputmode="decimal" placeholder="Amount" value="${bp !== '' && bp != null ? esc(String(bp)) : ''}"></div>
+      <div class="search-rows" style="margin-top:18px">
+        <div class="search-row lh"><span class="k">Cap budget per item</span><button type="button" class="toggle sm ${capOn ? 'on' : ''}" data-wz="itemcap"><i></i></button></div>
+        ${capOn ? `<div class="search-extra"><div class="v" id="v-wzcap">Up to $${esc(String(capN))} per item</div>
+          <input type="range" class="rng" data-rng="wzcap" min="1" max="${max}" step="1" value="${capN}" style="--p:${((capN - 1) / Math.max(1, max - 1)) * 100}%">
+        </div>` : ''}
+      </div>
+    </section>`;
+};
 
 /* ---------- Attach receipt + Mark as sold ---------- */
 function receiptAttachHTML(prefix, rec) {
