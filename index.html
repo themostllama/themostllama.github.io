@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 26 -->
+<!-- playtest build 26b -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2766,7 +2766,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '26';
+const BUILD = '26b';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -12586,6 +12586,107 @@ if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB2
 setTimeout(installB26, 0);
 
 if (typeof S !== 'undefined') migrateBuild26();
+</script>
+<script>'use strict';
+
+/* Build 26b: surface a server bundle-lock rejection in a Flippy bubble. */
+
+function isBundleLockNote(x) {
+  if (!x) return false;
+  if (x.error === 'bundle_lock') return true;
+  const n = String(x.statusNote || x.error || x.message || '');
+  return /bundled items must be sold or traded together/i.test(n)
+    || /part of a confirmed bundle/i.test(n)
+    || /must be sold or traded together/i.test(n);
+}
+
+function showBundleLockFlippy(note) {
+  const text = String(note || 'Those items are bundled and must be sold or traded together. Unbundle them first if you want to deal them separately.');
+  if (typeof tourActive === 'function' && tourActive()) {
+    if (typeof toast === 'function') toast(text);
+    return;
+  }
+  let root = document.getElementById('surface-tour');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'surface-tour';
+    (document.getElementById('app') || document.body).appendChild(root);
+  }
+  root.className = 'flippy-pin';
+  root.style.pointerEvents = 'auto';
+  const birdHtml = (typeof bird === 'function') ? bird(44) : '';
+  const escFn = (typeof esc === 'function') ? esc : function (s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  };
+  root.innerHTML = `<div class="wiz-head">${birdHtml}<div class="wiz-q"><div class="tail"></div>
+      <div class="s2-title">This bundle stays together</div>
+      <div class="s2">${escFn(text)}</div>
+      <div class="tour-nav"><button type="button" class="btn sm" id="bundle-lock-gotit">Got it</button></div>
+    </div></div>`;
+  const btn = document.getElementById('bundle-lock-gotit');
+  if (btn) {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      if (typeof hideSurfaceTour === 'function') hideSurfaceTour();
+      else { root.innerHTML = ''; root.remove(); }
+    };
+  }
+  if (typeof bindFlippyPin === 'function') {
+    if (typeof bindFlippyPin.place === 'function') bindFlippyPin.place();
+    else bindFlippyPin();
+  }
+}
+
+const _shownBundleFlippy = {};
+function showNewBundleRejections() {
+  ((typeof S !== 'undefined' && S.actions) || []).forEach((a) => {
+    if (!a || !a.id || a.status !== 'failed' || !isBundleLockNote(a)) return;
+    if (_shownBundleFlippy[a.id]) return;
+    _shownBundleFlippy[a.id] = true;
+    showBundleLockFlippy(a.statusNote);
+  });
+}
+
+if (typeof flushOutbox === 'function') {
+  const _flushPrev26b = flushOutbox;
+  flushOutbox = async function flushOutbox26b() {
+    const ret = _flushPrev26b();
+    try { await ret; } catch (e) { /* offline */ }
+    showNewBundleRejections();
+    return ret;
+  };
+}
+if (typeof pollStatuses === 'function') {
+  const _pollPrev26b = pollStatuses;
+  pollStatuses = async function pollStatuses26b() {
+    const ret = _pollPrev26b();
+    try { await ret; } catch (e) {}
+    showNewBundleRejections();
+    return ret;
+  };
+}
+
+/* Local Mark as sold of one bundled item would bypass the server lock. Stop it here. */
+if (typeof markItemSoldSheet === 'function') {
+  const _markSoldPrev26b = markItemSoldSheet;
+  markItemSoldSheet = function markItemSoldSheet26b(n, after) {
+    const b = (typeof bundleOf === 'function') ? bundleOf(n && n.id) : null;
+    const ids = (b && b.itemIds) || [];
+    if (b && ids.length >= 2) {
+      const names = ids.map((id) => {
+        const x = (typeof findTreeNode === 'function') ? findTreeNode(id) : null;
+        return (x && (x.label || x.name)) || id;
+      });
+      showBundleLockFlippy(
+        (n && n.label ? n.label : 'This item') +
+        ' is part of a confirmed bundle (' + names.join(' + ') +
+        '). Bundled items must be sold or traded together. Unbundle them first if you want to deal them separately.'
+      );
+      return;
+    }
+    return _markSoldPrev26b(n, after);
+  };
+}
 </script>
 <script>'use strict';
 const TAB_TITLE = { tree: 'Trade tree', chats: 'Chats', deals: 'Deals', money: 'Money', settings: 'Settings' };
