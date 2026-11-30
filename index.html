@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 25b -->
+<!-- playtest build 26 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -712,7 +712,7 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .list-cash-slide.open { max-height: 800px; }
 .zoom { display: flex; flex-direction: column; align-items: stretch; }
 .zoom-group { margin-top: 6px !important; font-size: 10px !important; font-weight: 720; line-height: 1.15; padding: 7px 6px !important; width: auto !important; height: auto !important; border-radius: 12px !important; white-space: nowrap; }
-.node.picked .bub { box-shadow: 0 0 0 3px var(--btn); }
+.node.picked .bub { box-shadow: 0 0 0 4px var(--btn), 0 0 0 8px color-mix(in srgb, var(--btn) 28%, transparent); }
 .node.bundle .bub { outline: 2px dashed var(--btn); }
 .qc-list { margin: 12px 0; padding-left: 18px; }
 .qc-list li { margin: 8px 0; font-size: 14px; line-height: 1.4; }
@@ -828,6 +828,25 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 
 .rowl.turnover-line { font-size: 12px; color: var(--muted); font-weight: 560; margin-top: 2px; }
 .rowl.turnover-line .k { font-weight: 560; }
+
+/* Build 26 */
+.node.bundling-off { opacity: .45; }
+.node.bundling-off .bub { box-shadow: none; }
+.zoom-confirm { margin-top: 0 !important; }
+.zoom-confirm[disabled] { opacity: .4; }
+.tap-affordance { margin-left: 6px; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: 0; }
+.stat.toggle-stat .k { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.stat .n.rng { display: flex; align-items: center; flex-wrap: wrap; gap: 0; }
+.inv-plus {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; margin-left: 8px; vertical-align: middle;
+  border-radius: 50%; border: 0; background: var(--btn); color: var(--btn-text);
+  font-size: 18px; font-weight: 800; line-height: 1; padding: 0; cursor: pointer;
+  box-shadow: var(--shadow-sm); flex-shrink: 0;
+}
+#tour .tour-card { max-height: calc(100% - 140px); overflow-y: auto; }
+#view.tour-padded, #page.tour-padded { box-sizing: border-box; }
+.deckbar .role-seg { margin-top: 8px; width: 100%; }
 </style>
 </head>
 <body>
@@ -2096,6 +2115,7 @@ function migrateState() {
   if (typeof migrateBuild22b === 'function') migrateBuild22b();
   if (typeof migrateBuild23 === 'function') migrateBuild23();
   if (typeof migrateBuild25 === 'function') migrateBuild25();
+  if (typeof migrateBuild26 === 'function') migrateBuild26();
   S.updatedAt = t;
 }
 
@@ -2746,7 +2766,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '25b';
+const BUILD = '26';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -3842,7 +3862,7 @@ function chatsView() {
   const rows = live.map((t) => `<div class="thread" data-act="thread" data-id="${t.id}"><div class="av">${t.emoji}</div><div class="tmain">
     <div class="ttop"><div class="ttl">${esc(t.name)}</div><div class="ttime">${ago(t.time)}</div></div>
     <div class="tsub"><div class="l"><span class="tagp ${STATUS_CLS[t.status] || 'asked'}">${t.status}</span>${t.unread ? `<span class="badge">${t.unread}</span>` : ''}</div>
-    <div class="who">${t.status === 'Notes' ? '<span class="small muted">Notes</span>' : `<button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bot</button><button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button>`}</div></div></div></div>`).join('')
+    <div class="who">${t.status === 'Notes' ? '<span class="small muted">Notes</span>' : `<button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button><button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bot</button>`}</div></div></div></div>`).join('')
     || '<div class="empty" style="position:relative;padding:40px">No active chats. Swipe right on a deal to start one.</div>';
   return seg + `<div class="scroll" style="display:flex;flex-direction:column">${rows}<div style="flex:1"></div>
     <button class="archive" data-act="archive"><div class="fold">${ICONS.folder}</div><div style="text-align:left"><div class="t">Archive</div></div><div class="c">${arch.length}</div><span style="color:var(--dim)">${ICONS.chev}</span></button></div>`;
@@ -3855,7 +3875,7 @@ function openThread(id) {
     const msgs = t.msgs.map((m) => m.f === 'sys' ? `<div class="sysmsg">${esc(m.t)}${m.actionId ? ' ' + actionChip(m.actionId) : ''}</div>` : `<div class="msg ${m.f === 'them' ? 'them' : 'mine'}"><span class="by">${m.f === 'bot' ? (m.draft ? 'Draft for your agent' : 'Bot') : m.f === 'me' ? 'You' : 'Seller'}</span>${esc(m.t)}${m.actionId ? `<div class="mstat">${actionChip(m.actionId)}</div>` : ''}</div>`).join('');
     const counter = t.status === 'Countered' && !t.archived ? `<div style="display:flex;gap:8px;padding:8px 12px"><button class="btn sm" data-tact="acceptc" style="flex:1">Accept counter</button><button class="btn sm sec" data-tact="declinec" style="flex:1">Decline</button></div>` : '';
     const notes = t.status === 'Notes';
-    const who = notes ? `<span class="small muted" style="padding-right:8px">Your notes</span>` : `<div class="who"><button class="${t.mode === 'bot' ? 'on' : ''}" data-tact="mode" data-v="bot">Bot</button><button class="${t.mode === 'me' ? 'on' : ''}" data-tact="mode" data-v="me">Me</button></div>`;
+    const who = notes ? `<span class="small muted" style="padding-right:8px">Your notes</span>` : `<div class="who"><button class="${t.mode === 'me' ? 'on' : ''}" data-tact="mode" data-v="me">Me</button><button class="${t.mode === 'bot' ? 'on' : ''}" data-tact="mode" data-v="bot">Bot</button></div>`;
     $('#page').innerHTML = `<div class="page"><div class="safe-top"></div><div class="pghdr"><button class="back" data-tact="back">‹</button><div class="av" style="width:38px;height:38px;font-size:19px">${t.emoji}</div><div class="tt"><b>${esc(t.name)}</b><span class="tagp ${STATUS_CLS[t.status] || 'asked'}">${t.status}</span></div>
       ${who}</div>
       <div class="msgs" id="msgs">${notes ? '' : isReal() ? '<div class="sysmsg">Real chat · your agent sends only what you tap</div>' : '<div class="sysmsg">Sample chat · nothing is sent to a real seller</div>'}${msgs}</div>${counter}
@@ -8141,7 +8161,7 @@ function bindWizard() {
 
 const TOUR_STEPS = [
   { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble or a new page (another tree canvas), hold-and-drag to arrange (a child always stays above the items that fed it), or turn on Drag screen to pan. Glow means you own it; a cash bubble is a sale. Open a notes chat from any item. When you add or edit an item, you can mark it as a Small item (about 12×12×12 in) or type its depth, width, height, and weight so I can check whether it fits your vehicle.' },
-  { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Bot / Me when you want to take over a thread.' },
+  { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Me / Bot when you want to take over a thread.' },
   { tab: 'deals', sel: '.bots-wrap', title: 'Your bots switch', body: 'This is the master switch for flipping. Slide the toggle right to turn bots on (then confirm Activate). Slide it left to turn them off. It starts off, and nothing is sent while it is off.' },
   { tab: 'deals', sel: '#deckbar', title: 'Pursue and Finalize', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Hold this bar, or hold the Deals tab, to switch decks.' },
   { tab: 'deals', sel: '#deck', title: 'Your deal decks', body: 'These are your deal decks. The Pursue deck is a stack of freshly curated listings based on your settings and preferences. Swipe right to pursue, left to skip, or up for As is. The Finalize deck is a stack of completed negotiations. Swipe right to agree to the set time and date, or left to decline.' },
@@ -12054,6 +12074,518 @@ if (_bindSettingsPrev) {
 }
 
 if (typeof S !== 'undefined') migrateBuild25();
+</script>
+<script>'use strict';
+
+/* Build 26: bundling confirm + unbundle, Me/Bot swap, Buy/Sell tabs,
+   profit/growth toggle, inventory anomaly +, tour padding. */
+
+function migrateBuild26() {
+  if (!S) return;
+  if (!Array.isArray(S.bundles)) S.bundles = [];
+  S.ui = S.ui || {};
+  if (S.ui.grouping && S.ui.bundling == null) S.ui.bundling = !!S.ui.grouping;
+  if (!S.dealRole) S.dealRole = 'buyer';
+  const byId = {};
+  ((S.tree && S.tree.pages) || []).forEach((p) => {
+    (p.nodes || []).forEach((n) => { if (n && n.id) byId[n.id] = n; });
+  });
+  (S.bundles || []).forEach((b) => {
+    if (!b || !b.id) return;
+    (b.itemIds || []).forEach((id) => {
+      const n = byId[id];
+      if (n) { n.bundleId = b.id; n.mustSellTogether = true; }
+    });
+  });
+  ((S.tree && S.tree.pages) || []).forEach((p) => {
+    (p.nodes || []).forEach((n) => {
+      if (!n || !n.isBundle || !Array.isArray(n.bundleIds) || !n.bundleIds.length) return;
+      if (S.bundles.some((b) => b.id === n.id || (b.itemIds || []).join() === n.bundleIds.join())) return;
+      const rec = { id: n.id, itemIds: n.bundleIds.slice(), mustSellTogether: true, confirmed: true, label: n.label || 'Bundle' };
+      S.bundles.push(rec);
+      n.bundleIds.forEach((id) => {
+        const m = byId[id];
+        if (m) { m.bundleId = rec.id; m.mustSellTogether = true; }
+      });
+    });
+  });
+}
+
+function confirmedBundles() {
+  return (S.bundles || []).filter((b) => b && b.confirmed !== false && (b.itemIds || []).length >= 2);
+}
+function bundleOf(id) {
+  if (!id) return null;
+  const n = (typeof findTreeNode === 'function') ? findTreeNode(id) : null;
+  const bid = (n && n.bundleId) || id;
+  return (S.bundles || []).find((b) => b && (b.id === bid || (b.itemIds || []).indexOf(id) >= 0)) || null;
+}
+function findTreeNode(id) {
+  let found = null;
+  ((S.tree && S.tree.pages) || []).some((p) => {
+    const n = (p.nodes || []).find((x) => x.id === id);
+    if (n) { found = n; return true; }
+    return false;
+  });
+  return found;
+}
+function canBundleNode(n) {
+  if (!n || typeof n === 'string') n = findTreeNode(n);
+  if (!n) return false;
+  if (n.st === 'sold' || n.st === 'trade' || n.st === 'moved') return false;
+  if (n.st && n.st !== 'owned') return false;
+  if (n.bundleId && bundleOf(n.id)) return false;
+  return true;
+}
+function botBundlePayload(b) {
+  const names = (b.itemIds || []).map((id) => {
+    const n = findTreeNode(id);
+    return { id, label: (n && (n.label || n.name)) || id, emoji: (n && n.emoji) || '' };
+  });
+  return {
+    bundleId: b.id,
+    itemIds: (b.itemIds || []).slice(),
+    items: names,
+    mustSellTogether: true,
+    instruction: 'These items must be sold or traded together while bundled. Do not offer or accept a deal for only part of this bundle.',
+  };
+}
+function tellBotsAboutBundle(type, b, summary) {
+  if (!b) return;
+  if (typeof isReal === 'function' && isReal() && typeof queueAction === 'function') {
+    queueAction(type, botBundlePayload(b), { summary: summary || type });
+  }
+}
+
+function startBundling() {
+  S.ui = S.ui || {};
+  S.ui.grouping = true;
+  S.ui.bundling = true;
+  S.ui.groupIds = [];
+  if (typeof toast === 'function') toast('Tap two or more items, then Confirm');
+  if (typeof render === 'function') render();
+}
+function cancelBundling() {
+  S.ui = S.ui || {};
+  S.ui.grouping = false;
+  S.ui.bundling = false;
+  S.ui.groupIds = [];
+  if (typeof render === 'function') render();
+}
+function confirmBundling() {
+  const ids = ((S.ui && S.ui.groupIds) || []).filter((id) => canBundleNode(id));
+  if (ids.length < 2) {
+    if (typeof toast === 'function') toast('Pick at least two items to bundle');
+    if (typeof render === 'function') render();
+    return;
+  }
+  const nodes = ids.map(findTreeNode).filter(Boolean);
+  const lo = nodes.reduce((a, n) => a + (n.value && Number(n.value[0]) || 0), 0);
+  const hi = nodes.reduce((a, n) => a + (n.value && Number(n.value[1]) || 0), 0);
+  const label = nodes.map((n) => n.label).join(' + ');
+  const rec = (typeof touchUser === 'function' ? touchUser : (x) => x)({
+    id: (typeof uid === 'function' ? uid() : ('bun' + Date.now().toString(36))),
+    label, itemIds: ids.slice(), mustSellTogether: true, confirmed: true,
+    value: [lo, hi],
+  });
+  S.bundles = S.bundles || [];
+  S.bundles.push(rec);
+  nodes.forEach((n) => { n.bundleId = rec.id; n.mustSellTogether = true; });
+  S.ui.grouping = false;
+  S.ui.bundling = false;
+  S.ui.groupIds = [];
+  tellBotsAboutBundle('bundle_confirm', rec, 'Bundle: sell/trade together · ' + label);
+  if (typeof save === 'function') save();
+  if (typeof render === 'function') render();
+  if (typeof toast === 'function') toast('Bundled · bots will sell or trade these together');
+}
+function unbundleItem(id) {
+  const b = bundleOf(id);
+  if (!b) return;
+  const ids = (b.itemIds || []).slice();
+  ids.forEach((i) => {
+    const n = findTreeNode(i);
+    if (n) { delete n.bundleId; delete n.mustSellTogether; }
+  });
+  S.bundles = (S.bundles || []).filter((x) => x && x.id !== b.id);
+  ((S.tree && S.tree.pages) || []).forEach((p) => {
+    (p.nodes || []).forEach((n) => {
+      if (n && n.isBundle && n.id === b.id) n.st = 'moved';
+    });
+  });
+  tellBotsAboutBundle('bundle_unbundle', Object.assign({}, b, { itemIds: ids, mustSellTogether: false }), 'Unbundled · ' + (b.label || 'items'));
+  if (typeof TV !== 'undefined') TV.pop = null;
+  if (typeof closeOverlay === 'function') closeOverlay(true);
+  if (typeof save === 'function') save();
+  if (typeof render === 'function') render();
+  if (typeof toast === 'function') toast('Unbundled');
+}
+
+/* ---------- Tree: Bundling button, Confirm, grayed items not selectable ---------- */
+const _treeViewPrev26 = (typeof treeView === 'function') ? treeView : null;
+treeView = function treeView26() {
+  let html = _treeViewPrev26 ? _treeViewPrev26() : '';
+  const grouping = !!(S.ui && (S.ui.bundling || S.ui.grouping));
+  const nsel = ((S.ui && S.ui.groupIds) || []).length;
+  const confirm = grouping
+    ? `<button type="button" data-act="confirmbundle" class="zoom-group zoom-confirm"${nsel < 2 ? ' disabled' : ''}>Confirm</button>`
+    : '';
+  html = html.replace(
+    /<button data-act="groupitems" class="zoom-group[^"]*">[^<]*<\/button>/,
+    `<button type="button" data-act="groupitems" class="zoom-group${grouping ? ' on' : ''}">${grouping ? 'Cancel' : 'Bundling'}</button>${confirm}`
+  );
+  return html;
+};
+
+const _pageHTMLPrev26 = (typeof pageHTML === 'function') ? pageHTML : null;
+pageHTML = function pageHTML26(p, cur) {
+  const html = _pageHTMLPrev26 ? _pageHTMLPrev26(p, cur) : '';
+  if (!html) return html;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  let changed = false;
+  tmp.querySelectorAll('.node[data-node]').forEach((el) => {
+    const n = (p.nodes || []).find((x) => x.id === el.getAttribute('data-node'));
+    if (n && n.bundleId && !el.classList.contains('bundle')) { el.classList.add('bundle'); changed = true; }
+    if (S.ui && (S.ui.bundling || S.ui.grouping) && !canBundleNode(n) && !el.classList.contains('bundling-off')) {
+      el.classList.add('bundling-off'); changed = true;
+    }
+  });
+  return changed ? tmp.innerHTML : html;
+};
+
+const _drawPopPrev26 = (typeof drawPop === 'function') ? drawPop : null;
+drawPop = function drawPop26() {
+  if (_drawPopPrev26) _drawPopPrev26();
+  const n = (typeof TV !== 'undefined' && TV.pop) ? findTreeNode(TV.pop) : null;
+  const pop = document.querySelector('#tpop .speech, #tpop .tpop .speech, #tpop .tpop');
+  if (!n || !n.bundleId || !pop) return;
+  if (pop.querySelector('[data-act="unbundle"]')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn sm sec';
+  btn.setAttribute('data-act', 'unbundle');
+  btn.setAttribute('data-id', n.id);
+  btn.style.cssText = 'width:100%;border-radius:10px;margin-bottom:8px';
+  btn.textContent = 'Unbundle';
+  const edit = pop.querySelector('[data-act="editbub"]');
+  if (edit) edit.insertAdjacentElement('beforebegin', btn);
+  else pop.appendChild(btn);
+};
+
+const _bindTreePrev26 = (typeof bindTree === 'function') ? bindTree : null;
+bindTree = function bindTree26() {
+  if (_bindTreePrev26) _bindTreePrev26();
+  const tw = document.getElementById('tw');
+  if (!tw || tw._b26bundle) return;
+  tw._b26bundle = true;
+  tw.addEventListener('pointerup', (e) => {
+    if (!(S.ui && (S.ui.bundling || S.ui.grouping))) return;
+    const node = e.target && e.target.closest && e.target.closest('.node[data-node]');
+    if (!node) return;
+    if (!canBundleNode(node.getAttribute('data-node'))) {
+      e.stopImmediatePropagation();
+      if (typeof toast === 'function') toast("That item can't be bundled");
+    }
+  }, true);
+};
+
+const _editBubPrev26 = (typeof editBubbleSheet === 'function') ? editBubbleSheet : null;
+editBubbleSheet = function editBubbleSheet26(id) {
+  if (_editBubPrev26) _editBubPrev26(id);
+  const n = findTreeNode(id);
+  if (!n || !n.bundleId) return;
+  const sheet = document.querySelector('#overlay .sheet, #overlay .sh-t');
+  const root = document.querySelector('#overlay .sheet') || document.getElementById('overlay');
+  if (!root || root.querySelector('[data-act="unbundle"]')) return;
+  const marksold = root.querySelector('#eb-marksold');
+  const btn = `<button type="button" class="btn sec mt8" data-act="unbundle" data-id="${esc(n.id)}">Unbundle</button>`;
+  if (marksold) marksold.insertAdjacentHTML('beforebegin', btn);
+  else {
+    const go = root.querySelector('#eb-go, .btn');
+    if (go) go.insertAdjacentHTML('beforebegin', btn);
+  }
+};
+
+/* Keep old finishGroupItems from auto-bundling without Confirm — start only / cancel */
+startGroupItems = startBundling;
+finishGroupItems = function finishGroupItems26() {
+  // Confirm is the only way to finalize; a leftover "Group items again" path cancels if fewer than 2, else still requires Confirm.
+  if ((S.ui && S.ui.groupIds || []).length >= 2) confirmBundling();
+  else cancelBundling();
+};
+
+/* ---------- Me left / Bot right ---------- */
+function meBotHTML(mode, opts) {
+  opts = opts || {};
+  const act = opts.act || 'who';
+  const attr = opts.id ? ` data-id="${esc(opts.id)}"` : '';
+  const key = opts.key || 'data-act';
+  return `<div class="who"><button class="${mode === 'me' ? 'on' : ''}" ${key}="${act}"${attr} data-v="me">Me</button><button class="${mode === 'bot' ? 'on' : ''}" ${key}="${act}"${attr} data-v="bot">Bot</button></div>`;
+}
+function swapMeBot(html) {
+  if (!html) return html;
+  html = html.replace(
+    /<button class="([^"]*)" data-act="who" data-id="([^"]*)" data-v="bot">Bot<\/button><button class="([^"]*)" data-act="who" data-id="\2" data-v="me">Me<\/button>/g,
+    '<button class="$3" data-act="who" data-id="$2" data-v="me">Me</button><button class="$1" data-act="who" data-id="$2" data-v="bot">Bot</button>'
+  );
+  html = html.replace(
+    /<button class="([^"]*)" data-tact="mode" data-v="bot">Bot<\/button><button class="([^"]*)" data-tact="mode" data-v="me">Me<\/button>/g,
+    '<button class="$2" data-tact="mode" data-v="me">Me</button><button class="$1" data-tact="mode" data-v="bot">Bot</button>'
+  );
+  return html;
+}
+
+/* ---------- Buy / Sell tabs (shared style + order) ---------- */
+function buySellSegHTML() {
+  const role = S.dealRole === 'seller' ? 'seller' : 'buyer';
+  return `<div class="seg2 role-seg"><button type="button" class="${role === 'buyer' ? 'on' : ''}" data-act="dealrole" data-v="buyer">Buy</button><button type="button" class="${role === 'seller' ? 'on' : ''}" data-act="dealrole" data-v="seller">Sell</button></div>`;
+}
+function isSellerDeal(x) {
+  return !!(x && (x.role === 'seller' || x.kind === 'sale' || x.saleProceeds != null || x.sale));
+}
+function decksForRole() {
+  const seller = S.dealRole === 'seller';
+  if (seller) {
+    const pursue = (typeof sellerListingCards === 'function') ? sellerListingCards() : [];
+    const finSrc = (typeof isDeckDemo === 'function' && isDeckDemo() && S.deckDemo && S.deckDemo.finalize) ? S.deckDemo.finalize : (S.finalize || []);
+    const finalize = finSrc.filter(isSellerDeal);
+    return { pursue, finalize };
+  }
+  const pursue = ((typeof activePursue === 'function') ? activePursue() : (S.pursue || [])).filter((c) => !isSellerDeal(c));
+  const finalize = ((typeof activeFinalize === 'function') ? activeFinalize() : (S.finalize || [])).filter((c) => !isSellerDeal(c));
+  return { pursue, finalize };
+}
+
+const _chatsViewPrev26 = (typeof chatsView === 'function') ? chatsView : null;
+chatsView = function chatsView26() {
+  let html = _chatsViewPrev26 ? _chatsViewPrev26() : '';
+  html = swapMeBot(html);
+  html = html.replace(/>Buyer<\/button>/g, '>Buy</button>').replace(/>Seller<\/button>/g, '>Sell</button>');
+  html = html.replace(/<div class="seg2 role-seg[^"]*">[\s\S]*?<\/div>/, buySellSegHTML());
+  return html;
+};
+
+const _openThreadPrev26 = (typeof openThread === 'function') ? openThread : null;
+openThread = function openThread26(id) {
+  if (_openThreadPrev26) _openThreadPrev26(id);
+  const who = document.querySelector('#page .who');
+  if (!who) return;
+  const t = (S.threads || []).find((x) => x.id === id);
+  if (!t) return;
+  who.outerHTML = meBotHTML(t.mode, { key: 'data-tact', act: 'mode' });
+};
+
+const _dealsViewPrev26 = (typeof dealsView === 'function') ? dealsView : null;
+dealsView = function dealsView26() {
+  const decks = decksForRole();
+  const savedP = S.pursue, savedF = S.finalize, savedDP = S.deckDemo;
+  // Temporarily present role-filtered decks to the existing view if it reads S / active* .
+  // We wrap the HTML afterwards and also inject tabs. Safer to render then rewrite the deckbar.
+  let html = _dealsViewPrev26 ? _dealsViewPrev26() : '';
+  const roleSeg = buySellSegHTML();
+  if (html.indexOf('data-act="dealrole"') < 0) {
+    html = html.replace(
+      /(<div class="deckbar" id="deckbar">)(<div class="seg2">[\s\S]*?<\/div>)(<\/div>)/,
+      '$1$2' + roleSeg + '$3'
+    );
+  } else {
+    html = html.replace(/>Buyer<\/button>/g, '>Buy</button>').replace(/>Seller<\/button>/g, '>Sell</button>');
+    html = html.replace(/<div class="seg2 role-seg[^"]*">[\s\S]*?<\/div>/, roleSeg);
+  }
+  // If Sell tab should show seller listings, rebuild the body when the current
+  // view still showed the buyer card.
+  if (S.dealRole === 'seller') {
+    const deck = S.deck === 'finalize' ? decks.finalize : decks.pursue;
+    const top = deck[0];
+    const live = S.botsActive || (typeof isReal === 'function' && isReal()) || (typeof isDeckDemo === 'function' && isDeckDemo());
+    let body;
+    if (!top) {
+      body = S.deck === 'finalize'
+        ? `<div class="empty">${typeof bird === 'function' ? bird(56) : ''}<div>No sell meetups to confirm yet.</div></div>`
+        : `<div class="empty">${typeof bird === 'function' ? bird(56) : ''}<div>No items listed for sale yet.<br>Mark an inventory item for sale to see it here.</div></div>`;
+      html = html.replace(/<div class="deck[^"]*" id="deck">[\s\S]*?<\/div>/, '<div class="deck ' + (live ? '' : 'faded') + '" id="deck">' + body + '</div>');
+    } else if (S.deck === 'pursue' && typeof pursueCardHTML === 'function') {
+      const card = (typeof syncOfferMode === 'function' ? (syncOfferMode(top), top) : top);
+      const inner = `<div class="ghost g2"></div><div class="ghost"></div>${pursueCardHTML(card)}`;
+      html = html.replace(/<div class="deck[^"]*" id="deck">[\s\S]*?<\/div>/, '<div class="deck ' + (live ? '' : 'faded') + '" id="deck">' + inner + '</div>');
+    } else if (S.deck === 'finalize' && typeof finalCardHTML === 'function') {
+      const inner = `<div class="ghost g2"></div><div class="ghost"></div>${finalCardHTML(top)}`;
+      html = html.replace(/<div class="deck[^"]*" id="deck">[\s\S]*?<\/div>/, '<div class="deck ' + (live ? '' : 'faded') + '" id="deck">' + inner + '</div>');
+    }
+  }
+  return html;
+};
+
+const _curCardPrev26 = (typeof curCard === 'function') ? curCard : null;
+// curCard is declared in main.js after b26; install later.
+
+/* ---------- Money: cash profit <-> growth, anomaly + ---------- */
+const _moneyViewPrev26 = (typeof moneyView === 'function') ? moneyView : null;
+moneyView = function moneyView26() {
+  let html = _moneyViewPrev26 ? _moneyViewPrev26() : '';
+  const profit = Number(S.money && S.money.profit) || 0;
+  const invested = (typeof investmentSoFar === 'function') ? investmentSoFar() : 0;
+  const growth = invested > 0 ? Math.round((profit / invested) * 100) : null;
+  const showG = !!(S.ui && S.ui.showProfitGrowth);
+  const cashTxt = (profit >= 0 ? '' : '−') + (typeof money === 'function' ? money(Math.abs(profit)) : Math.abs(profit)) + ' cash profit';
+  const growthTxt = growth == null ? '— growth' : ((growth >= 0 ? '+' : '') + growth + '% growth');
+  const main = showG ? growthTxt : cashTxt;
+  const label = showG ? 'Growth so far' : 'Cash profit so far';
+  html = html.replace(
+    /<button type="button" class="stat toggle-stat" data-act="toggleprofit">[\s\S]*?<\/button>/,
+    `<button type="button" class="stat toggle-stat" data-act="toggleprofit" aria-label="Toggle cash profit and growth"><div class="k"><span>${label}</span><span class="tap-affordance" title="Tap to switch">⇄</span></div><div class="n">${esc(main)}</div></button>`
+  );
+  const br = (typeof inventoryBreakdown === 'function') ? inventoryBreakdown() : { outliers: [] };
+  const outliers = br.outliers || [];
+  // Remove the old chip row under the stats
+  html = html.replace(/<div class="inv-outliers">[\s\S]*?<\/div>/, '');
+  if (outliers.length) {
+    const plus = `<span class="inv-plus" data-act="invanomalies" role="button" tabindex="0" aria-label="List inventory value anomalies">+</span>`;
+    // Insert + immediately after the high end of the inventory range
+    html = html.replace(
+      /(<button class="stat" data-act="invbreak">[\s\S]*?<div class="n rng">)([^<]*)(<\/div>)/,
+      '$1$2' + plus + '$3'
+    );
+  }
+  return html;
+};
+
+function invAnomaliesSheet() {
+  const br = (typeof inventoryBreakdown === 'function') ? inventoryBreakdown() : { outliers: [] };
+  const outliers = br.outliers || [];
+  const rows = outliers.map((n) => {
+    const val = (typeof rng === 'function' && n.value) ? rng(n.value) : '';
+    return `<button type="button" class="prow" data-act="openitem" data-id="${esc(n.id)}" style="width:100%;text-align:left"><span class="em">${n.emoji || '📦'}</span><span class="n">${esc(n.label || n.name || 'Item')}</span><span class="a">${val}</span></button>`;
+  }).join('') || '<div class="muted">No anomalies right now.</div>';
+  if (typeof openSheet === 'function') {
+    openSheet(`<div class="sh-t">Value anomalies</div><div class="mt12">${rows}</div>`);
+  }
+}
+
+/* ---------- Tour: keep bubble hovering, pad/scroll so page top stays visible ---------- */
+function clearTourPad() {
+  const view = document.getElementById('view');
+  if (view) {
+    view.style.paddingBottom = '';
+    view.style.paddingTop = '';
+    view.classList.remove('tour-padded');
+  }
+  const page = document.getElementById('page');
+  if (page) { page.style.paddingBottom = ''; page.classList.remove('tour-padded'); }
+  const tw = document.getElementById('tw');
+  if (tw) tw.style.paddingBottom = '';
+  document.documentElement.style.removeProperty('--tour-pad');
+}
+const _placeTourPrev26 = (typeof placeTourCard === 'function') ? placeTourCard : null;
+placeTourCard = function placeTourCard26() {
+  if (_placeTourPrev26) _placeTourPrev26();
+  const card = document.querySelector('#tour .tour-card');
+  const app = document.getElementById('app');
+  const tab = document.querySelector('.tabbar');
+  const hdr = document.querySelector('.hdr') || document.querySelector('.wiz-top') || document.querySelector('.safe-top');
+  if (!card || !app) return;
+  const appR = app.getBoundingClientRect();
+  const hdrR = hdr ? hdr.getBoundingClientRect() : { bottom: appR.top + 54 };
+  const tabR = tab ? tab.getBoundingClientRect() : { top: appR.bottom };
+  const topLimit = Math.max(hdrR.bottom + 8, appR.top + 48);
+  const bottomLimit = Math.max(topLimit + 140, tabR.top - 12);
+  const maxH = Math.max(140, bottomLimit - topLimit);
+  card.style.maxHeight = maxH + 'px';
+  card.style.overflowY = 'auto';
+  card.style.top = 'auto';
+  // Re-read after max-height and pad the page so content isn't trapped under the bubble.
+  const cardH = card.getBoundingClientRect().height;
+  const pad = Math.ceil(cardH + 16);
+  document.documentElement.style.setProperty('--tour-pad', pad + 'px');
+  const view = document.getElementById('view');
+  if (view) {
+    view.style.paddingBottom = pad + 'px';
+    view.classList.add('tour-padded');
+  }
+  const page = document.getElementById('page');
+  if (page && page.innerHTML.trim()) {
+    page.style.paddingBottom = pad + 'px';
+    page.classList.add('tour-padded');
+  }
+  const sc = document.querySelector('#page .scroll') || document.querySelector('#view .scroll');
+  if (sc) sc.scrollTop = 0;
+  const tw = document.getElementById('tw');
+  if (tw) tw.scrollTop = 0;
+};
+const _hideTourPrev26 = (typeof hideTour === 'function') ? hideTour : null;
+hideTour = function hideTour26() {
+  clearTourPad();
+  if (_hideTourPrev26) _hideTourPrev26();
+};
+const _endTourPrev26 = (typeof endTour === 'function') ? endTour : null;
+endTour = function endTour26(skipped) {
+  clearTourPad();
+  if (_endTourPrev26) _endTourPrev26(skipped);
+};
+
+/* ---------- portable profile carries bundles ---------- */
+const _portablePrev26 = (typeof portableProfile === 'function') ? portableProfile : null;
+portableProfile = function portableProfile26() {
+  const p = _portablePrev26 ? _portablePrev26() : {};
+  p.bundles = confirmedBundles().map((b) => ({
+    id: b.id, itemIds: (b.itemIds || []).slice(), mustSellTogether: true, confirmed: true,
+    label: b.label || '', value: b.value || null,
+  }));
+  if (p.tree && p.tree.pages) {
+    p.tree.pages.forEach((page) => {
+      (page.nodes || []).forEach((n) => {
+        const live = findTreeNode(n.id);
+        if (live && live.bundleId) {
+          n.bundleId = live.bundleId;
+          n.mustSellTogether = true;
+        }
+      });
+    });
+  }
+  p.botInstructions = p.botInstructions || {};
+  p.botInstructions.bundles = (p.bundles || []).map((b) => botBundlePayload(b));
+  return p;
+};
+
+/* ---------- Act wrappers ---------- */
+function installHandleAct26() {
+  if (typeof handleAct !== 'function' || handleAct._b26) return;
+  const prev = handleAct;
+  handleAct = function handleAct26(act, el) {
+    if (act === 'groupitems') {
+      if (S.ui && (S.ui.bundling || S.ui.grouping)) cancelBundling();
+      else startBundling();
+      return;
+    }
+    if (act === 'confirmbundle') { confirmBundling(); return; }
+    if (act === 'unbundle') { unbundleItem(el && el.dataset && el.dataset.id); return; }
+    if (act === 'invanomalies') { invAnomaliesSheet(); return; }
+    if (act === 'dealrole') {
+      S.dealRole = el && el.dataset && el.dataset.v === 'seller' ? 'seller' : 'buyer';
+      if (typeof save === 'function') save();
+      if (typeof render === 'function') render();
+      return;
+    }
+    return prev(act, el);
+  };
+  handleAct._b26 = true;
+}
+function installCurCard26() {
+  if (typeof curCard !== 'function' || curCard._b26) return;
+  curCard = function curCard26() {
+    const decks = decksForRole();
+    return (S.deck === 'finalize' ? decks.finalize : decks.pursue)[0] || null;
+  };
+  curCard._b26 = true;
+}
+function installB26() { installHandleAct26(); installCurCard26(); }
+if (typeof handleAct === 'function') installHandleAct26();
+document.addEventListener('click', installB26, true);
+if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB26);
+setTimeout(installB26, 0);
+
+if (typeof S !== 'undefined') migrateBuild26();
 </script>
 <script>'use strict';
 const TAB_TITLE = { tree: 'Trade tree', chats: 'Chats', deals: 'Deals', money: 'Money', settings: 'Settings' };
