@@ -964,7 +964,7 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .sale-map { height: auto; }
 .sale-stage { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sale-stage .sale-map { flex: 1; min-height: 180px; }
-.map-zoom { position: absolute; right: 10px; top: 10px; z-index: 4; display: flex; flex-direction: column; gap: 8px; }
+.map-zoom { display: none; position: absolute; right: 10px; top: 10px; z-index: 4; display: flex; flex-direction: column; gap: 8px; }
 .map-zoom button { width: 38px; height: 38px; border-radius: 12px; background: var(--card); font-size: 22px; font-weight: 700; }
 
 /* POI pop-up: current width, height = square photo (half width minus padding) */
@@ -4911,11 +4911,8 @@ function bindTree() {
       node = nd; mode = 'press';
       lpT = setTimeout(() => {
         if (mode !== 'press' || !node) return;
-        mode = 'drag';
-        node.classList.add('drag');
-        vibe(20);
-        TV.pop = null; drawPop();
-        try { tw.setPointerCapture(e.pointerId); } catch (_) {}
+        // Long-press is Flippy. Rearrange only happens in Move mode (immediate drag).
+        return;
       }, 380);
     } else {
       node = null; mode = 'pageswipe';
@@ -14980,8 +14977,8 @@ function ensureUi32() {
 /* ---------- Flippy long-press on any button ---------- */
 const FLIPPY_ACT_32 = {
   tab: '', // filled per tab below
-  zin: 'Zoom in. Makes the tree bigger so you can see one area more clearly.',
-  zout: 'Zoom out. Shrinks the tree so you can see more of the page at once.',
+  zin: 'Pinch with two fingers to zoom the tree.',
+  zout: 'Pinch with two fingers to zoom the tree.',
   dragscr: 'Grab the screen. Drag to scroll the tree around. Use this to move back down to older rows.',
   zfit: 'Recenter the tree so the current row sits in the middle of the view.',
   recenter: 'Recenter. Puts the current inventory row on the middle line of the page.',
@@ -14999,8 +14996,8 @@ const FLIPPY_ACT_32 = {
   openchat: 'Open the chat for this item.',
   exitgarage: 'Go back to your deal decks.',
   salepin: 'A sale or curb alert on the map. Tap it for the summary, photos, and directions.',
-  mapzoomin: 'Zoom in on the map.',
-  mapzoomout: 'Zoom out on the map.',
+  mapzoomin: 'Pinch with two fingers to zoom the map.',
+  mapzoomout: 'Pinch with two fingers to zoom the map.',
   msearch: 'Search this ZIP (or your current location) for garage sales, or curb alerts when Free mode is on.',
   usegeo: 'Use your current location instead of typing a ZIP, then pick how far to search.',
   navigate: 'Open directions. You’ll pick Google Maps, Apple Maps, or Waze, then the map app takes the coordinates.',
@@ -15263,13 +15260,138 @@ function drawSaleMap32() {
   const old = root.querySelector('.sale-pop');
   if (old) old.outerHTML = poiPopHTML32(sel);
   else if (sel) root.insertAdjacentHTML('beforeend', poiPopHTML32(sel));
-  if (!root.querySelector('.map-zoom')) {
-    root.insertAdjacentHTML('beforeend', `<div class="map-zoom">
-      <button type="button" data-act="mapzoomin" aria-label="Zoom in">+</button>
-      <button type="button" data-act="mapzoomout" aria-label="Zoom out">−</button>
-    </div>`);
-  }
+  const zctrl = root.querySelector('.map-zoom');
+  if (zctrl) zctrl.remove();
   setPoiHeight32();
+  bindMapGestures32();
+}
+
+
+function unprojectMap32(fx, fy, z) {
+  const n = Math.pow(2, z);
+  const lng = fx / n * 360 - 180;
+  const rad = Math.atan(Math.sinh(Math.PI * (1 - 2 * fy / n)));
+  return { lat: rad * 180 / Math.PI, lng };
+}
+
+function zoomMapAround32(clientX, clientY, newZ) {
+  const root = document.getElementById('sale-map');
+  const m = S.garageMap;
+  if (!root || !m || typeof project29 !== 'function') return;
+  newZ = Math.max(8, Math.min(18, newZ));
+  const r = root.getBoundingClientRect();
+  const lx = clientX - r.left, ly = clientY - r.top;
+  const w = root.clientWidth, h = root.clientHeight;
+  const c = project29(m.lat, m.lng, m.z);
+  const fx = c.x + (lx - w / 2) / 256;
+  const fy = c.y + (ly - h / 2) / 256;
+  const at = unprojectMap32(fx, fy, m.z);
+  m.z = newZ;
+  const c2 = project29(at.lat, at.lng, m.z);
+  const ccx = c2.x - (lx - w / 2) / 256;
+  const ccy = c2.y - (ly - h / 2) / 256;
+  const mid = unprojectMap32(ccx, ccy, m.z);
+  m.lat = mid.lat;
+  m.lng = mid.lng;
+  if (typeof drawSaleMap32 === 'function') drawSaleMap32();
+  else if (typeof drawSaleMap29 === 'function') drawSaleMap29();
+}
+
+function bindMapGestures32() {
+  const root = document.getElementById('sale-map');
+  if (!root || root._b32pinch) return;
+  root._b32pinch = true;
+  root.style.touchAction = 'none';
+  const pts = new Map();
+  let last = null, moved = false, pinch0 = 1, z0 = 12;
+
+  const onMap = (t) => !(t && t.closest && t.closest('button, a, .sale-pop, input, textarea'));
+
+  const panBy = (dx, dy) => {
+    const m = S.garageMap;
+    if (!m || typeof project29 !== 'function') return;
+    const c = project29(m.lat, m.lng, m.z);
+    c.x -= dx / 256;
+    c.y -= dy / 256;
+    const at = unprojectMap32(c.x, c.y, m.z);
+    m.lat = at.lat;
+    m.lng = at.lng;
+    if (typeof drawSaleMap32 === 'function') drawSaleMap32();
+    else if (typeof drawSaleMap29 === 'function') drawSaleMap29();
+  };
+
+  root.addEventListener('pointerdown', (e) => {
+    if (!onMap(e.target)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2) {
+      last = null;
+      const [a, b] = [...pts.values()];
+      pinch0 = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      z0 = (S.garageMap && S.garageMap.z) || 12;
+      return;
+    }
+    last = { x: e.clientX, y: e.clientY };
+    moved = false;
+    try { root.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  root.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2) {
+      last = null;
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
+      const newZ = z0 + Math.log2(d / pinch0);
+      zoomMapAround32(midX, midY, newZ);
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (!last) return;
+    const dx = e.clientX - last.x, dy = e.clientY - last.y;
+    if (Math.hypot(dx, dy) > 3) moved = true;
+    last = { x: e.clientX, y: e.clientY };
+    panBy(dx, dy);
+  });
+  const up = (e) => {
+    pts.delete(e.pointerId);
+    if (pts.size === 1) {
+      const rem = [...pts.values()][0];
+      last = { x: rem.x, y: rem.y };
+    } else {
+      last = null;
+    }
+  };
+  root.addEventListener('pointerup', up);
+  root.addEventListener('pointercancel', up);
+  const swallow = (e) => {
+    if (e.touches && e.touches.length >= 2 && e.cancelable) e.preventDefault();
+  };
+  root.addEventListener('touchstart', swallow, { passive: false });
+  root.addEventListener('touchmove', (e) => {
+    if (!e.touches || e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    // Fallback if pointer events did not track both fingers (some iOS cases).
+    if (pts.size >= 2) return;
+    const a = e.touches[0], b = e.touches[1];
+    const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+    if (!root._pinchTouch) {
+      root._pinchTouch = { d, z: (S.garageMap && S.garageMap.z) || 12 };
+      return;
+    }
+    const newZ = root._pinchTouch.z + Math.log2(d / root._pinchTouch.d);
+    zoomMapAround32((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2, newZ);
+  }, { passive: false });
+  root.addEventListener('touchend', () => { root._pinchTouch = null; }, { passive: true });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
+    root.addEventListener(ev, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  });
+  root.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const m = S.garageMap;
+    if (!m) return;
+    zoomMapAround32(e.clientX, e.clientY, m.z + (e.deltaY > 0 ? -0.4 : 0.4));
+  }, { passive: false });
 }
 
 async function runMapSearch32(opts) {
@@ -15393,8 +15515,6 @@ function treeToolbarHTML32() {
       <button type="button" class="pillb" data-act="addpage">＋ Add page</button>
     </div>
     <div class="zoom tree-tools-right">
-      <button type="button" data-act="zin" aria-label="Zoom in">+</button>
-      <button type="button" data-act="zout" aria-label="Zoom out">−</button>
       <button type="button" data-act="dragscr" class="${TV.dragScreen ? 'on' : ''}" aria-pressed="${TV.dragScreen ? 'true' : 'false'}" aria-label="Grab the screen">✥</button>
       <button type="button" data-act="recenter" aria-label="Recenter">${crosshairIcon32()}</button>
       ${moveBtns}
@@ -15478,14 +15598,6 @@ function handleMapTreeActs32(act, el) {
     return true;
   }
   if (act === 'usegeo') { useCurrentLocation32(); return true; }
-  if (act === 'mapzoomin') {
-    if (S.garageMap) { S.garageMap.z = Math.min(18, (S.garageMap.z || 12) + 1); drawSaleMap32(); }
-    return true;
-  }
-  if (act === 'mapzoomout') {
-    if (S.garageMap) { S.garageMap.z = Math.max(8, (S.garageMap.z || 12) - 1); drawSaleMap32(); }
-    return true;
-  }
   if (act === 'nextphoto') { nextPhoto32(el && el.dataset.id); return true; }
   if (act === 'photoexpand') { openPhotoFull32(el && el.dataset.id); return true; }
   if (act === 'photox') { closePhotoFull32(); return true; }
@@ -15739,6 +15851,10 @@ function handleMapTreeActs32(act, el) {
   // Free-mode toggle already in handleAct above (covers header checkbox)
 
   bindFlippyExplains32();
+
+  if (typeof bindSaleMap29 === 'function') {
+    bindSaleMap29 = function bindSaleMap32() { bindMapGestures32(); };
+  }
 })();
 
 /* Move mode: start dragging a bubble immediately (no long-press) */
@@ -15748,17 +15864,28 @@ function handleMapTreeActs32(act, el) {
     if (!tw || tw._b32drag) return;
     tw._b32drag = true;
     let node = null, last = null;
+    const movePts = new Set();
     tw.addEventListener('pointerdown', (e) => {
+      movePts.add(e.pointerId);
+      if (movePts.size >= 2) {
+        if (node) node.classList.remove('drag');
+        node = null; last = null;
+        return; // pinch: let bindTree handle zoom; do not steal the event
+      }
       if (!(S.ui && S.ui.treeMove)) return;
+      if (e.target.closest && e.target.closest('button, .tpop, input')) return;
       const nd = e.target.closest && e.target.closest('.tpage.cur .node');
       if (!nd) return;
       node = nd; last = { x: e.clientX, y: e.clientY };
       nd.classList.add('drag');
       if (typeof TV !== 'undefined') { TV.pop = null; if (typeof drawPop === 'function') drawPop(); }
-      try { tw.setPointerCapture(e.pointerId); } catch (err) {}
-      e.stopPropagation();
     }, true);
     tw.addEventListener('pointermove', (e) => {
+      if (movePts.size >= 2) {
+        if (node) node.classList.remove('drag');
+        node = null; last = null;
+        return;
+      }
       if (!node || !(S.ui && S.ui.treeMove) || !last) return;
       const p = S.tree.pages[S.tree.page];
       const n = p && p.nodes.find((x) => x.id === node.dataset.node);
@@ -15771,7 +15898,7 @@ function handleMapTreeActs32(act, el) {
       node.style.top = (n.y - (n.st === 'trade' ? 14 : 30)) + 'px';
       if (typeof redrawEdges === 'function') redrawEdges();
     }, true);
-    const up = () => { if (node) node.classList.remove('drag'); node = null; last = null; };
+    const up = (e) => { if (e && e.pointerId != null) movePts.delete(e.pointerId); if (movePts.size < 1) { if (node) node.classList.remove('drag'); node = null; last = null; } };
     tw.addEventListener('pointerup', up, true);
     tw.addEventListener('pointercancel', up, true);
   };
