@@ -1183,6 +1183,55 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .sheet:has(.addinv-cancel) { padding-top: 48px; }
 .sheet .addinv-cancel { top: 10px; left: 12px; }
 .sheet:has(.addinv-cancel) .sh-t { padding-left: 8px; padding-right: 40px; text-align: center; }
+
+
+/* Build 33 follow-through: cap-only row, meetup blocks, wizard buttons */
+.wiz-foot .btn, .wiz-foot .btn.sec {
+  background: var(--elev); color: var(--text); border: 1px solid var(--line);
+}
+.day-block button.tm {
+  flex: 0 0 auto;
+  width: 7.6em;
+  min-width: 7.2em;
+  max-width: 8.2em;
+  padding: 6px 8px;
+  text-align: center;
+  white-space: nowrap;
+}
+.day-block .x-black, .day-block button.x-black {
+  width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px;
+  background: #111; color: #fff; border: 1px solid #111;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; padding: 0;
+}
+[data-theme="dark"] .day-block .x-black, [data-theme="dark"] .day-block button.x-black {
+  background: #f3f4f6; color: #111; border-color: #f3f4f6;
+}
+.day-block .check-white, .day-block button.check-white {
+  width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px;
+  background: var(--elev); color: var(--text); border: 1px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; padding: 0;
+}
+.day-add.plus-btn, button.day-add.plus-btn {
+  width: 36px; height: 36px; margin: 4px 0 0 28px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 600; border-radius: 12px;
+  background: var(--elev); color: var(--text); border: 1px solid var(--line);
+}
+.day-blocks .chip.on { background: #111; color: #fff; border-color: #111; }
+[data-theme="dark"] .day-blocks .chip.on { background: #f3f4f6; color: #111; border-color: #f3f4f6; }
+#search-params-pack { padding-bottom: 12px; }
+#search-params-body > .sblock { margin-top: 14px; box-shadow: none; border: 0; background: none; padding: 0; }
+.bp-row, .plus-row { display: flex; gap: 8px; align-items: center; }
+.bp-row .field, .plus-row .field { flex: 1; }
+#cap-row-33 .seg2 { margin-top: 8px; }
+.veh-check span { font-weight: 650; }
+
+/* Tip Tap: bubble sits in headroom above the header, tailed down to the logo */
+#app.tip-tap .hdr, #app.tip-tap header.hdr, #app.tip-tap #hdr { margin-top: var(--tip-head, 92px); }
+#clippy-bubble { right: 16px; max-width: min(358px, calc(100vw - 32px)); }
+#clippy-bubble.on:after { top: auto; bottom: -7px; left: 18px; transform: rotate(225deg); }
 </style>
 </head>
 <body>
@@ -16196,14 +16245,27 @@ function bubbleEl33() {
   }
   return b;
 }
+function layoutClippyHeadroom33() {
+  const app = document.getElementById('app');
+  const b = document.getElementById('clippy-bubble');
+  if (!app) return;
+  if (app.classList.contains('tip-tap') && b && b.classList.contains('on')) {
+    const h = Math.max(92, Math.ceil(b.getBoundingClientRect().height) + 16);
+    app.style.setProperty('--tip-head', h + 'px');
+  } else {
+    app.style.removeProperty('--tip-head');
+  }
+}
 function showClippy33(text) {
   const b = bubbleEl33();
   b.textContent = text || 'Tip Tap mode';
   b.classList.add('on');
+  requestAnimationFrame(layoutClippyHeadroom33);
 }
 function hideClippy33() {
   const b = document.getElementById('clippy-bubble');
   if (b) b.classList.remove('on');
+  layoutClippyHeadroom33();
 }
 function setTipTap33(on, intro) {
   ensureUi33();
@@ -17424,6 +17486,580 @@ function handleToolbarAppraiseConfirm33(keep) {
     }
   } catch (e) {}
 })();
+
+/* Build 33 follow-through: cap row only, wizard copy, settings order, meetup blocks. */
+
+function capRowHTML33() {
+  const settings = S.settings || {};
+  const mode = settings.itemCapMode === 'pct' ? 'pct' : 'usd';
+  const usd = settings.itemCapUsd != null && settings.itemCapUsd !== '' ? settings.itemCapUsd : '';
+  const pct = settings.itemCapPct != null ? settings.itemCapPct : 25;
+  return '<div id="cap-row-33"><div class="lab mt12">Cap buying power per item</div>' +
+    '<div class="seg2"><button type="button" class="' + (mode === 'usd' ? 'on' : '') + '" data-act="capmode" data-v="usd">$</button>' +
+    '<button type="button" class="' + (mode === 'pct' ? 'on' : '') + '" data-act="capmode" data-v="pct">%</button></div>' +
+    '<div id="cap-usd-row" class="plus-row mt8" style="' + (mode === 'usd' ? '' : 'display:none') + '" data-cap="usd">' +
+    '<div class="field"><span class="pre">$</span><input id="cap-usd" inputmode="decimal" value="' + esc33(String(usd)) + '"></div>' +
+    '<button type="button" class="check-white" data-act="capcheck" aria-label="Save cap">\u2713</button></div>' +
+    '<div id="cap-pct-row" class="mt8" style="' + (mode === 'pct' ? '' : 'display:none') + '" data-cap="pct">' +
+    '<input type="range" class="rng" id="cap-pct" min="1" max="100" step="1" value="' + pct + '" style="--p:' + pct + '%">' +
+    '<div class="small muted"><span id="cap-pct-lab">' + pct + '%</span></div></div></div>';
+}
+
+function stripOldCap33(root) {
+  root = root || document;
+  const keep = root.querySelector('#cap-row-33');
+  const isOurs = (el) => !!(keep && el && (el === keep || (el.closest && el.closest('#cap-row-33'))));
+  root.querySelectorAll('.k, .lab, .lh span, label, .search-row .k, .place-h').forEach((el) => {
+    const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!/^(Per-item price cap|Cap budget per item|Max spend per offer|Max per cash offer)$/i.test(t)) return;
+    if (isOurs(el)) return;
+    const block = el.closest('.search-section.search-spend, .search-spend, .search-section, .sblock, .search-rows') ||
+      el.closest('.search-row') || el.parentElement;
+    let extra = el.closest('.search-row') && el.closest('.search-row').nextElementSibling;
+    if (extra && extra.classList && extra.classList.contains('search-extra') && !isOurs(extra)) extra.remove();
+    const spend = el.closest('.search-section');
+    if (spend && /Max spend|More trades/.test(spend.textContent || '') && !isOurs(spend)) {
+      spend.remove();
+      return;
+    }
+    const row = el.closest('.search-row, .lh, .sblock');
+    if (row && !isOurs(row) && row.id !== 'search-params' && row.id !== 'search-params-pack' && row.id !== 'sec-buying') {
+      const nxt = row.nextElementSibling;
+      if (nxt && nxt.classList && (nxt.classList.contains('search-extra') || nxt.querySelector && nxt.querySelector('[data-rng="itemcapusd"], [data-rng="wzcap"], [data-rng="maxcashpct"]'))) nxt.remove();
+      if (!row.querySelector('#cap-row-33')) row.remove();
+    }
+  });
+  root.querySelectorAll('[data-rng="itemcapusd"], [data-rng="wzcap"], [data-rng="maxcashpct"], [data-wz="itemcap"], #v-wzcap, .pct-ends, .pct-ticks, .search-spend').forEach((el) => {
+    if (isOurs(el)) return;
+    const wrap = el.closest('.search-extra, .search-section, .sblock') || el;
+    if (wrap && wrap.id !== 'search-params' && wrap.id !== 'sec-buying' && !isOurs(wrap)) wrap.remove();
+    else el.remove();
+  });
+}
+
+function bindCapRow33() {
+  const pctEl = document.getElementById('cap-pct');
+  const pctLab = document.getElementById('cap-pct-lab');
+  if (pctEl && !pctEl._b33) {
+    pctEl._b33 = true;
+    pctEl.addEventListener('input', () => {
+      S.settings.itemCapOn = true;
+      S.settings.itemCapMode = 'pct';
+      S.settings.itemCapPct = Number(pctEl.value);
+      if (pctLab) pctLab.textContent = S.settings.itemCapPct + '%';
+      pctEl.style.setProperty('--p', S.settings.itemCapPct + '%');
+      if (typeof markSetting === 'function') { markSetting('itemCapPct'); markSetting('itemCapMode'); }
+      if (typeof save === 'function') save();
+    });
+  }
+}
+
+function applyWizBubbles33() {
+  if (typeof WIZ_BUBBLES !== 'object') return;
+  WIZ_BUBBLES.niches = 'Niches are the kinds of things you like to flip. Pick a few or skip, I\'ll still show you deals. Add niches anytime in Settings later.';
+  WIZ_BUBBLES.origin = 'Enter a ZIP code and tell me how far you\'re willing to drive for a deal. This can be adjusted anytime in Settings.';
+  if (WIZ_BUBBLES.places) {
+    WIZ_BUBBLES.places = WIZ_BUBBLES.places
+      .replace(/your home base/g, 'your (home) base')
+      .replace(/Home base/g, 'Base');
+  }
+  WIZ_BUBBLES.vehicles = 'Cargo space limits me from chasing listings you don\'t have room to haul.';
+  WIZ_BUBBLES.cargo = WIZ_BUBBLES.vehicles;
+  WIZ_BUBBLES.schedule = 'You can enter multiple time blocks per day, separated by commas. Or skip, and I\'ll ask you per deal you pursue instead. Change/update anytime in Settings.';
+  const invKeep = 'Log anything you already have to flip: tools in the garage, a lamp you don\'t use, whatever\'s ready. ';
+  WIZ_BUBBLES.inventory = invKeep + 'You can even add things you still use and lock them so they only trade for items with the same functionality. You can skip and add items later from the trade tree.';
+  WIZ_BUBBLES.buying = 'Buying power is how much you can put into flips right now. Optionally cap how much goes into any one item, so you can work more than one deal. You can enter $0, or skip this step and toggle Free mode, and I\'ll look for free stuff worth picking up.';
+  WIZ_BUBBLES.markets = 'These are the marketplaces your agent will search.';
+}
+
+function zipFromGeo33(rec, fallback) {
+  const blobs = [];
+  if (rec && typeof rec === 'object') {
+    ['postcode', 'zip', 'postal', 'postalCode', 'label', 'display_name', 'home'].forEach((k) => { if (rec[k]) blobs.push(String(rec[k])); });
+    const p = rec.properties;
+    if (p) blobs.push(p.postcode || p.postalcode || p.zip || '');
+  }
+  if (fallback) blobs.push(String(fallback));
+  for (const b of blobs) {
+    const m = String(b).match(/\b(\d{5})(?:-\d{4})?\b/);
+    if (m) return m[1];
+  }
+  return '';
+}
+
+function wrapUseCurrentLocation33() {
+  if (typeof useCurrentLocation !== 'function' || useCurrentLocation._b33) return;
+  const prev = useCurrentLocation;
+  useCurrentLocation = async function useCurrentLocation33() {
+    const out = await prev.apply(this, arguments);
+    const zip = zipFromGeo33(out, (out && out.label) || (S.settings && S.settings.home));
+    if (zip) {
+      S.settings.homeKind = 'zip';
+      S.settings.home = zip;
+      S.settings.noFixedHome = false;
+      const inp = document.getElementById('wz-zip') || document.querySelector('[data-origin="zip"]');
+      if (inp) inp.value = zip;
+      if (typeof markSetting === 'function') { markSetting('home'); markSetting('homeKind'); }
+      if (typeof save === 'function') save();
+    }
+    return out;
+  };
+  useCurrentLocation._b33 = true;
+}
+
+function wrapOriginHTML33() {
+  if (typeof placesOriginHTML !== 'function' || placesOriginHTML._b33full) return;
+  placesOriginHTML = function placesOriginHTML33(kind) {
+    const wz = kind === 'wz';
+    const attr = (name, extra) => wz ? `data-wz="${name}"${extra || ''}` : `data-act="${name}"${extra || ''}`;
+    S.settings = S.settings || {};
+    if (S.settings.homeKind !== 'zip' && S.settings.homeKind !== 'address') S.settings.homeKind = 'zip';
+    S.settings.homeKind = 'zip';
+    const zipVal = (S.settings.homeKind === 'zip') ? (S.settings.home || '') : '';
+    const title = wz ? 'Where are you flipping from?' : 'Radius';
+    const r = S.settings.radius || 10;
+    const sliderHTML = (typeof slider === 'function')
+      ? slider(wz ? 'wzr' : 'radius', (typeof RADIUS_MAX !== 'undefined' ? RADIUS_MAX : 100), r, 1)
+      : `<input type="range" class="rng" data-rng="${wz ? 'wzr' : 'radius'}" min="1" max="100" value="${r}">`;
+    return `<section class="place-sec" data-bubble="origin" id="sec-origin">
+      <div class="place-h">${title}</div>
+      <div class="field mt8" id="origin-zip-wrap"><input id="wz-zip" data-origin="zip" inputmode="numeric" maxlength="10" placeholder="Enter ZIP code" value="${esc33(String(zipVal))}" autocomplete="off"></div>
+      <button type="button" class="btn sm sec mt8" id="use-current-loc" ${attr('usecurrent')}>Use current location</button>
+      <div class="lab mt12">Search radius · <span id="${wz ? 'wz-rv' : 'v-radius'}">${r} mi</span></div>
+      ${sliderHTML}
+      <div class="stops"><span>1 mi</span><span>40</span><span>100 mi</span></div>
+    </section>`;
+  };
+  placesOriginHTML._b33full = true;
+}
+
+function wrapScheduleBits33() {
+  availabilitySourceToggleHTML = function availabilitySourceToggleHTML33(src) {
+    src = src === 'calendar' ? 'calendar' : 'manual';
+    return `<div class="seg2 mt8 avail-src" role="radiogroup" aria-label="Availability source">
+      <button type="button" class="${src === 'manual' ? 'on' : ''}" data-act="availsrc" data-wz="availsrc" data-v="manual">Manual entry</button>
+      <button type="button" class="${src === 'calendar' ? 'on' : ''}" data-act="availsrc" data-wz="availsrc" data-v="calendar">Integrate calendar</button>
+    </div>`;
+  };
+  if (typeof dayBlocksHTML29 === 'function' && !dayBlocksHTML29._b33) {
+    const prev = dayBlocksHTML29;
+    dayBlocksHTML29 = function dayBlocksHTML33() {
+      let html = prev();
+      html = html.replace(/<button type="button" class="rm" data-act="rmblock"([^>]*) aria-label="Remove">×<\/button>/g,
+        '<button type="button" class="x-black" data-act="rmblock"$1 aria-label="Remove">\u2715</button>' +
+        '<button type="button" class="check-white" data-act="okblock"$1 aria-label="Confirm">\u2713</button>');
+      html = html.replace(/<button type="button" class="day-add" data-act="addblock" data-i="(\d+)">\+ Add block<\/button>/g,
+        '<button type="button" class="plus-btn day-add" data-act="addblock" data-i="$1" aria-label="Add block">+</button>');
+      return html;
+    };
+    dayBlocksHTML29._b33 = true;
+  }
+  if (typeof scheduleStepHTML === 'function' && !scheduleStepHTML._b33) {
+    scheduleStepHTML = function scheduleStepHTML33() {
+      try {
+        if (typeof ensureDayHours === 'function') ensureDayHours();
+        const s = S.settings || {};
+        if (!s.availabilitySource) s.availabilitySource = 'manual';
+        const src = s.availabilitySource === 'calendar' ? 'calendar' : 'manual';
+        let cal = '';
+        if (src === 'calendar') {
+          cal = (typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('wz-') : '');
+          cal += '<div class="lh mt12 cal-suggest"><span class="k">Let Clippy Bird suggest meetup times from my calendar</span>' +
+            '<button type="button" class="toggle sm ' + (s.calSuggestTimes ? 'on' : '') + '" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>';
+        } else {
+          try { cal = (typeof dayBlocksHTML29 === 'function') ? dayBlocksHTML29() : ''; }
+          catch (e) { cal = '<div class="lab mt8">Tap a day, then + to add a time block.</div>'; }
+        }
+        return '<section class="place-sec" data-bubble="schedule" id="sec-schedule">' +
+          '<div class="place-h">When can you usually meet?</div>' +
+          availabilitySourceToggleHTML(src) + cal + '</section>';
+      } catch (err) {
+        return '<section class="place-sec" data-bubble="schedule" id="sec-schedule">' +
+          '<div class="place-h">When can you usually meet?</div>' +
+          (typeof availabilitySourceToggleHTML === 'function' ? availabilitySourceToggleHTML('manual') : '') + '</section>';
+      }
+    };
+    scheduleStepHTML._b33 = true;
+  }
+}
+
+function wrapBuyingInventory33() {
+  buyingStepHTML = function buyingStepHTML33() {
+    if (typeof ensureItemCap === 'function') ensureItemCap();
+    const bp = (S.money && S.money.start) || '';
+    return `<section class="place-sec" data-bubble="buying" id="sec-buying">
+      <div class="place-h">What's your buying power?</div>
+      <div class="plus-row mt8 bp-row">
+        <div class="field"><span class="pre">$</span><input id="wz-bp" inputmode="decimal" placeholder="Amount" value="${bp !== '' && bp != null ? esc33(String(bp)) : ''}"></div>
+        <button type="button" class="check-white" data-act="bpcheck" data-wz="bpcheck" aria-label="Update buying power">\u2713</button>
+      </div>
+      ${capRowHTML33()}
+    </section>`;
+  };
+  inventoryStepHTML = function inventoryStepHTML33() {
+    const items = (typeof startingItems === 'function') ? startingItems().filter((n) => n.source === 'user' || (typeof isReal === 'function' && isReal())) : [];
+    return `<section class="place-sec" data-bubble="inventory" id="sec-inventory">
+      <div class="place-h">What do you have to list right now?</div>
+      <div class="chips mt8">${items.map((n) => `<span class="chip">${n.emoji || '📦'} ${esc33(n.label)}</span>`).join('')}</div>
+      <div class="plus-row mt8">
+        <div class="field"><input id="wz-addinv" placeholder="Add an item" autocomplete="off"></div>
+        <button type="button" class="plus-btn" data-wz="addinv" aria-label="Add an item">+</button>
+      </div>
+    </section>`;
+  };
+}
+
+function applyPlacesLabels33() {
+  if (typeof PLACE_TYPES !== 'undefined') {
+    PLACE_TYPES.forEach((t) => { if (t.label === 'Home base' || t.label === 'Home') t.label = 'Base'; });
+  }
+}
+
+function polishWizardDom33() {
+  const root = document.querySelector('.wiz');
+  if (!root) return;
+  applyWizBubbles33();
+  const i = S.wizStep || 0;
+  const w = (typeof WIZ !== 'undefined') ? WIZ[i] : null;
+  const bubble = document.getElementById('wiz-bubble-s') || root.querySelector('.s2, .wiz-q .s2');
+  if (bubble && w && typeof WIZ_BUBBLES === 'object' && WIZ_BUBBLES[w.id]) bubble.textContent = WIZ_BUBBLES[w.id];
+  root.querySelectorAll('[data-wz="next"], [data-wz="back"]').forEach((b) => {
+    b.classList.add('sec');
+  });
+  // Origin: no address, no home-location option
+  root.querySelectorAll('#origin-addr-wrap, [data-origin="addr"], .seg2[aria-label="Address or ZIP"]').forEach((el) => el.remove());
+  const zip = root.querySelector('#wz-zip, [data-origin="zip"]');
+  if (zip) {
+    zip.placeholder = 'Enter ZIP code';
+    if (zip.closest) {
+      const wrap = zip.closest('#origin-zip-wrap, .field');
+      if (wrap) wrap.style.display = '';
+    }
+  }
+  // Trailer label, hide MPG, plus on vehicle add
+  root.querySelectorAll('.mpg-wrap, .mpg-mini, [data-vehf="mpg"]').forEach((el) => {
+    const w = el.closest('.mpg-wrap') || el;
+    w.style.display = 'none';
+  });
+  root.querySelectorAll('.veh-check span, label span').forEach((el) => {
+    if (/check here if it'?s a trailer/i.test(el.textContent || '')) el.textContent = 'Trailer';
+  });
+  root.querySelectorAll('button').forEach((btn) => {
+    const t = (btn.textContent || '').trim();
+    if (t === 'Add vehicle/transport' || t === 'Add location' || t === 'Add an item' || t === 'Add') {
+      btn.className = 'plus-btn';
+      btn.textContent = '+';
+      btn.setAttribute('aria-label', t);
+    }
+  });
+  // Home base -> Base
+  root.querySelectorAll('label, span, .lab').forEach((el) => {
+    if (el.childElementCount === 0 && /Home base/.test(el.textContent || '')) el.textContent = el.textContent.replace(/Home base/g, 'Base');
+  });
+  stripOldCap33(root);
+  if (root.querySelector('#sec-buying') && !root.querySelector('#cap-row-33')) {
+    const row = root.querySelector('.bp-row') || root.querySelector('#wz-bp');
+    const host = (row && row.classList && row.classList.contains('bp-row')) ? row : (row && row.closest('.field'));
+    if (host) host.insertAdjacentHTML('afterend', capRowHTML33());
+    else root.querySelector('#sec-buying').insertAdjacentHTML('beforeend', capRowHTML33());
+  }
+  bindCapRow33();
+  const bpCheck = root.querySelector('[data-wz="bpcheck"], [data-act="bpcheck"]');
+  if (bpCheck && !bpCheck._b33) {
+    bpCheck._b33 = true;
+    bpCheck.addEventListener('click', (e) => {
+      e.preventDefault();
+      applyBuyingPowerCheck33();
+    });
+  }
+  const addInv = root.querySelector('[data-wz="addinv"]');
+  if (addInv && !addInv._b33name) {
+    addInv._b33name = true;
+    addInv.addEventListener('click', () => {
+      const inp = document.getElementById('wz-addinv');
+      S._addInvName = (inp && inp.value || '').trim();
+    }, true);
+  }
+}
+
+function applyBuyingPowerCheck33() {
+  const inp = document.getElementById('wz-bp');
+  const n = Number(String((inp && inp.value) || '').replace(/[^0-9.]/g, ''));
+  S.money = S.money || {};
+  S.money.start = Number.isFinite(n) ? n : 0;
+  if (typeof markSetting === 'function') S.settingsMeta = S.settingsMeta || {}, S.settingsMeta.start = { source: 'user', updatedAt: (typeof nowISO === 'function' ? nowISO() : '') };
+  if (typeof save === 'function') save();
+  // Refresh cap $ slider context if visible; % row is independent
+  const usd = document.getElementById('cap-usd');
+  if (usd && !usd.value && S.money.start) {
+    /* leave blank; check only commits buying power */
+  }
+  if (typeof toast === 'function') toast('Buying power updated');
+}
+
+function patchWizardReal33() {
+  applyWizBubbles33();
+  applyPlacesLabels33();
+  wrapOriginHTML33();
+  wrapUseCurrentLocation33();
+  wrapScheduleBits33();
+  wrapBuyingInventory33();
+  if (typeof WIZ !== 'undefined') {
+    WIZ.forEach((step) => {
+      if (typeof step.save === 'function' && !step.save._b33) {
+        const prev = step.save;
+        step.save = function () {
+          try { prev.apply(this, arguments); } catch (e) {}
+          return true;
+        };
+        step.save._b33 = true;
+      }
+    });
+  }
+  if (typeof bindWizard === 'function' && !bindWizard._b33real) {
+    const prev = bindWizard;
+    bindWizard = function bindWizard33() {
+      prev.apply(this, arguments);
+      const root = document.querySelector('.wiz');
+      if (root && !root._b33skip) {
+        root._b33skip = true;
+        root.addEventListener('click', (e) => {
+          const b = e.target.closest && e.target.closest('[data-wz="skip"]');
+          if (!b) return;
+          const last = (typeof WIZ !== 'undefined') ? WIZ.length - 1 : 0;
+          const i = S.wizStep || 0;
+          if (i < last) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            S.wizStep = last;
+            if (typeof WIZ_UI !== 'undefined') { WIZ_UI.scroll = 0; WIZ_UI.bubble = (WIZ[last] && WIZ[last].id) || ''; }
+            if (typeof render === 'function') render();
+          }
+        }, true);
+        root.addEventListener('click', (e) => {
+          const b = e.target.closest && e.target.closest('[data-wz="bpcheck"], [data-act="bpcheck"]');
+          if (!b) return;
+          e.stopPropagation();
+          applyBuyingPowerCheck33();
+        }, true);
+        root.addEventListener('click', (e) => {
+          const b = e.target.closest && e.target.closest('[data-wz="addinv"]');
+          if (!b) return;
+          const inp = document.getElementById('wz-addinv');
+          S._addInvName = (inp && inp.value || '').trim();
+        }, true);
+      }
+      polishWizardDom33();
+    };
+    bindWizard._b33real = true;
+  }
+  if (typeof wizardHTML === 'function' && !wizardHTML._b33) {
+    const prevH = wizardHTML;
+    wizardHTML = function wizardHTML33() {
+      applyWizBubbles33();
+      if (!S.setupDone) {
+        S.settings = S.settings || {};
+        if (S.settings.availabilitySource !== 'manual' && S.settings.availabilitySource !== 'calendar') {
+          S.settings.availabilitySource = 'manual';
+        }
+        if (!S.settings._userSetAvailSrc && !S.setupDone && S.settings.availabilitySource !== 'calendar') {
+          S.settings.availabilitySource = 'manual';
+        }
+        if (!S.setupDone && !S.settings._userPickedAvail) S.settings.availabilitySource = 'manual';
+      }
+      return prevH.apply(this, arguments);
+    };
+    wizardHTML._b33 = true;
+  }
+  if (typeof toast === 'function' && !toast._b33quiet) {
+    const prevT = toast;
+    toast = function toast33(msg) {
+      if (/Setup done/i.test(String(msg || ''))) return;
+      return prevT.apply(this, arguments);
+    };
+    toast._b33quiet = true;
+  }
+}
+
+function reorderSearchParams33(root) {
+  const settings = root.querySelector('.settings') || root;
+  if (!settings) return;
+  const origin = document.getElementById('home-storage') || document.getElementById('sec-origin') && document.getElementById('sec-origin').closest('.sblock');
+  const niches = document.getElementById('niches-settings');
+  const wish = document.getElementById('wishlist-settings');
+  const extra = document.getElementById('search-params');
+  let kw = document.getElementById('exclude-kw-wrap');
+  if (!kw && extra) {
+    const lab = [].slice.call(extra.querySelectorAll('.lab, .k')).find((el) => /Keywords to exclude/i.test(el.textContent || ''));
+    if (lab) {
+      kw = document.createElement('div');
+      kw.id = 'exclude-kw-wrap';
+      kw.className = 'kw-wrap mt12';
+      const field = lab.nextElementSibling;
+      lab.parentNode.insertBefore(kw, lab);
+      kw.appendChild(lab);
+      if (field) kw.appendChild(field);
+    }
+  }
+  let pack = document.getElementById('search-params-pack');
+  if (!pack) {
+    pack = document.createElement('div');
+    pack.id = 'search-params-pack';
+    pack.className = 'sblock';
+    pack.innerHTML = '<div class="lh search-head"><span class="k">Search parameters</span></div><div id="search-params-body"></div>';
+  }
+  const body = pack.querySelector('#search-params-body');
+  const cap = document.getElementById('cap-row-33');
+  const order = [origin, niches, wish, kw, cap, extra].filter(Boolean);
+  // Place pack after profile / first block
+  const profile = document.getElementById('bridge-settings') || settings.querySelector('.sblock');
+  if (pack.parentNode !== settings) {
+    if (profile && profile.parentNode === settings) profile.insertAdjacentElement('afterend', pack);
+    else settings.insertBefore(pack, settings.firstChild);
+  } else if (profile && profile.nextElementSibling !== pack) {
+    profile.insertAdjacentElement('afterend', pack);
+  }
+  order.forEach((el) => { if (el && el.parentNode !== body) body.appendChild(el); });
+  // Hide leftover "Additional search parameters" becoming a subhead is OK
+}
+
+function polishSettingsDom33() {
+  const root = document.getElementById('view') || document.getElementById('page') || document;
+  if (S.tab !== 'settings') return;
+  stripOldCap33(root);
+  if (!document.getElementById('cap-row-33')) {
+    const wish = document.getElementById('wishlist-settings');
+    const extra = document.getElementById('search-params');
+    const html = capRowHTML33();
+    if (wish) wish.insertAdjacentHTML('afterend', html);
+    else if (extra) extra.insertAdjacentHTML('beforebegin', html);
+    else (root.querySelector('.settings') || root).insertAdjacentHTML('beforeend', html);
+  }
+  bindCapRow33();
+  // Origin / radius title
+  const originH = document.querySelector('#sec-origin .place-h, #home-storage .place-h');
+  if (originH && /Where are you flipping from/.test(originH.textContent || '')) originH.textContent = 'Radius';
+  document.querySelectorAll('#origin-addr-wrap, [data-origin="addr"], #sec-origin .seg2[aria-label="Address or ZIP"]').forEach((el) => el.remove());
+  const zipWrap = document.getElementById('origin-zip-wrap');
+  if (zipWrap) zipWrap.style.display = '';
+  const zip = document.getElementById('wz-zip') || document.querySelector('#home-storage [data-origin="zip"]');
+  if (zip) zip.placeholder = 'Enter ZIP code';
+  reorderSearchParams33(root);
+  // Meetup blocks already wrapped via dayBlocksHTML29; restyle leftover Add block
+  document.querySelectorAll('.day-add').forEach((btn) => {
+    if (/Add block/i.test(btn.textContent || '')) {
+      btn.className = 'plus-btn day-add';
+      btn.textContent = '+';
+      btn.setAttribute('aria-label', 'Add block');
+    }
+  });
+  document.querySelectorAll('.day-block .rm').forEach((btn) => {
+    btn.classList.add('x-black');
+    btn.classList.remove('rm');
+    if (!btn.nextElementSibling || !btn.nextElementSibling.classList.contains('check-white')) {
+      btn.insertAdjacentHTML('afterend', '<button type="button" class="check-white" data-act="okblock" aria-label="Confirm">\u2713</button>');
+    }
+  });
+  document.querySelectorAll('.mpg-wrap, .mpg-mini, [data-vehf="mpg"]').forEach((el) => {
+    (el.closest('.mpg-wrap') || el).style.display = 'none';
+  });
+  document.querySelectorAll('.veh-check span').forEach((el) => {
+    if (/check here if it'?s a trailer/i.test(el.textContent || '')) el.textContent = 'Trailer';
+  });
+}
+
+
+function isDemoDeal33(c) {
+  if (!c) return true;
+  if (c.sample || c.source === 'sample' || c.demo) return true;
+  try {
+    const blob = JSON.stringify(c);
+    if (/sample comps|Polaroid 600|Fresh sample/i.test(blob)) return true;
+  } catch (e) {}
+  return false;
+}
+
+function wrapFinish33() {
+  if (typeof finish !== 'function' || finish._b33intro) return;
+  const prev = finish;
+  finish = function finish33(skipped) {
+    const r = prev.apply(this, arguments);
+    try {
+      if (typeof isReal === 'function' ? isReal() : (S && S.mode === 'real')) {
+        if (Array.isArray(S.pursue)) S.pursue = S.pursue.filter((c) => !isDemoDeal33(c));
+        if (Array.isArray(S.finalize)) S.finalize = S.finalize.filter((c) => !isDemoDeal33(c));
+        if (typeof save === 'function') save();
+      }
+      S.ui = S.ui || {};
+      S.ui._introShown = true;
+      if (typeof setTipTap33 === 'function') setTipTap33(true, SETUP_INTRO_33);
+    } catch (e) {}
+    return r;
+  };
+  finish._b33intro = true;
+}
+
+function install33b() {
+  wrapFinish33();
+  if (typeof PLACE_TYPES !== 'undefined') applyPlacesLabels33();
+  patchWizardReal33();
+  // Fresh setup defaults to Manual entry
+  if (typeof S !== 'undefined' && S && !S.setupDone) {
+    S.settings = S.settings || {};
+    S.settings.availabilitySource = 'manual';
+  }
+  const _render = (typeof render === 'function') ? render : null;
+  if (_render && !_render._b33b) {
+    render = function render33b() {
+      const closingWiz = !!(S && S.setupDone && document.querySelector('.wiz'));
+      if (closingWiz) {
+        S.pursue = [];
+        S.finalize = [];
+        if (Array.isArray(S.threads)) {
+          S.threads = S.threads.filter((th) => th && th.source !== 'sample' && !th.sample && !th.demo);
+        }
+        if (typeof save === 'function') try { save(); } catch (e) {}
+      }
+      const out = _render.apply(this, arguments);
+      if (!S.setupDone && document.querySelector('.wiz')) polishWizardDom33();
+      if (S.tab === 'settings') polishSettingsDom33();
+      document.querySelectorAll('.paused, .paused-stack, .paused-row').forEach((el) => el.remove());
+      if (closingWiz && !document.querySelector('.wiz')) {
+        S.ui = S.ui || {};
+        if (!S.ui._introShown) {
+          S.ui._introShown = true;
+          document.querySelectorAll('.toast, .toasts .toast, #toast, .toast-wrap').forEach((el) => el.remove());
+          if (typeof setTipTap33 === 'function') setTipTap33(true, SETUP_INTRO_33);
+        }
+      }
+      if (S.ui && S.ui.tipTap) {
+        const app = document.getElementById('app');
+        if (app) app.classList.add('tip-tap');
+        if (typeof layoutClippyHeadroom33 === 'function') layoutClippyHeadroom33();
+      }
+      return out;
+    };
+    render._b33b = true;
+  }
+  const _handle = (typeof handleAct === 'function') ? handleAct : null;
+  if (_handle && !_handle._b33b) {
+    handleAct = function handleAct33b(act, el) {
+      if (act === 'okblock') return;
+      if (act === 'bpcheck') { applyBuyingPowerCheck33(); return; }
+      if (act === 'availsrc') {
+        S.settings.availabilitySource = (el && el.getAttribute('data-v')) === 'calendar' ? 'calendar' : 'manual';
+        S.settings._userPickedAvail = true;
+        if (typeof markSetting === 'function') markSetting('availabilitySource');
+        if (typeof save === 'function') save();
+        if (typeof render === 'function') render();
+        return;
+      }
+      return _handle(act, el);
+    };
+    handleAct._b33b = true;
+  }
+}
+install33b();
 </script>
 </body>
 </html>
