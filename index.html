@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 32 -->
+<!-- playtest build 33 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1054,6 +1054,135 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 #flippy-explain .speech { box-shadow: var(--shadow); }
 
 .tree-wrap .pdots { display: none !important; }
+
+/* ===== Build 33 ===== */
+.hdr { height: auto; min-height: 64px; padding: 8px 16px 8px 14px; align-items: flex-start; }
+.hdr .clippy { width: 42px; height: 42px; flex-shrink: 0; }
+.hdr .w { font-size: 23px; }
+.hdr .s { display: none; } /* page-name subtitle removed */
+.hdr .wm { align-items: center; }
+.hdr-logo { display: flex; align-items: center; cursor: pointer; position: relative; z-index: 400; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+.hdr-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.bots-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; background: none; }
+.hdr .free-mode-hdr { order: 2; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 620; }
+.power-switch { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.power-switch .toggle { width: 36px; height: 22px; border-radius: 11px; background: var(--track); position: relative; display: inline-block; }
+.power-switch .toggle i { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .15s; }
+.power-switch .toggle.on { background: var(--gain); }
+.power-switch .toggle.on i { left: 16px; }
+.power-switch .pwr-lab { font-size: 12px; font-weight: 680; }
+#app.tip-tap .hdr-logo { z-index: 500; }
+
+/* Tip Tap headroom + floating bubble tailed to the logo */
+#app.tip-tap { --tip-head: 92px; }
+#app.tip-tap #view,
+#app.tip-tap #page,
+#app.tip-tap #overlay .sheet,
+#app.tip-tap .wiz { scroll-margin-top: var(--tip-head); }
+#app.tip-tap #app, #app.tip-tap { padding-top: 0; }
+#app.tip-tap header.hdr { margin-top: var(--tip-head); }
+#clippy-bubble { position: fixed; left: 16px; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 450; max-width: min(320px, calc(100vw - 32px)); background: var(--elev); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px 12px 14px; box-shadow: var(--shadow); font-size: 14px; font-weight: 520; line-height: 1.35; display: none; pointer-events: none; }
+#clippy-bubble.on { display: block; }
+#clippy-bubble:after { content: ""; position: absolute; left: 18px; top: -8px; width: 14px; height: 14px; background: var(--elev); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+#app.tip-tap { cursor: help; }
+#app.tip-tap #view, #app.tip-tap #tabbar, #app.tip-tap #page, #app.tip-tap #wizroot { pointer-events: auto; }
+#app.tip-tap #overlay:not(:empty) { pointer-events: auto; }
+#overlay:empty { pointer-events: none !important; }
+
+/* Index-card tabs */
+.tabbar { align-items: stretch; padding: 0 4px calc(env(safe-area-inset-bottom, 0px)); background: transparent; border-top: 0; gap: 3px; }
+.tab { background: var(--elev); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; margin-top: 10px; padding: 8px 0 10px; color: var(--dim); }
+.tab .hub { width: auto; height: auto; margin: 0; background: none; border: 0; border-radius: 0; display: flex; }
+.tab .hub svg, .tab svg { width: 22px; height: 22px; }
+.tab.on { margin-top: 0; padding-top: 12px; color: var(--text); background: var(--bg); border-color: var(--line); box-shadow: 0 -2px 0 var(--bg); position: relative; z-index: 1; }
+.tab.on .hub { background: none; color: inherit; border: 0; }
+
+/* Uniform plus / standard white buttons */
+.plus-btn, button.plus-btn { width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--text); font-size: 22px; font-weight: 600; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; }
+[data-theme="dark"] .plus-btn, [data-theme="dark"] button.plus-btn { background: #2A2F36; color: var(--text); border-color: var(--line); }
+.plus-row { display: flex; align-items: center; gap: 8px; }
+.plus-row .field { flex: 1; min-width: 0; }
+.x-black { background: #111; color: #fff; border: 0; width: 32px; height: 32px; border-radius: 10px; font-size: 16px; }
+[data-theme="dark"] .x-black { background: #f3f4f6; color: #111; }
+.check-white { background: #fff; color: #111; border: 1px solid var(--line); width: 32px; height: 32px; border-radius: 10px; }
+[data-theme="dark"] .check-white { background: #2A2F36; color: #fff; border-color: var(--line); }
+
+/* Tree toolbar */
+.tree-tools-right button[data-act="treemovecancel"],
+.tree-tools-right button[data-act="cancelbundle"] { background: #111; color: #fff; border-color: #111; }
+[data-theme="dark"] .tree-tools-right button[data-act="treemovecancel"],
+[data-theme="dark"] .tree-tools-right button[data-act="cancelbundle"] { background: #f3f4f6; color: #111; border-color: #f3f4f6; }
+.tree-add-row { display: flex; gap: 8px; padding: 8px 12px 0; align-items: center; }
+.tree-add-row .field { flex: 1; }
+.tree-scroll { display: none !important; } /* t959u removed */
+
+/* Condition snapping slider */
+.cond-slider { width: 100%; }
+.cond-stops { display: flex; justify-content: space-between; font-size: 10px; font-weight: 620; color: var(--muted); margin-top: 4px; }
+.cond-stops span.hi { color: var(--text); }
+
+/* Photo box: dotted rounded plus, no tip */
+.photo-box { width: 88px; height: 88px; border: 2px dashed var(--line); border-radius: 16px; display: flex; align-items: center; justify-content: center; background: transparent; color: var(--muted); font-size: 32px; font-weight: 400; padding: 0; overflow: hidden; }
+.photo-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+.photo-box.has-photo { border-style: solid; }
+.tpop-photo { width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; }
+
+/* Appraise */
+.appr-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--text); background: var(--elev); color: var(--text); padding: 0; }
+.appr-btn.spin svg { animation: apprspin 1s linear infinite; }
+.appr-btn.busy { position: relative; }
+@keyframes apprspin { to { transform: rotate(360deg); } }
+.appr-ring { position: absolute; inset: -3px; border: 2px solid transparent; border-top-color: var(--text); border-radius: 50%; animation: apprspin .8s linear infinite; pointer-events: none; }
+.appr-confirm { display: flex; gap: 8px; margin-top: 8px; }
+
+/* List sheet */
+.list-intents { display: flex; gap: 8px; }
+.list-intents button { flex: 1; }
+.plat-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.plat-picks button { border-radius: 12px; }
+.list-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.list-status .st-queued { color: #b8860b; }
+.list-status .st-listed { color: var(--gain); }
+.list-status .st-taken_down, .list-status .st-taking_down { color: var(--bad); }
+
+/* Bundle nested pop */
+.bundle-mini { position: absolute; left: 12px; right: 12px; top: 12px; background: var(--elev); border: 1px solid var(--line); border-radius: 14px; padding: 28px 12px 12px; z-index: 5; box-shadow: var(--shadow); }
+.bundle-mini .bx { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 8px; background: #111; color: #fff; border: 0; }
+[data-theme="dark"] .bundle-mini .bx { background: #f3f4f6; color: #111; }
+
+/* Automation slider */
+.auto-level { width: 100%; }
+.auto-stops { display: flex; justify-content: space-between; font-size: 12px; font-weight: 680; margin-top: 4px; }
+.sblock .lh .k, .sblock > .lab, .place-h, .sh-t { font-size: 15px; font-weight: 750; letter-spacing: -0.02em; }
+
+/* Add inventory cancel top left */
+.sheet .addinv-cancel { position: absolute; top: 10px; left: 12px; z-index: 2; background: var(--elev); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; font-weight: 680; }
+[data-theme="dark"] .sheet .addinv-cancel { background: #2A2F36; }
+
+/* Connected platforms learn style */
+.learn-style-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+
+/* Map keyword filter */
+.map-kw { display: flex; gap: 8px; align-items: center; padding: 8px 12px; }
+.map-kw .field { flex: 1; }
+
+/* Missing appraisal fields */
+.need-more { outline: 2px solid var(--bad); border-radius: 10px; }
+
+
+/* Build 33 layout fixes: tree add fields clear the tool column; add-inventory Cancel clears the logo */
+.tree-add-row {
+  display: grid;
+  grid-template-columns: 1fr 38px;
+  gap: 8px;
+  padding: 8px 56px 8px 12px;
+  align-items: center;
+}
+.tree-add-row .field { flex: none; min-width: 0; width: 100%; }
+#overlay:not(:empty) { z-index: 420; }
+.sheet:has(.addinv-cancel) { padding-top: 48px; }
+.sheet .addinv-cancel { top: 10px; left: 12px; }
+.sheet:has(.addinv-cancel) .sh-t { padding-left: 8px; padding-right: 40px; text-align: center; }
 </style>
 </head>
 <body>
@@ -15911,6 +16040,1390 @@ document.addEventListener('change', (e) => {
   if (!el || typeof handleAct !== 'function') return;
   handleAct('setautonomy', el);
 });
+</script>
+<script>/* Build 33: Tip Tap, Clippy Bird, Appraise, List, Search/Draft/Full.
+   Bots are not switched on here. */
+'use strict';
+
+const COND_STOPS_33 = [
+  { id: 'notset', label: 'Not set' },
+  { id: 'poor', label: 'Poor' },
+  { id: 'fair', label: 'Fair' },
+  { id: 'good', label: 'Good' },
+  { id: 'like-new', label: 'Like new' },
+  { id: 'new', label: 'New' },
+];
+const AUTO_STOPS_33 = ['Search', 'Draft', 'Full'];
+const LIST_PLATS_33 = [
+  { id: 'facebook', label: 'Facebook Marketplace' },
+  { id: 'craigslist', label: 'Craigslist' },
+  { id: 'offerup', label: 'OfferUp' },
+];
+const APPRAISE_NEED_33 = 'I need a bit more to audit this. Add at least a name with a brand or model, and set the condition. Condition notes help me price it more accurately.';
+const SETUP_INTRO_33 = "Congrats! You're all set up!\nBTW— My name's Clippy Bird. If you're ever lost, just tap me up in the top left, then tap anything on the screen to learn more. Tap me once more to exit Tip Tap Mode and restore functionality. Until then, that's all from me! Happy Flipping!";
+
+function ensureUi33() {
+  if (!S.ui || typeof S.ui !== 'object') S.ui = {};
+  if (S.ui.tipTap == null) S.ui.tipTap = false;
+  if (S.ui.bundling == null) S.ui.bundling = false;
+  if (S.ui.treeMove == null) S.ui.treeMove = false;
+  if (S.ui.appraise == null) S.ui.appraise = { busy: false, pick: false, itemId: null };
+  S.settings = S.settings || {};
+  if (S.settings.automationLevel == null) S.settings.automationLevel = 'Search';
+  if (S.settings.learnTextingStyle == null) S.settings.learnTextingStyle = !!S.settings.matchStyle;
+  if (S.settings.itemCapMode == null) S.settings.itemCapMode = 'usd';
+}
+
+function handIcon33() {
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 1 1 3 0v5"/><path d="M11 11V5a1.5 1.5 0 1 1 3 0v6"/><path d="M14 11V7a1.5 1.5 0 1 1 3 0v8c0 3-1.5 5-5.5 5S6 18 6 15v-2a1.5 1.5 0 1 1 3 0"/></svg>';
+}
+function bundleIcon33() {
+  return '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.1" fill="currentColor"/><circle cx="6.5" cy="17" r="2.1" fill="currentColor"/><circle cx="17.5" cy="17" r="2.1" fill="currentColor"/></svg>';
+}
+function appraiseIcon33() {
+  return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><polyline points="20 3 20 7 16 7"/><path d="M14.2 9.3c-.4-.7-1.2-1.1-2.2-1.1-1.3 0-2.2.7-2.2 1.7 0 2.3 4.5 1.3 4.5 3.7 0 1-1 1.8-2.3 1.8-1.1 0-2-.5-2.4-1.3M12 7v1.2M12 15.4v1.2"/></svg>';
+}
+function crosshairIcon33() {
+  if (typeof crosshairIcon32 === 'function') return crosshairIcon32();
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+}
+function unbundleIcon33() {
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="2.4"/><circle cx="16" cy="8" r="2.4"/><circle cx="12" cy="17" r="2.4"/><path d="M9.6 9.5l-1 6M14.4 9.5l1 6"/></svg>';
+}
+
+const CLIPPY_TIPS_33 = {
+  title: 'Paperflip credits.',
+  bots: 'This toggles the automation. When it\'s set to "Inactive", I do no marketplace work. Once activated, I\'ll perform automated marketplace operations that obey your settings. By default, I handle just the searches. The automation level slider in settings may be adjusted to direct me to draft or fully automate negotiations, but the finalization step is always your move.',
+  freestuff: 'When this is on, I look for free stuff worth picking up. I\'ll try not to bother you with anything that doesn\'t fit in your described mode of transport or storage spaces. In map mode (alternate tap on center tab) free mode maps out posted curb alerts.',
+  tab_tree: 'Tree. This is your inventory map. Here you can track your entire flipping journey at a glance.',
+  tab_chats: 'Chats. Conversations with buyers and sellers, plus drafts I write for you. Here you can also toggle automation on/off per deal.',
+  tab_deals: 'Tap here to see your current batch of curated listings, under the "Pursue" tab. Slide the tab over to "Finalize" to confirm, decline, or indefinitely postpone meetups at the final negotiation stage. Tap the deals tab while it\'s already open to initiate map mode, which shows you garage sales, or curb alerts when free mode is active. In map mode, tap the deals tab once more to return to your decks.',
+  tab_money: 'The money tab helps you keep track of your buying power, costs, inventory valuation, and growth.',
+  tab_settings: 'In the settings tab, you can dial in your automated listing and search parameters, and more.',
+  recenter: 'The recenter tool resets the page to its default view and zoom level, with current inventory snapped to the center row of the viewing window.',
+  treemove: 'Tap the move tool to drag any inventory icon to a new spot. Drag one to the left or right side of the viewing window to connect it to an item on, or as a new seed on, any other page. Inventory icons cannot be dragged to a row adjacent to or below their predecessor(s). Cancel by tapping another tool or the "x" button, or confirm with the check mark to keep any changes. Pinch to control page orientation and zoom.',
+  groupitems: 'Tap the bundle tool and two or more inventory icons to group them in automated negotiations. Cancel by selecting another tool or tapping the "x" button, or confirm changes with the check mark button. Unbundle any grouped inventory by tapping the inventory icon, then the Unbundle button on the pop up.',
+  appraise: 'The appraise button tells me to fill in or refresh this item\'s value range, niche, and/or size. I will also (re)assess turnover estimates. I need, at minimum, a name with a brand or model, and its condition. An animated loading icon will appear while the appraisal is processing. Tap the loading icon to cancel. Automated search and negotiation pauses during processing but resumes automatically once complete. Tap the "x" to revert to previous blanks or entries or the check mark to confirm.',
+  addbub: 'Add a new inventory icon to a tree.',
+  addpage: 'Add a new tree page.',
+  node: 'Tap any inventory icon to view or edit notes, or to withdraw it from a bundle.',
+  soldpill: 'That\'s the cash influx you logged when this item sold.',
+  renamepage: 'The name of this tree page. Tap to edit.',
+  pagedot: 'These dots indicate tree pages. Slide left or right to shift the view to the adjacent page or tap a dot to jump to that page.',
+  bundletog: 'See a list of other items in this bundle.',
+  unbundle: 'Remove this item from its bundle.',
+  editbub: 'Edit this item\'s listing details.',
+  openchat: 'Open the chat for this item.',
+  emoji: 'Pick an identifying emoji to spot this item more easily on the tree.',
+  notes: 'Jot brand, model, or anything you want to remember.',
+  condslider: 'Slide to set the item\'s condition. An honest condition setting helps me appraise the item more accurately.',
+  condnotes: 'Optional notes about dings, wear, or what\'s missing/included. Detailed condition notes help me appraise the item more accurately.',
+  valrange: 'The estimated resale range for this item, low to high.',
+  niche: 'The category this item belongs in.',
+  smallitem: 'Select this when the item is small enough that exact size doesn\'t matter.',
+  dimsopt: 'This information is included in this item\'s listings and negotiations.',
+  dims: 'The item\'s size and weight, if you have them.',
+  notrade: 'When this is on, I won\'t offer this item in a trade.',
+  listbtn: 'List this item for trade, cash, or hybrid. I\'ll suggest a price or trade targets and a short reason, and you pick the platforms. Until you list it, I only use it in negotiations.',
+  listtrade: 'List this item for trade. I\'ll suggest inventory icons that are close in value, plus a short reason.',
+  listcash: 'List this item for cash. I\'ll suggest a starting price and a short reason.',
+  listhybrid: 'List this item as a hybrid: a trade plus some cash. I\'ll suggest both, plus a short reason.',
+  listplats: 'Pick the platforms this listing should go to. If automation is inactive, I record the listing and do not post it live.',
+  liststatus: 'The status of this listing on each platform, including when I take it down after a sale or trade.',
+  capswitch: 'Pick a flat dollar amount or a percent of your buying power.',
+  capusd: 'I won\'t spend more than this on any one item.',
+  cappct: 'I won\'t spend more than this share of your buying power on any one item.',
+  cargo: 'Cargo space limits me from chasing listings you don\'t have room to haul.',
+  autonomy: 'This slider sets how far I go. Search means I only look for deals. Draft means I write negotiation messages for you. Full means I automate negotiations. I never finalize a meetup on my own.',
+  learnstyle: 'When this is on, I learn from messages you send as Me, and I write drafts in your style.',
+  who: 'Me means you send the message. Bird means I draft or send it, within how far you\'ve let me go.',
+  keyword: 'Type a word or phrase to narrow the pins already on the map. I\'ll keep listings that match or are related, like onesies for baby clothes, and matches are approximate, not exact.',
+  keywordgo: 'Filter the pins with that keyword. Clear the box to show every pin again.',
+  trailer: 'Turn this on if this is a trailer.',
+  addinvcancel: 'Close this without adding the item.',
+  marksold: 'Log the real sale price and cost. Profit goes into Money. If this item was listed, I take those listings down on every platform.'
+};
+CLIPPY_TIPS_33.treeappraise = CLIPPY_TIPS_33.appraise;
+
+function tipTextFor33(el) {
+  if (!el || !el.closest) return '';
+  if (el.closest('.photo-box, [data-no-tip]')) return '';
+  if (el.closest('.hdr-logo, #hdr-logo')) return '';
+  const act = el.getAttribute('data-act') || el.getAttribute('data-tact') || el.getAttribute('data-tip') || '';
+  const map = {
+    bots: 'bots', freestuff: 'freestuff', recenter: 'recenter', treemove: 'treemove',
+    groupitems: 'groupitems', confirmbundle: 'groupitems', cancelbundle: 'groupitems',
+    treemovecancel: 'treemove', treemoveok: 'treemove',
+    appraise: 'appraise', treeappraise: 'treeappraise', addbub: 'addbub', addpage: 'addpage',
+    renamepage: 'renamepage', unbundle: 'unbundle', bundlepeek: 'bundletog',
+    editbub: 'editbub', openchat: 'openchat', marksold: 'marksold',
+    listitem: 'listbtn', listtrade: 'listtrade', listcash: 'listcash', listhybrid: 'listhybrid',
+    who: 'who', mode: 'who', learnstyle: 'learnstyle', setautonomy: 'autonomy',
+    mfilter: 'keywordgo'
+  };
+  if (act === 'tab') return CLIPPY_TIPS_33['tab_' + el.getAttribute('data-v')] || '';
+  if (act && CLIPPY_TIPS_33[map[act]]) return CLIPPY_TIPS_33[map[act]];
+  if (act && CLIPPY_TIPS_33[act]) return CLIPPY_TIPS_33[act];
+  if (el.id === 'hdr-title' || (el.classList && el.classList.contains('w'))) return CLIPPY_TIPS_33.title;
+  if (el.classList && (el.classList.contains('node') || el.closest('.node'))) return CLIPPY_TIPS_33.node;
+  if (el.classList && (el.classList.contains('vein-pill') || el.closest('.vein-pill'))) return CLIPPY_TIPS_33.soldpill;
+  if (el.classList && (el.classList.contains('pdot') || el.closest('.pdots'))) return CLIPPY_TIPS_33.pagedot;
+  if (el.id && /condnotes/.test(el.id)) return CLIPPY_TIPS_33.condnotes;
+  if (el.closest && el.closest('.cond-slider, .cond-stops')) return CLIPPY_TIPS_33.condslider;
+  if (el.id && /eb-notes|ab-notes/.test(el.id)) return CLIPPY_TIPS_33.notes;
+  if (el.id && /eb-em|ab-em/.test(el.id)) return CLIPPY_TIPS_33.emoji;
+  if (el.id && /eb-lo|eb-hi|ab-lo|ab-hi/.test(el.id)) return CLIPPY_TIPS_33.valrange;
+  if (el.id && /niche/.test(el.id)) return CLIPPY_TIPS_33.niche;
+  if (el.id && /notrade/.test(el.id)) return CLIPPY_TIPS_33.notrade;
+  if (el.getAttribute && el.getAttribute('data-v') === 'dims') return CLIPPY_TIPS_33.dimsopt;
+  if (el.id && /sd$|sw$|sh$|swb$/.test(el.id)) return CLIPPY_TIPS_33.dims;
+  if (el.id === 'ms-kw' || (el.classList && el.classList.contains('map-kw-input'))) return CLIPPY_TIPS_33.keyword;
+  if (el.classList && el.classList.contains('auto-level')) return CLIPPY_TIPS_33.autonomy;
+  if (el.id === 'cap-usd' || (el.closest && el.closest('[data-cap="usd"]'))) return CLIPPY_TIPS_33.capusd;
+  if (el.id === 'cap-pct' || (el.closest && el.closest('[data-cap="pct"]'))) return CLIPPY_TIPS_33.cappct;
+  if (el.classList && el.classList.contains('addinv-cancel')) return CLIPPY_TIPS_33.addinvcancel;
+  const label = (el.getAttribute('aria-label') || el.textContent || '').trim();
+  if (/^active$|^inactive$/i.test(label)) return CLIPPY_TIPS_33.bots;
+  return '';
+}
+
+function bubbleEl33() {
+  let b = document.getElementById('clippy-bubble');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'clippy-bubble';
+    (document.body || document.documentElement).appendChild(b);
+  }
+  return b;
+}
+function showClippy33(text) {
+  const b = bubbleEl33();
+  b.textContent = text || 'Tip Tap mode';
+  b.classList.add('on');
+}
+function hideClippy33() {
+  const b = document.getElementById('clippy-bubble');
+  if (b) b.classList.remove('on');
+}
+function setTipTap33(on, intro) {
+  ensureUi33();
+  S.ui.tipTap = !!on;
+  const app = document.getElementById('app');
+  if (app) app.classList.toggle('tip-tap', !!on);
+  if (on) showClippy33(intro || 'Tip Tap mode');
+  else hideClippy33();
+}
+function toggleTipTap33() {
+  ensureUi33();
+  setTipTap33(!S.ui.tipTap, S.ui.tipTap ? '' : 'Tip Tap mode');
+}
+function bindTipTap33() {
+  const app = document.getElementById('app') || document;
+  if (app._b33tips) return;
+  app._b33tips = true;
+  const isLogo = (t) => t && t.closest && t.closest('#hdr-logo, .hdr-logo');
+  document.addEventListener('pointerdown', (e) => {
+    if (!S.ui || !S.ui.tipTap) return;
+    if (isLogo(e.target)) return;
+    const raw = e.target;
+    if (!raw || !raw.closest) return;
+    if (raw.closest('#clippy-bubble')) return;
+    if (raw.closest('.photo-box, [data-no-tip]')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = raw.closest('button, .tab, .chip, .pillb, .btn, a, input, textarea, select, label, .node, .vein-pill, .pdot, .ptitle-btn, .toggle, [data-act], [data-tact], [data-tip], [role="button"], .field, .appr-btn, .hdr .w, #hdr-title') || raw;
+    const text = tipTextFor33(el);
+    showClippy33(text || 'Tip Tap mode');
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (!S.ui || !S.ui.tipTap) return;
+    if (isLogo(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+}
+
+function headerHTML33() {
+  ensureUi33();
+  const on = !!S.botsActive;
+  const free = !!(S.settings && S.settings.freeStuffOn);
+  const logo = (typeof bird === 'function') ? bird(42) : '';
+  return `<button type="button" class="hdr-logo" id="hdr-logo" aria-label="Clippy Bird, Tip Tap mode">${logo}</button>
+    <div class="wm"><div class="wt"><span class="w" id="hdr-title">Paperflip</span></div></div>
+    <div class="hdr-tools">
+      <button type="button" class="power-switch" data-act="bots" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${on ? 'Active' : 'Inactive'}">
+        <span class="toggle ${on ? 'on' : ''}"><i></i></span>
+        <span class="pwr-lab">${on ? 'Active' : 'Inactive'}</span>
+      </button>
+      <label class="free-mode-hdr"><input type="checkbox" data-act="freestuff" ${free ? 'checked' : ''}><span>Free mode</span></label>
+    </div>`;
+}
+function bindHeader33() {
+  const logo = document.getElementById('hdr-logo');
+  if (logo && !logo._b33) {
+    logo._b33 = true;
+    logo.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggleTipTap33(); });
+  }
+}
+
+function tabbarHTML33() {
+  const u = (typeof unreadCount === 'function') ? unreadCount() : 0;
+  const icons = (typeof ICONS !== 'undefined') ? ICONS : {};
+  const t = (id, label) => `<button class="tab ${S.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}" ${id === 'deals' ? 'data-tab="deals"' : ''} aria-label="${label}">${id === 'deals' ? `<span class="hub">${icons.deals || ''}</span>` : (icons[id] || '')}<span>${label}</span>${id === 'chats' && u ? `<span class="dotb">${u}</span>` : ''}</button>`;
+  return t('tree', 'Tree') + t('chats', 'Chats') + t('deals', 'Deals') + t('money', 'Money') + t('settings', 'Settings');
+}
+
+function treeToolbarHTML33() {
+  const move = !!(S.ui && S.ui.treeMove);
+  const bundling = !!(S.ui && (S.ui.bundling || S.ui.grouping));
+  const nsel = ((S.ui && S.ui.groupIds) || []).length;
+  const appraisePick = !!(S.ui && S.ui.appraise && S.ui.appraise.pick);
+  const appraiseBusy = !!(S.ui && S.ui.appraise && S.ui.appraise.busy);
+  const moveBtns = move
+    ? `<button type="button" class="x-black" data-act="treemovecancel" aria-label="Cancel Move">\u2715</button>
+       <button type="button" class="check-white" data-act="treemoveok" aria-label="Keep layout">\u2713</button>`
+    : `<button type="button" data-act="treemove" aria-label="Move">${handIcon33()}</button>`;
+  const bundleBtns = bundling
+    ? `<button type="button" class="x-black on" data-act="cancelbundle" aria-label="Cancel bundle">\u2715</button>
+       <button type="button" class="check-white" data-act="confirmbundle" aria-label="Confirm bundle"${nsel < 2 ? ' disabled' : ''}>\u2713</button>`
+    : `<button type="button" data-act="groupitems" aria-label="Bundle">${bundleIcon33()}</button>`;
+  let appr;
+  if (appraiseBusy) {
+    appr = `<button type="button" class="appr-btn busy spin" data-act="treeappraise" aria-label="Cancel appraise">${appraiseIcon33()}<span class="appr-ring"></span></button>`;
+  } else if (appraisePick) {
+    appr = `<button type="button" class="appr-btn x-black" data-act="treeappraise" aria-label="Cancel appraise pick">\u2715</button>`;
+  } else {
+    appr = `<button type="button" class="appr-btn" data-act="treeappraise" aria-label="Appraise">${appraiseIcon33()}</button>`;
+  }
+  return `<div class="tree-add-row">
+      <div class="field"><input id="new-inv" placeholder="New inventory" autocomplete="off"></div>
+      <button type="button" class="plus-btn" data-act="addbub" aria-label="Add inventory">+</button>
+      <div class="field"><input id="new-page" placeholder="New page" autocomplete="off"></div>
+      <button type="button" class="plus-btn" data-act="addpage" aria-label="Add page">+</button>
+    </div>
+    <div class="zoom tree-tools-right">
+      <button type="button" data-act="recenter" aria-label="Recenter">${crosshairIcon33()}</button>
+      ${moveBtns}
+      ${bundleBtns}
+      ${appr}
+    </div>`;
+}
+
+function cancelMove33() {
+  if (S.ui && S._moveSnap && typeof restoreTree32 === 'function') restoreTree32(S._moveSnap);
+  S._moveSnap = null;
+  S.ui.treeMove = false;
+  if (typeof save === 'function') save();
+  if (typeof render === 'function') render();
+}
+function startMove33() {
+  if (S.ui.bundling || S.ui.grouping) { S.ui.bundling = S.ui.grouping = false; S.ui.groupIds = []; }
+  if (S.ui.appraise) S.ui.appraise.pick = false;
+  S.ui.treeMove = true;
+  S._moveSnap = (typeof snapshotTree32 === 'function') ? snapshotTree32() : null;
+  if (typeof render === 'function') render();
+}
+function startBundle33() {
+  if (S.ui.treeMove) cancelMove33();
+  if (S.ui.appraise) S.ui.appraise.pick = false;
+  S.ui.bundling = S.ui.grouping = true;
+  S.ui.groupIds = [];
+  if (typeof render === 'function') render();
+}
+
+function patchYLimits33() {
+  if (typeof yLimits !== 'function' || yLimits._b33) return;
+  yLimits = function yLimits33(p, n) {
+    const parents = (typeof treeParents === 'function') ? treeParents(p, n.id) : [];
+    const kids = (typeof treeChildren === 'function') ? treeChildren(p, n.id) : [];
+    let minY = 80, maxY = (typeof WH !== 'undefined' ? WH - 50 : 700);
+    if (kids.length) minY = Math.max(minY, Math.max.apply(null, kids.map((c) => c.y)) + 50);
+    if (parents.length) maxY = Math.min(maxY, Math.min.apply(null, parents.map((s) => s.y)) - 50);
+    if (minY > maxY) { const mid = (minY + maxY) / 2; minY = maxY = mid; }
+    return { minY, maxY };
+  };
+  yLimits._b33 = true;
+}
+
+function conditionFieldsHTML33(prefix, rec) {
+  rec = rec || {};
+  const cur = rec.condition || 'notset';
+  const idx = Math.max(0, COND_STOPS_33.findIndex((o) => o.id === cur));
+  const p = (COND_STOPS_33.length > 1) ? (idx / (COND_STOPS_33.length - 1)) * 100 : 0;
+  const escN = (typeof esc === 'function' ? esc(rec.conditionNotes || '') : (rec.conditionNotes || ''));
+  return `<div class="lab mt12">Condition</div>
+    <input type="range" class="rng cond-slider" id="${prefix}cond" min="0" max="${COND_STOPS_33.length - 1}" step="1" value="${idx}" style="--p:${p}%" data-tip="condslider">
+    <div class="cond-stops">${COND_STOPS_33.map((o, i) => `<span class="${i === idx ? 'hi' : ''}">${o.label}</span>`).join('')}</div>
+    <div class="field mt8"><input id="${prefix}condnotes" placeholder="Optional condition notes" value="${escN}"></div>`;
+}
+function bindCondition33(prefix, rec) {
+  const el = document.getElementById(prefix + 'cond');
+  if (!el || el._b33) return;
+  el._b33 = true;
+  rec = rec || {};
+  el.addEventListener('input', () => {
+    const i = Number(el.value) || 0;
+    rec.condition = COND_STOPS_33[i].id;
+    const stops = el.nextElementSibling;
+    if (stops && stops.classList.contains('cond-stops')) {
+      [].forEach.call(stops.children, (s, j) => s.classList.toggle('hi', j === i));
+    }
+    el.style.setProperty('--p', (i / (COND_STOPS_33.length - 1)) * 100 + '%');
+  });
+}
+function readCondition33(prefix, rec) {
+  rec = rec || {};
+  const el = document.getElementById(prefix + 'cond');
+  const i = el ? Number(el.value) || 0 : 0;
+  rec.condition = (COND_STOPS_33[i] || COND_STOPS_33[0]).id;
+  const notes = document.getElementById(prefix + 'condnotes');
+  rec.conditionNotes = notes ? notes.value : (rec.conditionNotes || '');
+  return rec;
+}
+function nameHasDetail33(name, notes) {
+  const text = ((name || '') + ' ' + (notes || '')).trim();
+  const toks = text.split(/[^A-Za-z0-9+./-]+/).filter((t) => t.length > 1);
+  return toks.length >= 2;
+}
+function esc33(s) { return (typeof esc === 'function') ? esc(String(s == null ? '' : s)) : String(s == null ? '' : s); }
+
+function photoBoxHTML33(prefix, rec) {
+  rec = rec || {};
+  const src = rec.photo || (rec.photos && rec.photos[0] && (rec.photos[0].src || rec.photos[0])) || '';
+  return `<div class="lab mt12">Photo</div>
+    <button type="button" class="photo-box ${src ? 'has-photo' : ''}" data-no-tip="1" data-act="itemphoto" data-prefix="${prefix}" aria-label="Add photo">${src ? `<img alt="" src="${src}">` : '+'}</button>
+    <input type="file" accept="image/*" id="${prefix}photo-file" hidden data-no-tip="1">`;
+}
+function bindPhotoBox33(prefix, rec) {
+  const box = document.querySelector('.photo-box[data-prefix="' + prefix + '"]');
+  const inp = document.getElementById(prefix + 'photo-file');
+  if (!box || !inp || box._b33) return;
+  box._b33 = true;
+  box.addEventListener('click', (e) => {
+    if (S.ui && S.ui.tipTap) return;
+    e.preventDefault();
+    inp.click();
+  });
+  inp.addEventListener('change', () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      rec.photo = r.result;
+      rec.photos = [{ src: r.result }];
+      box.classList.add('has-photo');
+      box.innerHTML = '<img alt="" src="' + r.result + '">';
+      if (rec.id && typeof api === 'function') {
+        api('/api/item-photo', { method: 'POST', body: { itemId: rec.id, photo: r.result } }).catch(() => {});
+      }
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+function appraiseBtnHTML33(prefix) {
+  return `<button type="button" class="appr-btn" id="${prefix}appraise" data-act="appraise" data-prefix="${prefix}" aria-label="Appraise">${appraiseIcon33()}</button>`;
+}
+
+async function runAppraise33(opts) {
+  const o = opts || {};
+  const rec = o.rec || {};
+  const prefix = o.prefix || 'ab-';
+  const name = (document.getElementById(prefix + 'name') || {}).value || rec.label || rec.name || o.name || '';
+  const notes = (document.getElementById(prefix + 'notes') || {}).value || rec.notes || '';
+  readCondition33(prefix, rec);
+  const condition = rec.condition;
+  const ready = nameHasDetail33(name, notes) && condition && condition !== 'notset';
+  const mark = (sel, on) => { const el = document.getElementById(sel); if (el) el.classList.toggle('need-more', !!on); };
+  mark(prefix + 'name', !nameHasDetail33(name, notes));
+  mark(prefix + 'cond', !condition || condition === 'notset');
+  if (!ready) { showClippy33(APPRAISE_NEED_33); return; }
+  S.ui.appraise = S.ui.appraise || {};
+  S.ui.appraise.busy = true;
+  S.ui.appraise.itemId = rec.id;
+  const btn = document.getElementById(prefix + 'appraise') || document.querySelector('[data-act="treeappraise"]');
+  rec._appraiseSnap = {
+    lo: (document.getElementById(prefix + 'lo') || {}).value,
+    hi: (document.getElementById(prefix + 'hi') || {}).value,
+    niche: (document.getElementById(prefix + 'niche') || {}).value
+  };
+  if (btn) {
+    btn.classList.add('busy', 'spin');
+    if (!btn.querySelector('.appr-ring')) btn.insertAdjacentHTML('beforeend', '<span class="appr-ring"></span>');
+  }
+  let cancelled = false;
+  S.ui.appraise.cancel = () => { cancelled = true; };
+  try {
+    const body = { itemId: rec.id || '', name, notes, condition, conditionNotes: rec.conditionNotes || '', niche: rec.niche || '', value: rec.value };
+    const res = (typeof api === 'function') ? await api('/api/appraise', { method: 'POST', body }) : null;
+    if (cancelled) return;
+    if (res && res.ok === false && res.error === 'need_more') {
+      showClippy33(res.message || APPRAISE_NEED_33);
+      (res.missing || []).forEach((m) => { if (m === 'name') mark(prefix + 'name', true); if (m === 'condition') mark(prefix + 'cond', true); });
+      return;
+    }
+    const filled = (res && res.filled) || {};
+    rec._appraiseFilled = filled;
+    applyAppraiseFill33(prefix, rec, filled);
+    paintAppraiseConfirm33(prefix, rec);
+  } catch (err) {
+    if (!cancelled && typeof toast === 'function') toast('Could not appraise right now');
+  } finally {
+    S.ui.appraise.busy = false;
+    S.ui.appraise.pick = false;
+    if (btn) { btn.classList.remove('busy', 'spin'); const ring = btn.querySelector('.appr-ring'); if (ring) ring.remove(); }
+  }
+}
+function applyAppraiseFill33(prefix, rec, filled) {
+  if (filled.valueRange) {
+    const lo = document.getElementById(prefix + 'lo');
+    const hi = document.getElementById(prefix + 'hi');
+    if (lo) lo.value = filled.valueRange[0];
+    if (hi) hi.value = filled.valueRange[1];
+    rec.value = filled.valueRange.slice();
+  }
+  if (filled.niche) {
+    const n = document.getElementById(prefix + 'niche');
+    if (n) n.value = filled.niche;
+    rec.niche = filled.niche;
+  }
+  if (filled.size && filled.size.dimensions_in) {
+    const d = filled.size.dimensions_in;
+    ['sd', 'sw', 'sh'].forEach((k, i) => {
+      const el = document.getElementById(prefix + k);
+      const key = ['depth', 'width', 'height'][i];
+      if (el && d[key] != null) el.value = d[key];
+    });
+  }
+  rec.turnoverDays = filled.turnoverDays;
+}
+function revertAppraise33(prefix, rec) {
+  const snap = rec._appraiseSnap || {};
+  const lo = document.getElementById(prefix + 'lo');
+  const hi = document.getElementById(prefix + 'hi');
+  const n = document.getElementById(prefix + 'niche');
+  if (lo) lo.value = snap.lo || '';
+  if (hi) hi.value = snap.hi || '';
+  if (n) n.value = snap.niche || '';
+  const bar = document.getElementById(prefix + 'appr-confirm');
+  if (bar) bar.remove();
+}
+function paintAppraiseConfirm33(prefix, rec) {
+  let bar = document.getElementById(prefix + 'appr-confirm');
+  const host = document.getElementById(prefix + 'appraise') || document.getElementById(prefix + 'lo');
+  if (!host) return;
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = prefix + 'appr-confirm';
+    bar.className = 'appr-confirm';
+    bar.innerHTML = `<button type="button" class="x-black" data-act="appraise-revert" data-prefix="${prefix}" aria-label="Revert">\u2715</button>
+      <button type="button" class="check-white" data-act="appraise-keep" data-prefix="${prefix}" aria-label="Confirm">\u2713</button>`;
+    (host.parentElement || host).insertAdjacentElement('afterend', bar);
+  }
+}
+function autoAppraiseIfNeeded33(prefix, rec) {
+  rec = rec || {};
+  const name = (document.getElementById(prefix + 'name') || {}).value || rec.label || rec.name || '';
+  const notes = (document.getElementById(prefix + 'notes') || {}).value || rec.notes || '';
+  readCondition33(prefix, rec);
+  const lo = (document.getElementById(prefix + 'lo') || {}).value;
+  const hi = (document.getElementById(prefix + 'hi') || {}).value;
+  const blank = (lo == null || String(lo).trim() === '') && (hi == null || String(hi).trim() === '');
+  if (!blank) return;
+  if (!nameHasDetail33(name, notes) || !rec.condition || rec.condition === 'notset') return;
+  if (rec._autoAppraised) return;
+  rec._autoAppraised = true;
+  runAppraise33({ rec, prefix });
+}
+
+function listBtnHTML33(rec) {
+  rec = rec || {};
+  const intent = rec.intent || rec.listingIntent || '';
+  const st = intent ? ('Listed as ' + intent) : 'Negotiation only';
+  return `<div class="lab mt12">Listing</div>
+    <button type="button" class="btn" data-act="listitem" data-id="${rec.id || ''}">List</button>
+    <div class="list-status" id="list-status">${st}</div>`;
+}
+function openListSheet33(rec) {
+  rec = rec || {};
+  const html = `<div class="sh-t">List this item</div>
+    <div class="sh-s">Until you list it, I only use it in negotiations.</div>
+    <div class="lab mt12">How should I list it?</div>
+    <div class="list-intents">
+      <button type="button" class="btn sec" data-act="listtrade">Trade</button>
+      <button type="button" class="btn sec" data-act="listcash">Cash</button>
+      <button type="button" class="btn sec" data-act="listhybrid">Hybrid</button>
+    </div>
+    <div id="list-suggest" class="mt8"></div>
+    <div class="lab mt12">Platforms</div>
+    <div class="plat-picks" id="list-plats">${LIST_PLATS_33.map((p) => `<button type="button" class="chip" data-act="listplat" data-v="${p.id}">${p.label}</button>`).join('')}</div>
+    <div class="list-status" id="list-live-status"></div>
+    <button type="button" class="btn mt12" data-act="listconfirm">Confirm listing</button>
+    <button type="button" class="btn sec mt8" data-act="closeov">Cancel</button>`;
+  if (typeof openSheet === 'function') openSheet(html);
+  S._listDraft = { itemId: rec.id, intent: '', platforms: [], rec };
+  fetchListSuggest33(rec);
+}
+async function fetchListSuggest33(rec) {
+  const box = document.getElementById('list-suggest');
+  if (!box) return;
+  box.textContent = 'Looking up suggestions\u2026';
+  try {
+    const res = (typeof api === 'function') ? await api('/api/listings/suggest', { method: 'POST', body: { itemId: rec.id, label: rec.label || rec.name, value: rec.value, niche: rec.niche } }) : null;
+    S._listDraft = S._listDraft || {};
+    S._listDraft.suggestions = (res && res.suggestions) || {};
+    paintListSuggest33();
+  } catch (e) {
+    box.textContent = 'I could not load suggestions, but you can still type a price.';
+  }
+}
+function paintListSuggest33() {
+  const box = document.getElementById('list-suggest');
+  const d = S._listDraft || {};
+  const s = d.suggestions || {};
+  const intent = d.intent;
+  if (!box) return;
+  if (!intent) { box.innerHTML = ''; return; }
+  const bits = [];
+  if (intent === 'cash' || intent === 'hybrid') {
+    const cash = s.cash || {};
+    const price = d.price != null ? d.price : cash.price;
+    bits.push('<div class="lab mt8">Suggested price</div><div class="field"><span class="pre">$</span><input id="list-price" inputmode="decimal" value="' + (price != null ? price : '') + '"></div>');
+    if (cash.reason) bits.push('<div class="small muted mt8">' + esc33(cash.reason) + '</div>');
+  }
+  if (intent === 'trade' || intent === 'hybrid') {
+    const tr = s.trade || s.hybrid || {};
+    const targets = tr.targets || [];
+    bits.push('<div class="lab mt8">Suggested trade targets</div>');
+    if (targets.length) {
+      bits.push('<div class="chips">' + targets.map((t) => `<button type="button" class="chip ${(d.targets || []).indexOf(t.id) >= 0 ? 'on' : ''}" data-act="listtarget" data-v="${t.id}">${esc33((t.emoji || '') + ' ' + (t.label || t.id))}</button>`).join('') + '</div>');
+    }
+    if (tr.reason) bits.push('<div class="small muted mt8">' + esc33(tr.reason) + '</div>');
+  }
+  box.innerHTML = bits.join('');
+  const priceEl = document.getElementById('list-price');
+  if (priceEl) priceEl.addEventListener('input', () => { d.price = Number(priceEl.value); });
+}
+async function confirmList33() {
+  const d = S._listDraft || {};
+  if (!d.intent) return typeof toast === 'function' && toast('Pick Trade, Cash, or Hybrid');
+  if (!(d.platforms || []).length) return typeof toast === 'function' && toast('Pick at least one platform');
+  const priceEl = document.getElementById('list-price');
+  if (priceEl) d.price = Number(priceEl.value);
+  try {
+    const res = await api('/api/listings/list', { method: 'POST', body: {
+      itemId: d.itemId, intent: d.intent, platforms: d.platforms, price: d.price,
+      tradeTargets: d.targets || [], reason: ((d.suggestions || {})[d.intent] || {}).reason || ''
+    }});
+    if (!res || !res.ok) return typeof toast === 'function' && toast((res && (res.message || res.error)) || 'Could not list');
+    const rec = d.rec || {};
+    rec.intent = d.intent;
+    rec.listingIntent = d.intent;
+    rec.listPlatforms = d.platforms;
+    const st = document.getElementById('list-status');
+    if (st) st.textContent = 'Listed as ' + d.intent + (res.posted ? '' : ' (queued)');
+    if (typeof closeOverlay === 'function') closeOverlay(true);
+    if (typeof toast === 'function') toast(res.boundary || 'Listing recorded');
+    if (typeof save === 'function') save();
+  } catch (e) {
+    if (typeof toast === 'function') toast('Could not list right now');
+  }
+}
+
+function patchItemSheets33() {
+  if (typeof conditionFieldsHTML === 'function') {
+    conditionFieldsHTML = function (prefix, rec) { return conditionFieldsHTML33(prefix, rec); };
+  }
+  const prevEdit = (typeof editBubbleSheet === 'function') ? editBubbleSheet : null;
+  editBubbleSheet = function editBubbleSheet33(id) {
+    if (prevEdit) prevEdit(id);
+    enhanceEditSheet33(id);
+  };
+  const prevAdd = (typeof addBubbleSheet === 'function') ? addBubbleSheet : null;
+  addBubbleSheet = function addBubbleSheet33() {
+    const typed = ((document.getElementById('new-inv') || {}).value || '').trim();
+    S._addInvName = typed;
+    if (prevAdd) prevAdd();
+    enhanceAddSheet33();
+  };
+}
+
+function enhanceEditSheet33(id) {
+  const p = S.tree && S.tree.pages[S.tree.page];
+  const n = p && p.nodes.find((x) => x.id === id);
+  if (!n) return;
+  const root = document.querySelector('#overlay .sheet');
+  if (!root) return;
+  // t966u: Appraise is NOT on the Edit item sheet (toolbar + Add inventory only).
+  root.querySelectorAll('#eb-appraise, [data-act="appraise"]').forEach((el) => el.remove());
+  const kindLab = [].slice.call(root.querySelectorAll('.lab')).find((el) => /This item is/i.test(el.textContent || ''));
+  if (kindLab) {
+    const seg = kindLab.nextElementSibling;
+    const slide = seg && seg.nextElementSibling;
+    kindLab.insertAdjacentHTML('beforebegin', listBtnHTML33(n));
+    kindLab.remove();
+    if (seg && seg.classList && seg.classList.contains('seg2')) seg.remove();
+    if (slide && slide.classList && slide.classList.contains('list-cash-slide')) slide.remove();
+  } else {
+    const marksold = root.querySelector('#eb-marksold');
+    if (marksold && !root.querySelector('[data-act="listitem"]')) marksold.insertAdjacentHTML('beforebegin', listBtnHTML33(n));
+  }
+  if (!root.querySelector('.photo-box')) {
+    const notes = root.querySelector('#eb-notes');
+    const host = (notes && (notes.closest('.field') || notes.parentElement)) || root.querySelector('#eb-marksold');
+    const box = photoBoxHTML33('eb-', n);
+    if (host) host.insertAdjacentHTML('afterend', box);
+    else root.insertAdjacentHTML('beforeend', box);
+  }
+  bindPhotoBox33('eb-', n);
+  bindCondition33('eb-', n);
+}
+
+function enhanceAddSheet33() {
+  const root = document.querySelector('#overlay .sheet');
+  if (!root) return;
+  const name = S._addInvName || '';
+  const title = root.querySelector('.sh-t');
+  if (title) title.textContent = name || 'New inventory';
+  const nameEl = root.querySelector('#ab-name');
+  if (nameEl) {
+    const em = root.querySelector('#ab-em');
+    if (em && nameEl.parentElement) nameEl.parentElement.remove();
+    else if (nameEl.closest('.field')) nameEl.closest('.field').remove();
+  }
+  if (!root.querySelector('#ab-name')) {
+    root.insertAdjacentHTML('beforeend', '<input type="hidden" id="ab-name" value="' + esc33(name) + '">');
+  } else {
+    root.querySelector('#ab-name').value = name;
+  }
+  if (!root.querySelector('.addinv-cancel')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'addinv-cancel';
+    btn.setAttribute('data-act', 'closeov');
+    btn.textContent = 'Cancel';
+    root.style.position = 'relative';
+    root.insertBefore(btn, root.firstChild);
+  }
+  if (!root.querySelector('#ab-page')) {
+    const pages = (S.tree && S.tree.pages) || [];
+    const cur = S.tree ? S.tree.page : 0;
+    const opts = pages.map((pg, i) => '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + esc33(pg.name || ('Page ' + (i + 1))) + '</option>').join('');
+    const titleEl = root.querySelector('.sh-t');
+    const sel = '<div class="lab mt8">Page</div><div class="field"><select id="ab-page">' + opts + '</select></div>';
+    if (titleEl) titleEl.insertAdjacentHTML('afterend', sel);
+  }
+  const holder = root._itemRec || { label: name, name: name, notes: '', condition: 'notset', photo: '' };
+  holder.label = name;
+  holder.name = name;
+  root._itemRec = holder;
+  if (!root.querySelector('.photo-box')) {
+    const notes = root.querySelector('#ab-notes');
+    const host = (notes && (notes.closest('.field') || notes.parentElement)) || root.querySelector('#ab-go');
+    const box = photoBoxHTML33('ab-', holder);
+    if (host) host.insertAdjacentHTML('afterend', box);
+    else root.insertAdjacentHTML('beforeend', box);
+    bindPhotoBox33('ab-', holder);
+  }
+  const kindLab = [].slice.call(root.querySelectorAll('.lab')).find((el) => /This item is/i.test(el.textContent || ''));
+  if (kindLab) {
+    const seg = kindLab.nextElementSibling;
+    const slide = seg && seg.nextElementSibling;
+    kindLab.remove();
+    if (seg && seg.classList && seg.classList.contains('seg2')) seg.remove();
+    if (slide && slide.classList && slide.classList.contains('list-cash-slide')) slide.remove();
+  }
+  bindCondition33('ab-', holder);
+  // t966u: Appraise lives on the Add inventory sheet (and the Tree toolbar), not Edit item.
+  if (!root.querySelector('#ab-appraise')) {
+    const lo = root.querySelector('#ab-lo');
+    const host = (lo && lo.parentElement && lo.parentElement.parentElement) || root.querySelector('#ab-go');
+    if (host) host.insertAdjacentHTML(lo ? 'afterend' : 'beforebegin', '<div class="mt8" id="ab-appraise-wrap">' + appraiseBtnHTML33('ab-') + '</div>');
+  }
+  const ap = root.querySelector('#ab-appraise');
+  if (ap && !ap._b33) {
+    ap._b33 = true;
+    ap.addEventListener('click', (e) => {
+      if (S.ui && S.ui.tipTap) return;
+      if (S.ui.appraise && S.ui.appraise.busy) {
+        if (typeof api === 'function') api('/api/appraise', { method: 'POST', body: { cancel: true } }).catch(() => {});
+        if (S.ui.appraise.cancel) S.ui.appraise.cancel();
+        S.ui.appraise.busy = false;
+        ap.classList.remove('busy', 'spin');
+        return;
+      }
+      holder.label = (document.getElementById('ab-name') || {}).value || holder.label;
+      holder.notes = (document.getElementById('ab-notes') || {}).value || '';
+      runAppraise33({ rec: holder, prefix: 'ab-' });
+    });
+  }
+  setTimeout(() => autoAppraiseIfNeeded33('ab-', holder), 400);
+  const go = root.querySelector('#ab-go');
+  if (go && !go._b33page) {
+    go._b33page = true;
+    go.addEventListener('click', () => {
+      const sel = document.getElementById('ab-page');
+      if (sel && S.tree) {
+        const i = Number(sel.value);
+        if (Number.isFinite(i)) S.tree.page = i;
+      }
+    }, true);
+  }
+}
+
+function enhancePop33() {
+  const n = (typeof TV !== 'undefined' && TV.pop) ? (typeof findTreeNode === 'function' ? findTreeNode(TV.pop) : null) : null;
+  const pop = document.querySelector('#tpop .speech, #tpop .tpop .speech, #tpop .tpop, #tpop');
+  if (!n || !pop) return;
+  const src = n.photo || (n.photos && n.photos[0] && (n.photos[0].src || n.photos[0]));
+  if (src && !pop.querySelector('.tpop-photo')) {
+    const img = document.createElement('img');
+    img.className = 'tpop-photo';
+    img.alt = '';
+    img.src = src;
+    const t = pop.querySelector('.t') || pop.firstChild;
+    if (t && t.insertAdjacentElement) t.insertAdjacentElement('afterend', img);
+    else pop.insertBefore(img, pop.firstChild);
+  }
+  const oldU = pop.querySelector('[data-act="unbundle"]');
+  const edit = pop.querySelector('[data-act="editbub"]');
+  if (n.bundleId) {
+    if (oldU && !oldU.classList.contains('icon-btn') && !oldU.closest('.row2')) oldU.remove();
+    if (!pop.querySelector('[data-act="bundlepeek"]')) {
+      const row = document.createElement('div');
+      row.className = 'row2';
+      row.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;';
+      row.innerHTML = '<button type="button" class="btn sm sec" data-act="bundlepeek" data-id="' + n.id + '" aria-label="See bundle">' + bundleIcon33() + '</button>' +
+        '<button type="button" class="btn sm sec" data-act="unbundle" data-id="' + n.id + '" aria-label="Unbundle">' + unbundleIcon33() + '</button>';
+      if (edit) edit.parentNode.insertBefore(row, edit);
+      else pop.appendChild(row);
+    }
+  } else if (oldU) {
+    oldU.remove();
+  }
+}
+
+function showBundleMini33(id) {
+  const n = typeof findTreeNode === 'function' ? findTreeNode(id) : null;
+  const pop = document.querySelector('#tpop .tpop, #tpop .speech');
+  if (!n || !n.bundleId || !pop) return;
+  const peers = [];
+  (S.tree.pages || []).forEach((pg) => {
+    (pg.nodes || []).forEach((x) => {
+      if (x.bundleId === n.bundleId && x.id !== n.id && x.st !== 'trade') peers.push(x);
+    });
+  });
+  let box = pop.querySelector('.bundle-mini');
+  if (box) box.remove();
+  box = document.createElement('div');
+  box.className = 'bundle-mini';
+  const names = peers.length ? peers.map((x) => '<div>' + esc33((x.emoji || '') + ' ' + (x.label || x.name || x.id)) + '</div>').join('') : '<div class="small muted">No other items in this bundle.</div>';
+  box.innerHTML = '<button type="button" class="bx" data-act="bundlepeek-close" aria-label="Close">\u2715</button><div class="lab">Other items in this bundle</div>' + names;
+  pop.appendChild(box);
+}
+
+function unbundleAndCollapse33(id) {
+  if (typeof unbundleItem === 'function') unbundleItem(id);
+  const counts = {};
+  (S.tree.pages || []).forEach((pg) => {
+    (pg.nodes || []).forEach((x) => {
+      if (x.bundleId && x.st !== 'trade') {
+        counts[x.bundleId] = counts[x.bundleId] || [];
+        counts[x.bundleId].push(x);
+      }
+    });
+  });
+  Object.keys(counts).forEach((bid) => {
+    if (counts[bid].length <= 1) {
+      const last = counts[bid][0];
+      if (last) { last.bundleId = null; last.mustSellTogether = false; }
+    }
+  });
+  if (typeof save === 'function') save();
+  if (typeof render === 'function') render();
+}
+
+function enhanceSettings33() {
+  const root = document.getElementById('view') || document.getElementById('page');
+  if (!root || S.tab !== 'settings') return;
+  root.querySelectorAll('.k, .lh span, .place-h, label, span, .lab').forEach((el) => {
+    if (el.textContent && el.textContent.trim() === 'Marketplaces') el.textContent = 'Connected platforms';
+    if (el.childElementCount === 0 && /Home base/.test(el.textContent || '')) el.textContent = el.textContent.replace(/Home base/g, 'Base');
+  });
+  const botsBox = document.getElementById('autonomy-settings');
+  if (botsBox) botsBox.remove();
+  root.querySelectorAll('[data-act="platagent"]').forEach((el) => el.remove());
+  root.querySelectorAll('.ps').forEach((el) => { if (/Handled by/.test(el.textContent || '')) el.remove(); });
+  root.querySelectorAll('.mpg-wrap, .mpg-mini, [data-vehf="mpg"]').forEach((el) => {
+    const w = el.closest('.mpg-wrap') || el;
+    w.remove();
+  });
+  root.querySelectorAll('label, button, .chip').forEach((el) => {
+    if ((el.textContent || '').trim() === 'Address') el.remove();
+  });
+  // Settings only: drop the address field; title is Radius (setup keeps "Where are you flipping from?").
+  if (!root.closest || !root.closest('.wiz')) {
+    const originH = root.querySelector('#sec-origin .place-h, .place-sec .place-h');
+    if (originH && /Where are you flipping from/.test(originH.textContent || '')) originH.textContent = 'Radius';
+    const addrWrap = root.querySelector('#origin-addr-wrap, [data-origin="addr"]');
+    if (addrWrap) {
+      const wrap = addrWrap.id === 'origin-addr-wrap' ? addrWrap : addrWrap.closest('#origin-addr-wrap, .field') || addrWrap;
+      wrap.style.display = 'none';
+    }
+    const seg = root.querySelector('#sec-origin .seg2, .place-sec .seg2');
+    if (seg && /ZIP/.test(seg.textContent || '')) seg.style.display = 'none';
+    const zipWrap = root.querySelector('#origin-zip-wrap');
+    if (zipWrap) zipWrap.style.display = '';
+  }
+  root.querySelectorAll('button').forEach((btn) => {
+    const t = (btn.textContent || '').trim();
+    if (/^Add (location|vehicle|niche|wishlist|block|vehicle\/transport)/i.test(t) || t === 'Add location' || t === 'Add vehicle/transport' || t === 'Add block' || t === 'Add') {
+      btn.className = 'plus-btn';
+      btn.textContent = '+';
+      btn.setAttribute('aria-label', t || 'Add');
+    }
+  });
+  const markets = document.getElementById('markets');
+  if (markets && !document.getElementById('automation-level')) {
+    const cur = S.settings.automationLevel || 'Search';
+    const idx = Math.max(0, AUTO_STOPS_33.indexOf(cur));
+    const learn = !!S.settings.learnTextingStyle;
+    const block = document.createElement('div');
+    block.id = 'automation-level';
+    block.innerHTML = '<div class="lab mt12">Automation level</div>' +
+      '<input type="range" class="rng auto-level" id="auto-level" min="0" max="2" step="1" value="' + idx + '" style="--p:' + (idx * 50) + '%">' +
+      '<div class="auto-stops">' + AUTO_STOPS_33.map((s, i) => '<span class="' + (i === idx ? 'hi' : '') + '">' + s + '</span>').join('') + '</div>' +
+      '<label class="learn-style-row"><span>Learn my texting style</span>' +
+      '<input type="checkbox" id="learn-style" data-act="learnstyle" ' + (learn ? 'checked' : '') + '></label>';
+    markets.appendChild(block);
+    const sl = block.querySelector('#auto-level');
+    sl.addEventListener('input', () => {
+      const i = Number(sl.value) || 0;
+      S.settings.automationLevel = AUTO_STOPS_33[i];
+      sl.style.setProperty('--p', (i * 50) + '%');
+      [].forEach.call(block.querySelectorAll('.auto-stops span'), (s, j) => s.classList.toggle('hi', j === i));
+      if (typeof markSetting === 'function') markSetting('automationLevel');
+      if (typeof api === 'function') api('/api/automation', { method: 'POST', body: { level: AUTO_STOPS_33[i], learnTextingStyle: !!S.settings.learnTextingStyle } }).catch(() => {});
+      if (typeof save === 'function') save();
+    });
+    const ls = block.querySelector('#learn-style');
+    ls.addEventListener('change', () => {
+      S.settings.learnTextingStyle = !!ls.checked;
+      if (typeof markSetting === 'function') markSetting('learnTextingStyle');
+      if (typeof api === 'function') api('/api/automation', { method: 'POST', body: { learnTextingStyle: !!ls.checked } }).catch(() => {});
+      if (typeof save === 'function') save();
+    });
+  }
+  enhanceCap33(root);
+}
+
+function enhanceCap33(root) {
+  if (document.getElementById('cap-row-33')) return;
+  const settings = S.settings || {};
+  const labels = [].slice.call(root.querySelectorAll('.lab, .k, .lh span, label'));
+  const capLab = labels.find((el) => /cap budget per item|cap buying power|max spend per offer/i.test(el.textContent || ''));
+  const mode = settings.itemCapMode === 'pct' ? 'pct' : 'usd';
+  const usd = settings.itemCapUsd || '';
+  const pct = settings.itemCapPct != null ? settings.itemCapPct : 25;
+  const html = '<div id="cap-row-33"><div class="lab mt12">Cap buying power per item</div>' +
+    '<div class="seg2"><button type="button" class="' + (mode === 'usd' ? 'on' : '') + '" data-act="capmode" data-v="usd">$</button>' +
+    '<button type="button" class="' + (mode === 'pct' ? 'on' : '') + '" data-act="capmode" data-v="pct">%</button></div>' +
+    '<div id="cap-usd-row" class="plus-row mt8" style="' + (mode === 'usd' ? '' : 'display:none') + '" data-cap="usd">' +
+    '<div class="field"><span class="pre">$</span><input id="cap-usd" inputmode="decimal" value="' + usd + '"></div>' +
+    '<button type="button" class="check-white" data-act="capcheck" aria-label="Save cap">\u2713</button></div>' +
+    '<div id="cap-pct-row" class="mt8" style="' + (mode === 'pct' ? '' : 'display:none') + '" data-cap="pct">' +
+    '<input type="range" class="rng" id="cap-pct" min="1" max="100" step="1" value="' + pct + '" style="--p:' + pct + '%">' +
+    '<div class="small muted"><span id="cap-pct-lab">' + pct + '%</span></div></div></div>';
+  if (capLab) {
+    capLab.insertAdjacentHTML('beforebegin', html);
+    labels.filter((el) => /cap budget per item|cap buying power|max spend per offer/i.test(el.textContent || '')).forEach((el) => { el.style.display = 'none'; });
+  } else {
+    const params = [].slice.call(root.querySelectorAll('.sblock, .lab')).find((el) => /Keywords to exclude|Wishlist/i.test(el.textContent || ''));
+    if (params) params.insertAdjacentHTML('afterend', html);
+    else root.insertAdjacentHTML('beforeend', html);
+  }
+  const pctEl = document.getElementById('cap-pct');
+  const pctLab = document.getElementById('cap-pct-lab');
+  if (pctEl) pctEl.addEventListener('input', () => {
+    S.settings.itemCapOn = true;
+    S.settings.itemCapMode = 'pct';
+    S.settings.itemCapPct = Number(pctEl.value);
+    if (pctLab) pctLab.textContent = S.settings.itemCapPct + '%';
+    pctEl.style.setProperty('--p', S.settings.itemCapPct + '%');
+    if (typeof markSetting === 'function') { markSetting('itemCapPct'); markSetting('itemCapMode'); }
+    if (typeof save === 'function') save();
+  });
+}
+
+function patchWizard33() {
+  if (typeof bindWiz !== 'function' || bindWiz._b33) return;
+  const prev = bindWiz;
+  bindWiz = function bindWiz33() {
+    prev.apply(this, arguments);
+    const skip = document.querySelector('.wiz [data-wz="skip"]');
+    if (skip && !skip._b33) {
+      skip._b33 = true;
+      skip.addEventListener('click', (e) => {
+        const last = (typeof WIZ !== 'undefined') ? WIZ.length - 1 : 0;
+        const i = S.wizStep || 0;
+        if (i < last) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          S.wizStep = last;
+          if (typeof WIZ_UI !== 'undefined') WIZ_UI.scroll = 0;
+          if (typeof renderWiz === 'function') renderWiz();
+          else if (typeof render === 'function') render();
+        }
+      }, true);
+    }
+    const root = document.querySelector('.wiz');
+    if (!root) return;
+    root.querySelectorAll('p, .speech, .s2, .wiz-bubble, .cnote').forEach((el) => {
+      if (/Niches are the kinds of things/.test(el.textContent || '')) {
+        el.textContent = 'Niches are the kinds of things you like to flip. Pick a few or skip, I\'ll still show you deals. Add niches anytime in Settings later.';
+      }
+      if (/You can even add things you still use/.test(el.textContent || '') || /lock them so they only trade/.test(el.textContent || '')) {
+        el.textContent = 'You can even add things you still use and lock them so they only trade for items with the same functionality.';
+      }
+      if (/so you can work more than one deal/.test(el.textContent || '')) {
+        const t = el.textContent;
+        const cut = t.split('so you can work more than one deal.');
+        el.textContent = (cut[0] + 'so you can work more than one deal. You can enter $0, or skip this step and toggle Free mode, and I\'ll look for free stuff worth picking up.');
+      }
+      if (/your home base/i.test(el.textContent || '')) {
+        el.textContent = el.textContent.replace(/your home base/ig, 'your (home) base').replace(/Home base/g, 'Base');
+      }
+    });
+    root.querySelectorAll('button, label, .lab, span').forEach((el) => {
+      if ((el.textContent || '').trim() === 'Home base') el.textContent = 'Base';
+      const t = (el.textContent || '').trim();
+      if (t === 'Address') el.remove();
+      if (t === 'Add location' || t === 'Add vehicle/transport' || t === 'Add an item' || t === 'Add' || (/^Add /.test(t) && el.classList.contains('btn'))) {
+        if (!el.classList.contains('plus-btn')) {
+          el.className = (el.className + ' plus-btn').trim();
+          el.textContent = '+';
+        }
+      }
+    });
+  };
+  bindWiz._b33 = true;
+}
+
+function stripSample33(root) {
+  root = root || document;
+  root.querySelectorAll('button, a').forEach((el) => {
+    const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    const act = el.getAttribute('data-act') || el.getAttribute('data-lk') || '';
+    if (/sample/i.test(t) || /^(sample|samplefinal|deckdemo|exitdeckdemo)$/.test(act)) el.remove();
+  });
+}
+
+function relabelMeBird33(root) {
+  (root || document).querySelectorAll('.who button[data-v="bot"], button[data-act="who"][data-v="bot"], button[data-tact="mode"][data-v="bot"]').forEach((el) => {
+    if (el.textContent.trim() === 'Bot' || el.textContent.trim() === 'Bots') el.textContent = 'Bird';
+  });
+}
+
+const KW_SYN_33 = {
+  'baby clothes': ['onesie', 'onesies', 'binky', 'pacifier', 'stroller', 'diaper', 'bib', 'infant', 'newborn', 'baby'],
+  baby: ['infant', 'newborn', 'onesie', 'stroller', 'binky', 'diaper']
+};
+function kwMatch33(q, text) {
+  q = (q || '').trim().toLowerCase();
+  const blob = (text || '').toLowerCase();
+  if (!q) return true;
+  if (blob.indexOf(q) >= 0) return true;
+  const extras = [];
+  Object.keys(KW_SYN_33).forEach((k) => {
+    if (q.indexOf(k) >= 0 || KW_SYN_33[k].some((s) => q.split(/\s+/).indexOf(s) >= 0)) extras.push(k, ...KW_SYN_33[k]);
+  });
+  if (extras.some((s) => blob.indexOf(s) >= 0)) return true;
+  const toks = q.split(/[^a-z0-9]+/).filter((t) => t.length > 2);
+  return toks.length && toks.every((t) => blob.indexOf(t) >= 0);
+}
+function paintMapFilter33() {
+  if (!(S.mapSearch && S.mapSearch.submitted && (S.garageMode || S.mapSearch.open))) return;
+  const host = document.getElementById('sale-map') || document.querySelector('.ms-map') || document.getElementById('view');
+  if (!host || document.getElementById('ms-kw')) return;
+  const bar = document.createElement('div');
+  bar.className = 'map-kw';
+  bar.innerHTML = '<div class="field"><input id="ms-kw" class="map-kw-input" placeholder="Filter listings" autocomplete="off"></div>' +
+    '<button type="button" class="plus-btn" data-act="mfilter" aria-label="Filter">\u2315</button>';
+  if (host.parentElement) host.parentElement.insertBefore(bar, host);
+}
+function applyMapFilter33() {
+  const q = ((document.getElementById('ms-kw') || {}).value || '').trim();
+  const pins = document.querySelectorAll('.pin, [data-act="salepin"]');
+  const sales = (S.mapSearch && S.mapSearch.results) || S.garageSales || [];
+  pins.forEach((pin) => {
+    const text = pin.getAttribute('data-q') || pin.getAttribute('title') || pin.getAttribute('aria-label') || pin.textContent || '';
+    let blob = text;
+    const id = pin.getAttribute('data-id');
+    const rec = sales.find && sales.find((s) => String(s.id) === String(id));
+    if (rec) blob += ' ' + [rec.title, rec.name, rec.summary, rec.description, rec.text].filter(Boolean).join(' ');
+    pin.style.display = kwMatch33(q, blob) ? '' : 'none';
+  });
+}
+
+function sweepCopy33(root) {
+  (root || document).querySelectorAll('label, .lab, .k, .sh, .s2, p, button, span, .place-h').forEach((el) => {
+    if (el.closest && el.closest('script, style, input, textarea')) return;
+    if (el.childElementCount > 2) return;
+    const t = el.innerHTML;
+    if (!t) return;
+    const next = t
+      .replace(/Flippy Bird/g, 'Clippy Bird')
+      .replace(/Home base/g, 'Base')
+      .replace(/home base/g, 'base')
+      .replace(/\bbubbles\b/g, 'inventory icons')
+      .replace(/\bbubble\b/g, 'inventory icon')
+      .replace(/your budget/g, 'your buying power')
+      .replace(/flip budget/g, 'buying power')
+      .replace(/\bBots active\b/g, 'Active')
+      .replace(/\bBots inactive\b/g, 'Inactive');
+    if (next !== t && el.childElementCount <= 1) el.innerHTML = next;
+  });
+}
+
+function handleAct33(act, el) {
+  if (act === 'treemove') { startMove33(); return true; }
+  if (act === 'treemovecancel') { cancelMove33(); return true; }
+  if (act === 'treemoveok') { S.ui.treeMove = false; S._moveSnap = null; if (typeof render === 'function') render(); return true; }
+  if (act === 'groupitems') { startBundle33(); return true; }
+  if (act === 'treeappraise') {
+    if (S.ui.appraise && S.ui.appraise.busy) {
+      if (S.ui.appraise.cancel) S.ui.appraise.cancel();
+      if (typeof api === 'function') api('/api/appraise', { method: 'POST', body: { cancel: true } }).catch(() => {});
+      S.ui.appraise.busy = false;
+      S.ui.appraise.pick = false;
+      if (typeof render === 'function') render();
+      return true;
+    }
+    if (S.ui.appraise && S.ui.appraise.pick) {
+      S.ui.appraise.pick = false;
+      if (typeof render === 'function') render();
+      return true;
+    }
+    if (S.ui.treeMove) cancelMove33();
+    S.ui.bundling = S.ui.grouping = false;
+    S.ui.appraise = { busy: false, pick: true, itemId: null };
+    if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'addbub') {
+    const inp = document.getElementById('new-inv');
+    S._addInvName = (inp && inp.value || '').trim();
+    if (typeof addBubbleSheet === 'function') addBubbleSheet();
+    return true;
+  }
+  if (act === 'addpage') {
+    const inp = document.getElementById('new-page');
+    const name = (inp && inp.value || '').trim() || 'New page';
+    if (typeof addTreePage === 'function') addTreePage();
+    const p = S.tree && S.tree.pages[S.tree.pages.length - 1];
+    if (p && name) p.name = name;
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'listitem') {
+    const id = el && el.getAttribute('data-id');
+    const n = (typeof findTreeNode === 'function' && id) ? findTreeNode(id) : null;
+    openListSheet33(n || { id: id });
+    return true;
+  }
+  if (act === 'listtrade' || act === 'listcash' || act === 'listhybrid') {
+    S._listDraft = S._listDraft || {};
+    S._listDraft.intent = act.replace('list', '');
+    document.querySelectorAll('.list-intents button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-act') === act));
+    paintListSuggest33();
+    return true;
+  }
+  if (act === 'listplat') {
+    const v = el && el.getAttribute('data-v');
+    S._listDraft = S._listDraft || { platforms: [] };
+    S._listDraft.platforms = S._listDraft.platforms || [];
+    const i = S._listDraft.platforms.indexOf(v);
+    if (i >= 0) S._listDraft.platforms.splice(i, 1);
+    else S._listDraft.platforms.push(v);
+    if (el) el.classList.toggle('on', i < 0);
+    return true;
+  }
+  if (act === 'listtarget') {
+    const v = el && el.getAttribute('data-v');
+    S._listDraft = S._listDraft || { targets: [] };
+    S._listDraft.targets = S._listDraft.targets || [];
+    const i = S._listDraft.targets.indexOf(v);
+    if (i >= 0) S._listDraft.targets.splice(i, 1); else S._listDraft.targets.push(v);
+    if (el) el.classList.toggle('on', i < 0);
+    return true;
+  }
+  if (act === 'listconfirm') { confirmList33(); return true; }
+  if (act === 'bundlepeek') { showBundleMini33(el && el.getAttribute('data-id')); return true; }
+  if (act === 'bundlepeek-close') { const m = document.querySelector('.bundle-mini'); if (m) m.remove(); return true; }
+  if (act === 'unbundle') { unbundleAndCollapse33(el && el.getAttribute('data-id')); return true; }
+  if (act === 'appraise-revert') {
+    const prefix = (el && el.getAttribute('data-prefix')) || 'ab-';
+    const rec = (document.querySelector('#overlay .sheet') && document.querySelector('#overlay .sheet')._itemRec) || {};
+    revertAppraise33(prefix, rec);
+    return true;
+  }
+  if (act === 'appraise-keep') {
+    const bar = el && el.closest('.appr-confirm');
+    if (bar) bar.remove();
+    if (typeof save === 'function') save();
+    return true;
+  }
+  if (act === 'capmode') {
+    const v = el && el.getAttribute('data-v');
+    S.settings.itemCapMode = v;
+    S.settings.itemCapOn = true;
+    const usd = document.getElementById('cap-usd-row');
+    const pct = document.getElementById('cap-pct-row');
+    if (usd) usd.style.display = v === 'usd' ? '' : 'none';
+    if (pct) pct.style.display = v === 'pct' ? '' : 'none';
+    document.querySelectorAll('[data-act="capmode"]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-v') === v));
+    if (typeof markSetting === 'function') markSetting('itemCapMode');
+    if (typeof save === 'function') save();
+    return true;
+  }
+  if (act === 'capcheck') {
+    const inp = document.getElementById('cap-usd');
+    S.settings.itemCapOn = true;
+    S.settings.itemCapMode = 'usd';
+    S.settings.itemCapUsd = Number(inp && inp.value) || 0;
+    if (typeof markSetting === 'function') markSetting('itemCapUsd');
+    if (typeof save === 'function') save();
+    return true;
+  }
+  if (act === 'mfilter') { applyMapFilter33(); return true; }
+  if (act === 'sample' || act === 'samplefinal' || act === 'deckdemo' || act === 'exitdeckdemo' || (el && el.getAttribute('data-lk') === 'sample')) {
+    return true;
+  }
+  if (act === 'who' || act === 'mode') {
+    const v = el && el.getAttribute('data-v');
+    const mode = (v === 'bot' || v === 'bird') ? 'bird' : 'me';
+    const id = (el && el.getAttribute('data-id')) || S.thread || S.openThread;
+    if (id && typeof api === 'function') api('/api/chat-mode', { method: 'POST', body: { threadId: id, mode: mode } }).catch(() => {});
+    return false;
+  }
+  if (act === 'marksold') {
+    const id = el && (el.getAttribute('data-id') || (S.ui && S.ui.appraise && S.ui.appraise.itemId));
+    // existing mark-sold sheet still opens; takedown runs on profile save + after apply
+    return false;
+  }
+  return false;
+}
+
+function hookMoveExtras33() {
+  const tw = document.getElementById('tw');
+  if (!tw || tw._b33move) return;
+  tw._b33move = true;
+  tw.addEventListener('pointerdown', (e) => {
+    if (S.ui && S.ui.treeMove) {
+      const pill = e.target.closest && e.target.closest('.vein-pill');
+      if (pill) tw._pillDrag = { el: pill, x: e.clientX, y: e.clientY, left: pill.offsetLeft, top: pill.offsetTop };
+    }
+    if (S.ui && S.ui.appraise && S.ui.appraise.pick) {
+      const nd = e.target.closest && e.target.closest('.tpage.cur .node');
+      if (nd) {
+        const id = nd.getAttribute('data-node');
+        const n = typeof findTreeNode === 'function' ? findTreeNode(id) : null;
+        if (n) {
+          e.stopPropagation();
+          S.ui.appraise.pick = false;
+          S.ui.appraise.busy = true;
+          S.ui.appraise.itemId = id;
+          if (typeof render === 'function') render();
+          // Toolbar pick: open Add/edit values via a temporary add-like appraise using live item fields.
+          // t966u: do not open Appraise on the Edit sheet. Run against the item through the API, then open edit only to show confirmed values if needed.
+          runToolbarAppraise33(n);
+        }
+      }
+    }
+  }, true);
+  tw.addEventListener('pointermove', (e) => {
+    if (tw._pillDrag && S.ui.treeMove) {
+      const d = tw._pillDrag;
+      d.el.style.left = (d.left + (e.clientX - d.x)) + 'px';
+      d.el.style.top = (d.top + (e.clientY - d.y)) + 'px';
+    }
+  }, true);
+  tw.addEventListener('pointerup', (e) => {
+    tw._pillDrag = null;
+    if (!(S.ui && S.ui.treeMove) || !TV || !TV.geo) return;
+    const nd = document.querySelector('.tpage.cur .node.drag');
+    if (!nd) return;
+    const twr = tw.getBoundingClientRect();
+    const edge = 36;
+    let dest = null;
+    if (e.clientX - twr.left < edge) dest = (S.tree.page || 0) - 1;
+    if (twr.right - e.clientX < edge) dest = (S.tree.page || 0) + 1;
+    if (dest == null || dest < 0 || dest >= S.tree.pages.length) return;
+    const id = nd.getAttribute('data-node');
+    const srcP = S.tree.pages[S.tree.page];
+    const dstP = S.tree.pages[dest];
+    const n = srcP.nodes.find((x) => x.id === id);
+    if (!n) return;
+    srcP.nodes = srcP.nodes.filter((x) => x.id !== id);
+    srcP.edges = (srcP.edges || []).filter((ed) => ed[0] !== id && ed[1] !== id);
+    dstP.nodes.push(n);
+    n.x = dest > S.tree.page ? 60 : (typeof WW !== 'undefined' ? WW - 60 : 300);
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+  }, true);
+}
+
+async function runToolbarAppraise33(n) {
+  S.ui.appraise = S.ui.appraise || {};
+  S.ui.appraise.itemId = n && n.id;
+  const ready = nameHasDetail33(n.label || n.name, n.notes) && n.condition && n.condition !== 'notset';
+  if (!ready) {
+    showClippy33(APPRAISE_NEED_33);
+    S.ui.appraise.busy = false;
+    S.ui.appraise.pick = false;
+    if (typeof render === 'function') render();
+    return;
+  }
+  n._appraiseSnap = { value: n.value && n.value.slice ? n.value.slice() : n.value, niche: n.niche };
+  try {
+    const res = await api('/api/appraise', { method: 'POST', body: { itemId: n.id, name: n.label || n.name, notes: n.notes, condition: n.condition, conditionNotes: n.conditionNotes, niche: n.niche, value: n.value } });
+    if (res && res.ok === false && res.error === 'need_more') {
+      showClippy33(res.message || APPRAISE_NEED_33);
+      return;
+    }
+    const filled = (res && res.filled) || {};
+    if (filled.valueRange) n._pendingValue = filled.valueRange;
+    if (filled.niche) n._pendingNiche = filled.niche;
+    n._appraiseFilled = filled;
+    showToolbarAppraiseConfirm33(n);
+  } catch (e) {
+    if (typeof toast === 'function') toast('Could not appraise right now');
+  } finally {
+    S.ui.appraise.busy = false;
+    if (typeof render === 'function') render();
+    showToolbarAppraiseConfirm33(n);
+  }
+}
+
+function showToolbarAppraiseConfirm33(n) {
+  if (!n || !n._appraiseFilled) return;
+  const tools = document.querySelector('.tree-tools-right');
+  if (!tools || document.getElementById('tree-appr-confirm')) return;
+  const bar = document.createElement('span');
+  bar.id = 'tree-appr-confirm';
+  bar.className = 'appr-confirm';
+  bar.innerHTML = '<button type="button" class="x-black" data-act="tree-appr-revert" aria-label="Revert">\u2715</button>' +
+    '<button type="button" class="check-white" data-act="tree-appr-keep" aria-label="Confirm">\u2713</button>';
+  tools.appendChild(bar);
+}
+
+function handleToolbarAppraiseConfirm33(keep) {
+  const bar = document.getElementById('tree-appr-confirm');
+  if (bar) bar.remove();
+  const n = (typeof findTreeNode === 'function' && S.ui.appraise && S.ui.appraise.itemId) ? findTreeNode(S.ui.appraise.itemId) : null;
+  // Also scan for pending fill
+  const nodes = [];
+  (S.tree && S.tree.pages || []).forEach((pg) => (pg.nodes || []).forEach((x) => { if (x._appraiseFilled) nodes.push(x); }));
+  nodes.forEach((x) => {
+    if (keep) {
+      if (x._pendingValue) x.value = x._pendingValue;
+      if (x._pendingNiche) x.niche = x._pendingNiche;
+    }
+    delete x._pendingValue;
+    delete x._pendingNiche;
+    delete x._appraiseFilled;
+    delete x._appraiseSnap;
+  });
+  if (typeof save === 'function') save();
+  if (typeof render === 'function') render();
+}
+
+(function install33() {
+  ensureUi33();
+  patchYLimits33();
+  patchItemSheets33();
+  patchWizard33();
+
+  if (typeof headerHTML === 'function') headerHTML = headerHTML33;
+  if (typeof tabbarHTML === 'function') tabbarHTML = tabbarHTML33;
+  if (typeof treeToolbarHTML32 === 'function') treeToolbarHTML32 = treeToolbarHTML33;
+
+  if (typeof bindFlippyExplains32 === 'function') bindFlippyExplains32 = function () {};
+  bindTipTap33();
+
+  const _handle = (typeof handleAct === 'function') ? handleAct : null;
+  handleAct = function handleActB33(act, el) {
+    if (act === 'tree-appr-revert') { handleToolbarAppraiseConfirm33(false); return; }
+    if (act === 'tree-appr-keep') { handleToolbarAppraiseConfirm33(true); return; }
+    if (handleAct33(act, el) === true) return;
+    if (_handle) return _handle(act, el);
+  };
+
+  const _refresh = (typeof refreshChrome === 'function') ? refreshChrome : null;
+  if (_refresh && !_refresh._b33) {
+    refreshChrome = function refreshChrome33() {
+      const out = _refresh.apply(this, arguments);
+      bindHeader33();
+      return out;
+    };
+    refreshChrome._b33 = true;
+  }
+
+  const _drawPop = (typeof drawPop === 'function') ? drawPop : null;
+  if (_drawPop && !_drawPop._b33) {
+    drawPop = function drawPop33() {
+      const out = _drawPop.apply(this, arguments);
+      enhancePop33();
+      return out;
+    };
+    drawPop._b33 = true;
+  }
+
+  const _render = (typeof render === 'function') ? render : null;
+  if (_render && !_render._b33) {
+    render = function render33() {
+      const wasSetup = !!S.setupDone;
+      const out = _render.apply(this, arguments);
+      bindHeader33();
+      if (S.tab === 'tree') {
+        document.querySelectorAll('.tree-scroll').forEach((el) => el.remove());
+        hookMoveExtras33();
+        enhancePop33();
+        showToolbarAppraiseConfirm33((S.ui.appraise && S.ui.appraise.itemId && typeof findTreeNode === 'function') ? findTreeNode(S.ui.appraise.itemId) : null);
+      }
+      if (S.tab === 'settings') enhanceSettings33();
+      relabelMeBird33(document);
+      stripSample33(document);
+      sweepCopy33(document.getElementById('view'));
+      paintMapFilter33();
+      const kw = document.getElementById('ms-kw');
+      if (kw && !kw._b33) { kw._b33 = true; kw.addEventListener('input', applyMapFilter33); }
+      const zip = document.getElementById('ms-zip');
+      if (zip && S.mapSearch && !S.mapSearch.submitted) {
+        if (!zip._userTyped) { /* do not prefill */ }
+      }
+      if (S.ui && S.ui.tipTap) {
+        const app = document.getElementById('app');
+        if (app) app.classList.add('tip-tap');
+      }
+      if (!wasSetup && S.setupDone && !S.ui._introShown) {
+        S.ui._introShown = true;
+        setTipTap33(true, SETUP_INTRO_33);
+      }
+      return out;
+    };
+    render._b33 = true;
+  }
+
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('sample')) {
+      u.searchParams.delete('sample');
+      history.replaceState({}, '', u.toString());
+    }
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
