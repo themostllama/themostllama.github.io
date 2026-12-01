@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 31 -->
+<!-- playtest build 32 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -923,6 +923,137 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .new-batch-outline { position: absolute; inset: 10px; border: 2px dashed color-mix(in srgb, var(--muted) 55%, transparent); border-radius: 22px; pointer-events: none; }
 .new-batch-inner { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .new-batch-inner .btn { position: relative; z-index: 2; min-width: 160px; }
+
+/* ========== Build 32 ========== */
+/* 3D rounded raised buttons; press in, pop out. Exceptions: white expand + white X. */
+#app button, #app .btn, #app .pillb, #app .tab, #app .chip, #app .zoom button,
+#app .pdot, #app .ptitle-btn, #app .day-block button.tm, #app .who button,
+#app input[type="button"], #app input[type="submit"] {
+  box-shadow: 0 3px 0 color-mix(in srgb, currentColor 18%, #000 12%), 0 4px 8px rgba(0,0,0,.14);
+  transform: translateY(0);
+  transition: transform .1s ease, box-shadow .1s ease, background .12s, color .12s;
+  border-radius: 12px;
+}
+#app .tab, #app .pillb, #app .btn.sm, #app .chip, #app .who button { border-radius: 100px; }
+#app button:active:not(:disabled), #app .btn:active:not(:disabled), #app .pillb:active,
+#app .tab:active, #app .chip:active, #app .zoom button:active, #app .ptitle-btn:active,
+#app .who button:active, #app input[type="button"]:active, #app input[type="submit"]:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 color-mix(in srgb, currentColor 18%, #000 12%), 0 1px 3px rgba(0,0,0,.12);
+}
+#app button.plain-white, #app .plain-white,
+#app button.photo-expand, #app button.photo-x, #app .photo-expand, #app .photo-x {
+  box-shadow: none !important;
+  transform: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.45));
+}
+
+/* Map search + map chrome */
+.map-search { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 10px 16px 12px; }
+.map-search .ms-label { font-size: 16px; font-weight: 750; margin: 4px 0 10px; }
+.map-search .ms-zip { display: flex; gap: 8px; align-items: center; }
+.map-search .ms-zip .field { flex: 1; }
+.map-search .ms-geo { margin-top: 10px; }
+.map-search .ms-radius { margin-top: 14px; }
+.map-search .ms-radius .stops { display: flex; justify-content: space-between; font-size: 11px; font-weight: 650; color: var(--muted); margin-top: 4px; }
+.map-search .ms-go { margin-top: 16px; }
+.sale-map { height: auto; }
+.sale-stage { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.sale-stage .sale-map { flex: 1; min-height: 180px; }
+.map-zoom { position: absolute; right: 10px; top: 10px; z-index: 4; display: flex; flex-direction: column; gap: 8px; }
+.map-zoom button { width: 38px; height: 38px; border-radius: 12px; background: var(--card); font-size: 22px; font-weight: 700; }
+
+/* POI pop-up: current width, height = square photo (half width minus padding) */
+.sale-pop { padding: 10px; display: block; overflow: hidden; }
+.sale-pop.poi {
+  display: flex; flex-direction: row; gap: 8px; align-items: stretch;
+  padding: 10px;
+}
+.sale-pop.poi .poi-left, .sale-pop.poi .poi-right {
+  flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+}
+.sale-pop.poi .poi-facts { font-size: 12px; line-height: 1.35; color: var(--text); flex: 0 0 auto; }
+.sale-pop.poi .poi-facts .f { margin: 0 0 3px; }
+.sale-pop.poi .poi-facts .k { color: var(--muted); font-weight: 600; }
+.sale-pop.poi .poi-sum {
+  margin-top: 6px; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  font-size: 12.5px; line-height: 1.4; font-weight: 540;
+}
+.sale-pop.poi .poi-photo {
+  position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden;
+  background: #e8e8e8; flex: 0 0 auto;
+}
+.sale-pop.poi .poi-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sale-pop.poi .poi-photo .photo-expand {
+  position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; z-index: 2; color: #fff;
+}
+.sale-pop.poi .poi-acts { display: flex; gap: 8px; margin-top: 6px; flex: 0 0 auto; background: var(--card); padding-top: 4px; }
+.sale-pop.poi .btn-listing {
+  flex: 1; background: #fff; color: #111; border: 1px solid var(--line2);
+}
+.sale-pop.poi .btn-nav { flex: 1; }
+.nav-pick { padding: 6px 0 2px; }
+.nav-pick .btn { margin-top: 8px; }
+
+.photo-fs {
+  position: fixed; inset: 0; z-index: 9999; background: #000;
+  display: flex; align-items: center; justify-content: center;
+}
+.photo-fs img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.photo-fs .photo-x {
+  position: absolute; top: 10px; left: 10px; width: 28px; height: 28px; z-index: 2; color: #fff;
+}
+
+/* Tree toolbar column, page name banner, left scroll */
+.tree-tools { left: auto; right: auto; }
+.tree-tools-left { position: absolute; left: 12px; top: 6px; z-index: 6; display: flex; gap: 7px; }
+.tree-tools-right, .zoom.tree-tools-right {
+  position: absolute; right: 10px; top: 6px; z-index: 6;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+}
+.tree-tools-right button {
+  width: 38px; height: 38px; border-radius: 12px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card); border: 1px solid var(--line2);
+  font-size: 15px; font-weight: 780;
+}
+.tree-tools-right button.on { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
+.tree-tools-right button svg { width: 20px; height: 20px; display: block; }
+.tree-wrap { padding-bottom: 0; }
+.tree-view-clip { position: absolute; left: 0; right: 0; top: 0; bottom: 52px; overflow: hidden; }
+.ptitle.page-banner {
+  position: absolute; left: 10px; right: 10px; bottom: 4px; z-index: 8;
+  text-align: center; pointer-events: auto;
+}
+.ptitle.page-banner .ptitle-btn {
+  display: inline-block; background: var(--card); border: 1px solid var(--line2);
+  border-radius: 100px; padding: 8px 16px; font-size: 13px; font-weight: 720; color: var(--text);
+}
+.pdots { bottom: 56px; }
+.tree-scroll {
+  position: absolute; left: 6px; top: 56px; bottom: 60px; width: 10px; z-index: 7;
+  background: color-mix(in srgb, var(--line) 70%, transparent); border-radius: 8px;
+  display: none;
+}
+.tree-scroll.on { display: block; }
+.tree-scroll .thumb {
+  position: absolute; left: 1px; right: 1px; border-radius: 6px; background: var(--text); opacity: .35;
+  min-height: 28px;
+}
+
+/* Flippy long-press explanation */
+#flippy-explain {
+  position: absolute; left: 12px; right: 12px; bottom: 84px; z-index: 90;
+  pointer-events: auto;
+}
+#flippy-explain .cnote { align-items: flex-start; }
+#flippy-explain .speech { box-shadow: var(--shadow); }
+
+.tree-wrap .pdots { display: none !important; }
 </style>
 </head>
 <body>
@@ -2861,7 +2992,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '31';
+const BUILD = '32';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -14818,6 +14949,841 @@ function installB31() {
 if (typeof requestAnimationFrame === 'function') requestAnimationFrame(installB31);
 setTimeout(installB31, 0);
 document.addEventListener('click', installB31, true);
+</script>
+<script>'use strict';
+/* Build 32: map search + POI, Flippy long-press explains, Tree toolbar,
+   no auto tour, autonomy levels in the API. Bots are not switched on here. */
+
+const RADIUS_STOPS_32 = [5, 10, 15, 20];
+const DEFAULT_RADIUS_32 = 10;
+const TREE_SEED_MAX_Y_32 = 510; /* seeds stay above the floating page-name banner */
+
+function clampRadius32(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return DEFAULT_RADIUS_32;
+  let best = DEFAULT_RADIUS_32, d = Infinity;
+  RADIUS_STOPS_32.forEach((s) => { const x = Math.abs(s - n); if (x < d) { d = x; best = s; } });
+  return best;
+}
+
+function ensureUi32() {
+  if (!S.ui || typeof S.ui !== 'object') S.ui = {};
+  if (S.ui.bundling == null) S.ui.bundling = false;
+  if (S.ui.grouping == null) S.ui.grouping = false;
+  if (S.ui.treeMove == null) S.ui.treeMove = false;
+  if (!S.mapSearch || typeof S.mapSearch !== 'object') {
+    S.mapSearch = { open: false, zip: '', radius: DEFAULT_RADIUS_32, lat: null, lng: null, submitted: false };
+  }
+  if (S.mapSearch.radius == null) S.mapSearch.radius = DEFAULT_RADIUS_32;
+}
+
+/* ---------- Flippy long-press on any button ---------- */
+const FLIPPY_ACT_32 = {
+  tab: '', // filled per tab below
+  zin: 'Zoom in. Makes the tree bigger so you can see one area more clearly.',
+  zout: 'Zoom out. Shrinks the tree so you can see more of the page at once.',
+  dragscr: 'Grab the screen. Drag to scroll the tree around. Use this to move back down to older rows.',
+  zfit: 'Recenter the tree so the current row sits in the middle of the view.',
+  recenter: 'Recenter. Puts the current inventory row on the middle line of the page.',
+  treemove: 'Move. Tap this, then drag any bubble to a new spot. The X cancels, the check keeps the new layout.',
+  treemovecancel: 'Cancel Move. Puts every bubble you dragged back where it was.',
+  treemoveok: 'Keep this layout and leave Move mode.',
+  groupitems: 'Bundle. Tap B, then tap two or more bubbles to group them. An X cancels, and the check confirms the bundle.',
+  confirmbundle: 'Confirm this bundle. The items you picked will move together.',
+  cancelbundle: 'Cancel bundling. Nothing is grouped.',
+  addbub: 'Add a new item bubble to this tree page.',
+  addpage: 'Add a new tree page.',
+  renamepage: 'The name of this tree page. Tap it to type a new name.',
+  unbundle: 'Split this bundle back into separate items.',
+  editbub: 'Edit this item’s name, notes, value, and size.',
+  openchat: 'Open the chat for this item.',
+  exitgarage: 'Go back to your deal decks.',
+  salepin: 'A sale or curb alert on the map. Tap it for the summary, photos, and directions.',
+  mapzoomin: 'Zoom in on the map.',
+  mapzoomout: 'Zoom out on the map.',
+  msearch: 'Search this ZIP (or your current location) for garage sales, or curb alerts when Free mode is on.',
+  usegeo: 'Use your current location instead of typing a ZIP, then pick how far to search.',
+  navigate: 'Open directions. You’ll pick Google Maps, Apple Maps, or Waze, then the map app takes the coordinates.',
+  navgoogle: 'Open this pin in Google Maps.',
+  navapple: 'Open this pin in Apple Maps.',
+  navwaze: 'Open this pin in Waze.',
+  listing: 'Open the original listing on the site it came from.',
+  photoexpand: 'Open this photo full screen at its true size. The white X at the top left closes it.',
+  photox: 'Close the full-screen photo.',
+  nextphoto: 'Show the next photo in this listing. It loops back to the first one.',
+  newbatch: 'Start a new search batch. This only works after you finish the current Pursue deck.',
+  matchstyle: 'When this is on, drafts follow the way you text, from messages you sent as Me.',
+  changepin: 'Change the 4-digit PIN that unlocks Paperflip on this profile.',
+  replaytour: 'The guided tour was removed. Long-press any button and I’ll tell you what it does.',
+  resetprofile: 'Erase the data in this app for this profile and start setup over. Your person and PIN stay.',
+  locknow: 'Lock Paperflip. You’ll need your PIN to open it again.',
+  switchperson: 'Switch to a different person on this phone.',
+  freestuff: 'Free mode. On the search page, this switches the map from garage sales to curb alerts, and back.',
+  bots: 'The master switch for your bots. When it’s off, they do no marketplace work. I won’t flip it on for you.',
+  who: 'Me means you send the message. Bot means your agent drafts or sends it, within its level.',
+  pursue: 'Pursue is the deck of new listings to go after.',
+  finalize: 'Finalize is meetups that are ready for you to confirm.',
+  setoffer: 'Set the exact offer your agent may send when you swipe right.',
+  openlisting: 'Open the listing in the browser.',
+  tourskip: 'Skip this. Long-press any button if you want an explanation instead of a tour.',
+  tournext: 'Go to the next tour step.',
+  tourback: 'Go back a tour step.',
+};
+
+const FLIPPY_TAB_32 = {
+  deals: 'Deals. This is your swipe deck. Tap Deals again while you’re already here to open the map search for garage sales, or curb alerts when Free mode is on. Tap it once more to come back to the decks.',
+  tree: 'Tree. This is your inventory map — items, bundles, and pages.',
+  chats: 'Chats. Conversations with buyers and sellers, plus drafts from your agent.',
+  money: 'Money. Cash, costs, and how your flips are adding up.',
+  settings: 'Settings. Your places, platforms, availability, and account.',
+};
+
+function flippyTextFor32(el) {
+  if (!el) return 'That’s a button. I can tell you what each one does if you long-press it.';
+  const act = el.getAttribute('data-act') || el.getAttribute('data-tact') || '';
+  const tab = el.getAttribute('data-tab') || (act === 'tab' ? el.getAttribute('data-v') : '');
+  if (tab && FLIPPY_TAB_32[tab]) return FLIPPY_TAB_32[tab];
+  if (act === 'tab' && FLIPPY_TAB_32[el.getAttribute('data-v')]) return FLIPPY_TAB_32[el.getAttribute('data-v')];
+  if (act && FLIPPY_ACT_32[act]) return FLIPPY_ACT_32[act];
+  const label = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').replace(/\s+/g, ' ').trim();
+  if (/photo|album|poi-photo/.test(el.className || '')) return FLIPPY_ACT_32.nextphoto;
+  if (label) return 'That’s “' + label + '”. Use it when you want that action. A normal tap still does the work; a long-press is just me explaining.';
+  return 'That’s a button on this screen. A normal tap still works as usual.';
+}
+
+function hideFlippyExplain32() {
+  const el = document.getElementById('flippy-explain');
+  if (el) el.remove();
+}
+
+function showFlippyExplain32(el, text) {
+  hideFlippyExplain32();
+  const host = document.getElementById('app') || document.body;
+  const box = document.createElement('div');
+  box.id = 'flippy-explain';
+  const birdHtml = (typeof bird === 'function') ? bird(44) : '';
+  box.innerHTML = `<div class="cnote"><div class="clippy" style="--s:44px"></div><div class="speech"><div class="s2">${(typeof esc === 'function' ? esc(text) : text)}</div></div></div>`;
+  if (birdHtml) {
+    const c = box.querySelector('.clippy');
+    if (c) c.outerHTML = birdHtml;
+  }
+  host.appendChild(box);
+  box.addEventListener('click', hideFlippyExplain32);
+  setTimeout(() => { if (box.isConnected) hideFlippyExplain32(); }, 8000);
+}
+
+function isExplainTarget32(t) {
+  if (!t || !t.closest) return null;
+  if (t.closest('#flippy-explain')) return null;
+  if (t.closest('input, textarea, select, [contenteditable="true"]')) return null;
+  return t.closest('button, .tab, .chip, .pillb, .btn, a.btn, [data-act], [data-tab], .pin, .poi-photo, .photo-expand, .photo-x, .ptitle-btn, .toggle, [role="button"]');
+}
+
+function bindFlippyExplains32() {
+  const app = document.getElementById('app') || document;
+  if (app._b32flippy) return;
+  app._b32flippy = true;
+  let tmr = null, startEl = null, fired = false;
+  const clear = () => { if (tmr) { clearTimeout(tmr); tmr = null; } startEl = null; };
+  app.addEventListener('pointerdown', (e) => {
+    const el = isExplainTarget32(e.target);
+    if (!el) return;
+    fired = false;
+    startEl = el;
+    tmr = setTimeout(() => {
+      fired = true;
+      if (typeof suppressClick !== 'undefined') suppressClick = true;
+      if (typeof vibe === 'function') vibe(20);
+      showFlippyExplain32(el, flippyTextFor32(el));
+    }, 450);
+  }, true);
+  const cancel = (e) => {
+    if (fired) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof suppressClick !== 'undefined') suppressClick = true;
+      setTimeout(() => { if (typeof suppressClick !== 'undefined') suppressClick = false; }, 50);
+    }
+    clear();
+    fired = false;
+  };
+  app.addEventListener('pointermove', (e) => {
+    if (!startEl) return;
+    if (Math.hypot((e.clientX || 0) - (e.x || e.clientX), 0) > 14) clear();
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => app.addEventListener(ev, cancel, true));
+  app.addEventListener('click', (e) => {
+    if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; }
+  }, true);
+}
+
+/* ---------- Map search (tap Deals while already on Deals) ---------- */
+function mapMode32() {
+  return (S.settings && S.settings.freeStuffOn) ? 'curbs' : 'sales';
+}
+
+function openMapSearch32() {
+  ensureUi32();
+  S.mapSearch.open = true;
+  S.mapSearch.submitted = false;
+  S.garageMode = true;
+  S.garageMap = null;
+  S.tab = 'deals';
+  if (typeof save === 'function') save();
+  if (typeof render === 'function') render();
+}
+
+function exitMapSearch32() {
+  ensureUi32();
+  S.mapSearch.open = false;
+  S.mapSearch.submitted = false;
+  S.garageMode = false;
+  S.garageMap = null;
+  if (typeof save === 'function') save();
+  if (typeof render === 'function') render();
+}
+
+function zipFromHome32() {
+  const home = String((S.settings && S.settings.home) || '');
+  const m = home.match(/\b(\d{5})(?:-\d{4})?\b/);
+  return m ? m[1] : '';
+}
+
+function mapSearchHTML32() {
+  ensureUi32();
+  const mode = mapMode32();
+  const label = mode === 'curbs' ? 'Search for curb alerts' : 'Search for garage sales by zip';
+  const zip = S.mapSearch.zip || zipFromHome32();
+  const r = clampRadius32(S.mapSearch.radius);
+  const stops = RADIUS_STOPS_32.map((s) => `<span>${s}</span>`).join('');
+  return `<div class="map-search" id="map-search">
+    <div class="ms-label">${label}</div>
+    <div class="ms-zip"><div class="field"><input id="ms-zip" inputmode="numeric" maxlength="5" placeholder="ZIP" value="${typeof esc === 'function' ? esc(zip) : zip}"></div></div>
+    <button type="button" class="btn sec sm ms-geo" data-act="usegeo">Use current location</button>
+    <div class="ms-radius"><div class="lab">Radius</div>
+      <input class="rng" id="ms-radius" type="range" min="5" max="20" step="5" value="${r}">
+      <div class="stops">${stops} mi</div>
+    </div>
+    <button type="button" class="btn ms-go" data-act="msearch">Search</button>
+  </div>`;
+}
+
+function garageViewHTML32() {
+  ensureUi32();
+  if (!S.mapSearch.submitted) return mapSearchHTML32();
+  const n = (S.garageMap && S.garageMap.pins || []).length;
+  const loading = S.garageMap && S.garageMap.loading;
+  const mode = (S.garageMap && S.garageMap.mode) || mapMode32();
+  const title = mode === 'curbs' ? 'Curb alerts' : 'Garage sales';
+  return `<div class="sale-stage">
+    <div class="sale-bar"><div class="t">${title}${loading ? ' · searching…' : (n ? ' · ' + n : '')}</div></div>
+    <div id="sale-map" class="sale-map"></div>
+  </div>`;
+}
+
+function poiFactsHTML32(sel, mode) {
+  const miles = sel.miles != null ? sel.miles + ' mi from you' : 'Distance unknown';
+  const left = sel.timeLeftToday || '';
+  const posted = (mode === 'curbs' || sel.kind === 'curb') ? (sel.postedAt ? String(sel.postedAt).replace('T', ' ').replace('Z', '') : (sel.when || '')) : '';
+  const src = sel.source || '';
+  const dates = sel.when || [sel.start, sel.end].filter(Boolean).join(' – ');
+  const rows = [
+    ['Distance', miles],
+    ['Time left today', left || '—'],
+    (mode === 'curbs' || sel.kind === 'curb') ? ['Posted', posted || '—'] : null,
+    ['Source', src || '—'],
+    dates ? ['Runs', dates] : null,
+  ].filter(Boolean);
+  return rows.map(([k, v]) => `<div class="f"><span class="k">${k}:</span> ${typeof esc === 'function' ? esc(String(v)) : v}</div>`).join('');
+}
+
+function poiPhotos32(sel) {
+  const list = (sel.photos && sel.photos.length) ? sel.photos : (sel.image ? [sel.image] : (sel.images || []));
+  return (list || []).filter(Boolean);
+}
+
+function poiPopHTML32(sel) {
+  if (!sel) return '';
+  const mode = (S.garageMap && S.garageMap.mode) || mapMode32();
+  const photos = poiPhotos32(sel);
+  const i = sel._photoI || 0;
+  const src = photos[i] || photos[0] || '';
+  const photo = src
+    ? `<div class="poi-photo" data-act="nextphoto" data-id="${esc(sel.id)}"><img alt="" src="${esc(src)}">
+        <button type="button" class="photo-expand plain-white" data-act="photoexpand" data-id="${esc(sel.id)}" aria-label="Expand photo">${expandIcon32()}</button>
+      </div>`
+    : `<div class="poi-photo" aria-hidden="true"></div>`;
+  const listing = sel.url
+    ? `<a class="btn sm btn-listing" data-act="listing" href="${esc(sel.url)}" target="_blank" rel="noopener">Listing</a>`
+    : '';
+  const nav = (sel.lat != null && sel.lng != null)
+    ? `<button type="button" class="btn sm btn-nav" data-act="navigate" data-id="${esc(sel.id)}">Navigate</button>`
+    : '';
+  return `<div class="sale-pop poi" id="sale-pop">
+    <div class="poi-left">
+      <div class="poi-facts">${poiFactsHTML32(sel, mode)}</div>
+      <div class="poi-sum">${esc(sel.summary || sel.description || sel.title || '')}</div>
+      <div class="poi-acts">${listing}${nav}</div>
+    </div>
+    <div class="poi-right">${photo}</div>
+  </div>`;
+}
+
+function expandIcon32() {
+  return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>`;
+}
+function closeIcon32() {
+  return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+}
+function crosshairIcon32() {
+  return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`;
+}
+function pinchHandIcon32() {
+  return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.5c0-2 1-3.5 2.2-3.5S12.5 12 12.5 13v5"/><path d="M12.5 11.5V8.5c0-1 .7-1.8 1.6-1.8s1.6.8 1.6 1.8V13"/><path d="M15.7 10.2V8.8c0-1 .7-1.7 1.6-1.7s1.6.7 1.6 1.7V13c0 3-1.6 5.2-4.4 5.2H13c-2.4 0-4-1.4-4.8-3.2L7 12.2"/></svg>`;
+}
+
+function setPoiHeight32() {
+  const pop = document.querySelector('.sale-pop.poi');
+  if (!pop) return;
+  const photo = pop.querySelector('.poi-photo');
+  const left = pop.querySelector('.poi-left');
+  const w = pop.clientWidth;
+  const square = Math.max(80, Math.floor((w / 2) - 14));
+  pop.style.height = square + 20 + 'px'; /* padding */
+  pop.style.maxHeight = square + 20 + 'px';
+  if (photo) { photo.style.width = square + 'px'; photo.style.height = square + 'px'; }
+  if (left) { left.style.height = square + 'px'; }
+}
+
+function drawSaleMap32() {
+  if (typeof drawSaleMap29 === 'function') drawSaleMap29();
+  const root = document.getElementById('sale-map');
+  if (!root || !S.garageMap) return;
+  const sel = S.garageMap.selected;
+  const old = root.querySelector('.sale-pop');
+  if (old) old.outerHTML = poiPopHTML32(sel);
+  else if (sel) root.insertAdjacentHTML('beforeend', poiPopHTML32(sel));
+  if (!root.querySelector('.map-zoom')) {
+    root.insertAdjacentHTML('beforeend', `<div class="map-zoom">
+      <button type="button" data-act="mapzoomin" aria-label="Zoom in">+</button>
+      <button type="button" data-act="mapzoomout" aria-label="Zoom out">−</button>
+    </div>`);
+  }
+  setPoiHeight32();
+}
+
+async function runMapSearch32(opts) {
+  opts = opts || {};
+  ensureUi32();
+  const mode = mapMode32();
+  const radius = clampRadius32(S.mapSearch.radius);
+  S.mapSearch.radius = radius;
+  S.mapSearch.submitted = true;
+  S.garageMode = true;
+  S.mapMode = mode;
+  const zip = (opts.zip != null ? opts.zip : S.mapSearch.zip) || zipFromHome32();
+  S.mapSearch.zip = zip;
+  let lat = opts.lat != null ? opts.lat : S.mapSearch.lat;
+  let lng = opts.lng != null ? opts.lng : S.mapSearch.lng;
+  const home = (S.settings && S.settings.homeLat != null) ? S.settings : {};
+  if (lat == null && home.homeLat != null) { lat = Number(home.homeLat); lng = Number(home.homeLng); }
+  S.garageMap = { lat: lat || 32.78, lng: lng || -96.8, z: 12, pins: [], selected: null, source: '', loading: true, mode };
+  if (typeof render === 'function') render();
+  try {
+    let q = '/api/garage-sales?mode=' + encodeURIComponent(mode) + '&radius=' + encodeURIComponent(radius);
+    if (zip) q += '&zip=' + encodeURIComponent(zip);
+    if (lat != null && lng != null) q += '&lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng);
+    const r = await api(q);
+    if (r && r.ok) {
+      S.garageMap.pins = r.sales || [];
+      S.garageMap.source = r.source || (r.sources || []).join(', ');
+      S.garageMap.sources = r.sources || [];
+      S.garageMap.mode = r.mode || mode;
+      S.garageMap.radius = r.radius || radius;
+      if (r.center && r.center.lat != null) { S.garageMap.lat = r.center.lat; S.garageMap.lng = r.center.lng; }
+    } else if (typeof toast === 'function') toast((r && r.error) || "Can't load the map right now");
+  } catch (e) {
+    if (typeof toast === 'function') toast("Can't load the map right now");
+  }
+  S.garageMap.loading = false;
+  if (typeof render === 'function') render();
+}
+
+function useCurrentLocation32() {
+  if (!navigator.geolocation) {
+    if (typeof toast === 'function') toast("This phone won't share a location");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition((pos) => {
+    S.mapSearch.lat = pos.coords.latitude;
+    S.mapSearch.lng = pos.coords.longitude;
+    S.mapSearch.zip = S.mapSearch.zip || zipFromHome32();
+    runMapSearch32({ lat: S.mapSearch.lat, lng: S.mapSearch.lng });
+  }, () => { if (typeof toast === 'function') toast("Couldn't get your location"); }, { enableHighAccuracy: true, timeout: 8000 });
+}
+
+function nextPhoto32(id) {
+  const pin = ((S.garageMap && S.garageMap.pins) || []).find((p) => String(p.id) === String(id)) || (S.garageMap && S.garageMap.selected);
+  if (!pin) return;
+  const photos = poiPhotos32(pin);
+  if (!photos.length) return;
+  pin._photoI = ((pin._photoI || 0) + 1) % photos.length;
+  if (S.garageMap) S.garageMap.selected = pin;
+  drawSaleMap32();
+}
+
+function openPhotoFull32(id) {
+  const pin = ((S.garageMap && S.garageMap.pins) || []).find((p) => String(p.id) === String(id)) || (S.garageMap && S.garageMap.selected);
+  if (!pin) return;
+  const photos = poiPhotos32(pin);
+  const src = photos[pin._photoI || 0] || photos[0];
+  if (!src) return;
+  let fs = document.getElementById('photo-fs');
+  if (fs) fs.remove();
+  fs = document.createElement('div');
+  fs.id = 'photo-fs';
+  fs.className = 'photo-fs';
+  fs.innerHTML = `<button type="button" class="photo-x plain-white" data-act="photox" aria-label="Close">${closeIcon32()}</button><img alt="" src="${esc(src)}">`;
+  document.body.appendChild(fs);
+}
+
+function closePhotoFull32() {
+  const fs = document.getElementById('photo-fs');
+  if (fs) fs.remove();
+}
+
+function openNavigate32(id) {
+  const pin = ((S.garageMap && S.garageMap.pins) || []).find((p) => String(p.id) === String(id)) || (S.garageMap && S.garageMap.selected);
+  if (!pin || pin.lat == null || pin.lng == null) return;
+  if (typeof openSheet !== 'function') return;
+  openSheet(`<div class="sh-t">Navigate</div><div class="sh-s">Pick a maps app. I’ll hand off the coordinates. Prefer a route without tollways when the app allows it.</div>
+    <div class="nav-pick">
+      <button type="button" class="btn" data-act="navgoogle" data-lat="${esc(pin.lat)}" data-lng="${esc(pin.lng)}">Google Maps</button>
+      <button type="button" class="btn sec" data-act="navapple" data-lat="${esc(pin.lat)}" data-lng="${esc(pin.lng)}">Apple Maps</button>
+      <button type="button" class="btn sec" data-act="navwaze" data-lat="${esc(pin.lat)}" data-lng="${esc(pin.lng)}">Waze</button>
+    </div>`);
+}
+
+function handoffNav32(kind, lat, lng) {
+  const la = Number(lat), ln = Number(lng);
+  if (!Number.isFinite(la) || !Number.isFinite(ln)) return;
+  let url = '';
+  if (kind === 'google') url = `https://www.google.com/maps/dir/?api=1&destination=${la},${ln}&travelmode=driving&dir_action=navigate`;
+  else if (kind === 'apple') url = `https://maps.apple.com/?daddr=${la},${ln}&dirflg=d`;
+  else if (kind === 'waze') url = `https://waze.com/ul?ll=${la},${ln}&navigate=yes`;
+  if (url) window.open(url, '_blank', 'noopener');
+  if (typeof closeOverlay === 'function') closeOverlay(true);
+}
+
+/* ---------- Tree toolbar, banner, move mode, scroll ---------- */
+function treeToolbarHTML32() {
+  const move = !!(S.ui && S.ui.treeMove);
+  const bundling = !!(S.ui && (S.ui.bundling || S.ui.grouping));
+  const nsel = ((S.ui && S.ui.groupIds) || []).length;
+  const moveBtns = move
+    ? `<button type="button" data-act="treemovecancel" aria-label="Cancel Move">✕</button>
+       <button type="button" data-act="treemoveok" aria-label="Keep layout">✓</button>`
+    : `<button type="button" data-act="treemove" aria-label="Move">${pinchHandIcon32()}</button>`;
+  const bundleBtns = bundling
+    ? `<button type="button" data-act="cancelbundle" class="on" aria-label="Cancel bundle">✕</button>
+       <button type="button" data-act="confirmbundle" aria-label="Confirm bundle"${nsel < 2 ? ' disabled' : ''}>✓</button>`
+    : `<button type="button" data-act="groupitems" aria-label="Bundle">B</button>`;
+  return `<div class="tree-tools-left">
+      <button type="button" class="pillb" data-act="addbub">＋ Add bubble</button>
+      <button type="button" class="pillb" data-act="addpage">＋ Add page</button>
+    </div>
+    <div class="zoom tree-tools-right">
+      <button type="button" data-act="zin" aria-label="Zoom in">+</button>
+      <button type="button" data-act="zout" aria-label="Zoom out">−</button>
+      <button type="button" data-act="dragscr" class="${TV.dragScreen ? 'on' : ''}" aria-pressed="${TV.dragScreen ? 'true' : 'false'}" aria-label="Grab the screen">✥</button>
+      <button type="button" data-act="recenter" aria-label="Recenter">${crosshairIcon32()}</button>
+      ${moveBtns}
+      ${bundleBtns}
+    </div>`;
+}
+
+function snapshotTree32() {
+  const p = S.tree && S.tree.pages[S.tree.page];
+  return (p && p.nodes || []).map((n) => ({ id: n.id, x: n.x, y: n.y }));
+}
+function restoreTree32(snap) {
+  const p = S.tree && S.tree.pages[S.tree.page];
+  if (!p || !snap) return;
+  const by = Object.fromEntries(snap.map((s) => [s.id, s]));
+  (p.nodes || []).forEach((n) => { const s = by[n.id]; if (s) { n.x = s.x; n.y = s.y; } });
+}
+
+function newestRowY32(p) {
+  const rows = (p && p.nodes || []).filter((n) => n.st !== 'moved' && n.st !== 'trade');
+  if (!rows.length) return 200;
+  return Math.min(...rows.map((n) => n.y));
+}
+
+function recenterTree32() {
+  const tw = document.getElementById('tw');
+  if (!tw || !TV) return;
+  const p = S.tree.pages[S.tree.page];
+  const H = tw.clientHeight - 52;
+  const y = newestRowY32(p);
+  const s = (TV.geo && TV.geo.s) || 1;
+  TV.px = 0;
+  TV.py = (H / 2) - (y * s) - (((TV.geo && TV.geo.bs) || 1) ? 0 : 0);
+  // Place the newest row on the horizontal mid-line of the viewing window.
+  const mid = H / 2;
+  const bs = TV.geo ? TV.geo.bs : 1;
+  const scale = bs * TV.z;
+  TV.py = mid - y * scale - (H - (typeof WH !== 'undefined' ? WH * scale : 0)) / 2;
+  if (typeof layoutTree === 'function') layoutTree();
+}
+
+function updateTreeScroll32() {
+  const tw = document.getElementById('tw');
+  if (!tw) return;
+  let bar = tw.querySelector('.tree-scroll');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'tree-scroll';
+    bar.innerHTML = '<div class="thumb"></div>';
+    tw.appendChild(bar);
+  }
+  const p = S.tree && S.tree.pages[S.tree.page];
+  const nodes = (p && p.nodes || []).filter((n) => n.st !== 'moved');
+  const H = tw.clientHeight - 52;
+  const mid = H / 2;
+  const ys = nodes.map((n) => n.y);
+  const span = ys.length ? (Math.max(...ys) - Math.min(...ys)) : 0;
+  const show = span * ((TV.geo && TV.geo.s) || 1) > mid;
+  bar.classList.toggle('on', !!show);
+  if (!show) return;
+  const thumb = bar.querySelector('.thumb');
+  const track = bar.clientHeight || 1;
+  const ratio = Math.min(1, mid / Math.max(mid, span * ((TV.geo && TV.geo.s) || 1)));
+  const th = Math.max(28, track * ratio);
+  const minY = ys.length ? Math.min(...ys) : 0;
+  const maxY = ys.length ? Math.max(...ys) : 1;
+  const cur = newestRowY32(p) - (TV.py || 0) / (((TV.geo && TV.geo.s) || 1));
+  const t = (cur - minY) / (maxY - minY || 1);
+  thumb.style.height = th + 'px';
+  thumb.style.top = Math.max(0, Math.min(track - th, t * (track - th))) + 'px';
+}
+
+/* ---------- Acts ---------- */
+function handleMapTreeActs32(act, el) {
+  if (act === 'msearch') {
+    const zipEl = document.getElementById('ms-zip');
+    const rEl = document.getElementById('ms-radius');
+    if (zipEl) S.mapSearch.zip = zipEl.value.trim();
+    if (rEl) S.mapSearch.radius = clampRadius32(rEl.value);
+    runMapSearch32();
+    return true;
+  }
+  if (act === 'usegeo') { useCurrentLocation32(); return true; }
+  if (act === 'mapzoomin') {
+    if (S.garageMap) { S.garageMap.z = Math.min(18, (S.garageMap.z || 12) + 1); drawSaleMap32(); }
+    return true;
+  }
+  if (act === 'mapzoomout') {
+    if (S.garageMap) { S.garageMap.z = Math.max(8, (S.garageMap.z || 12) - 1); drawSaleMap32(); }
+    return true;
+  }
+  if (act === 'nextphoto') { nextPhoto32(el && el.dataset.id); return true; }
+  if (act === 'photoexpand') { openPhotoFull32(el && el.dataset.id); return true; }
+  if (act === 'photox') { closePhotoFull32(); return true; }
+  if (act === 'navigate') { openNavigate32(el && el.dataset.id); return true; }
+  if (act === 'navgoogle') { handoffNav32('google', el.dataset.lat, el.dataset.lng); return true; }
+  if (act === 'navapple') { handoffNav32('apple', el.dataset.lat, el.dataset.lng); return true; }
+  if (act === 'navwaze') { handoffNav32('waze', el.dataset.lat, el.dataset.lng); return true; }
+  if (act === 'listing') return false; // let the <a> work
+  if (act === 'recenter' || act === 'zfit') { recenterTree32(); return true; }
+  if (act === 'treemove') {
+    S.ui.treeMove = true;
+    S.ui._moveSnap = snapshotTree32();
+    if (typeof render === 'function') render();
+    else if (typeof layoutTree === 'function') layoutTree();
+    return true;
+  }
+  if (act === 'treemovecancel') {
+    restoreTree32(S.ui._moveSnap);
+    S.ui.treeMove = false;
+    S.ui._moveSnap = null;
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'treemoveok') {
+    S.ui.treeMove = false;
+    S.ui._moveSnap = null;
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'cancelbundle') {
+    if (typeof cancelBundling === 'function') cancelBundling();
+    else { S.ui.bundling = false; S.ui.grouping = false; S.ui.groupIds = []; }
+    if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'confirmbundle') {
+    if (typeof confirmBundling === 'function') confirmBundling();
+    if (typeof render === 'function') render();
+    return true;
+  }
+  if (act === 'exitgarage') { exitMapSearch32(); return true; }
+  return false;
+}
+
+/* ---------- Install wrappers ---------- */
+(function installB32() {
+  ensureUi32();
+  // Bundle / move start unselected
+  if (S.ui) { S.ui.grouping = !!S.ui.grouping && !!S.ui.bundling; }
+
+  // No automatic tour, no take-tour button
+  if (typeof maybeStartTour === 'function') {
+    maybeStartTour = function maybeStartTour32() {
+      if (S && S.tour) { S.tour.open = false; S.tour.done = true; }
+    };
+  }
+  if (typeof startTour === 'function') {
+    const _st = startTour;
+    startTour = function startTour32() {
+      if (S && S.tour) { S.tour.open = false; S.tour.done = true; }
+      if (typeof hideTour === 'function') hideTour();
+    };
+  }
+
+  const _settingsPrev = (typeof settingsView === 'function') ? settingsView : null;
+  settingsView = function settingsView32() {
+    let html = _settingsPrev ? _settingsPrev() : '';
+    html = html.replace(/<button[^>]*data-act="replaytour"[^>]*>[^<]*<\/button>/g, '');
+    if (html.indexOf('id="autonomy-settings"') < 0) {
+      const block = `<div class="sblock" id="autonomy-settings"><div class="lh"><span class="k">Bot levels</span></div>
+        <div class="sh">Each platform bot has its own level. Confirming a meetup or buying always needs your tap. Levels start at how the app works today: openers at L2.</div>
+        <div id="autonomy-rows"></div></div>`;
+      html = html.replace('</div></div>', block + '</div></div>');
+      // The last wrapper may not match; just append before the version line if needed
+      if (html.indexOf('id="autonomy-settings"') < 0) {
+        html = html.replace(/(<div class="small muted"[^>]*>Paperflip)/, block + '$1');
+      }
+    }
+    return html;
+  };
+  function paintAutonomy32(data) {
+    const root = document.getElementById('autonomy-rows');
+    if (!root || !data) return;
+    const plats = (data.platforms || {});
+    const rows = [
+      ['frontDoor', 'Front door', (data.frontDoor && data.frontDoor.level) || 'L1'],
+      ['facebook', 'Facebook Marketplace', (plats.facebook && plats.facebook.level) || 'L2'],
+      ['craigslist', 'Craigslist', (plats.craigslist && plats.craigslist.level) || 'L2'],
+      ['offerup', 'OfferUp', (plats.offerup && plats.offerup.level) || 'L2'],
+    ];
+    root.innerHTML = rows.map(([id, name, lvl]) => {
+      const opts = ['L0','L1','L2','L3'].map((L) => `<option value="${L}"${L===lvl?' selected':''}>${L}</option>`).join('');
+      return `<div class="row2" style="align-items:center;margin-top:8px"><div>${name}</div><select data-act="setautonomy" data-bot="${id}">${opts}</select></div>`;
+    }).join('');
+  }
+  function loadAutonomy32() {
+    if (typeof api !== 'function' || typeof isLocalOnly === 'function' && isLocalOnly()) return;
+    api('/api/autonomy').then((r) => { if (r && r.ok) paintAutonomy32(r); }).catch(() => {});
+  }
+
+  // Deals view: search / map, no extra Back button, no list
+  if (typeof garageViewHTML29 === 'function') garageViewHTML29 = garageViewHTML32;
+  if (typeof garageViewHTML30 === 'function') { /* replaced via 29 alias */ }
+
+  const _dealsPrev = (typeof dealsView === 'function') ? dealsView : null;
+  // dealsView already routes to garageView when S.garageMode (b29). Keep that.
+
+  const _drawPrev = (typeof drawSaleMap29 === 'function') ? drawSaleMap29 : null;
+  // After 29 draws, 30 may recolor pins; we then replace the pop.
+  const _renderPrev = (typeof render === 'function') ? render : null;
+  if (_renderPrev && !_renderPrev._b32) {
+    render = function render32() {
+      const out = _renderPrev.apply(this, arguments);
+      if (S.garageMode && document.getElementById('sale-map')) {
+        drawSaleMap32();
+      }
+      if (S.tab === 'tree') {
+        requestAnimationFrame(() => { updateTreeScroll32(); });
+      }
+      if (S.tab === 'settings') loadAutonomy32();
+      bindFlippyExplains32();
+      const zip = document.getElementById('ms-zip');
+      const rad = document.getElementById('ms-radius');
+      if (zip && !zip._b32) {
+        zip._b32 = true;
+        zip.addEventListener('change', () => { S.mapSearch.zip = zip.value.trim(); });
+      }
+      if (rad && !rad._b32) {
+        rad._b32 = true;
+        rad.addEventListener('input', () => { S.mapSearch.radius = clampRadius32(rad.value); rad.value = S.mapSearch.radius; });
+      }
+      return out;
+    };
+    render._b32 = true;
+  }
+
+  const _treePrev = (typeof treeView === 'function') ? treeView : null;
+  treeView = function treeView32() {
+    let html = _treePrev ? _treePrev() : '';
+    html = html.replace(/<div class="tree-tools">[\s\S]*?<\/div>/, '');
+    html = html.replace(/<div class="zoom">[\s\S]*?<\/div>/, treeToolbarHTML32());
+    html = html.replace('<div class="ptitle" id="ptitle"></div>', '<div class="ptitle page-banner" id="ptitle"></div>');
+    return html;
+  };
+
+  const _layoutPrev = (typeof layoutTree === 'function') ? layoutTree : null;
+  if (_layoutPrev) {
+    layoutTree = function layoutTree32() {
+      _layoutPrev.apply(this, arguments);
+      const title = document.getElementById('ptitle');
+      if (title && !title.classList.contains('page-banner')) title.classList.add('page-banner');
+      updateTreeScroll32();
+    };
+  }
+
+  const _yPrev = (typeof clampNodeY === 'function') ? clampNodeY : null;
+  if (_yPrev) {
+    clampNodeY = function clampNodeY32(p, n, y) {
+      const v = _yPrev(p, n, y);
+      return Math.min(v, TREE_SEED_MAX_Y_32);
+    };
+  }
+  if (typeof seedSlot === 'function') {
+    const _seed = seedSlot;
+    seedSlot = function seedSlot32(page) {
+      const s = _seed(page);
+      s.y = Math.min(s.y, TREE_SEED_MAX_Y_32);
+      return s;
+    };
+  }
+  if (typeof yLimits === 'function') {
+    const _yl = yLimits;
+    yLimits = function yLimits32(p, n) {
+      const lim = _yl(p, n);
+      lim.maxY = Math.min(lim.maxY, TREE_SEED_MAX_Y_32);
+      return lim;
+    };
+  }
+
+  // Long-press on bubbles is Flippy only; drag only in Move mode
+  const _bindTree = (typeof bindTree === 'function') ? bindTree : null;
+  if (_bindTree) {
+    bindTree = function bindTree32() {
+      _bindTree();
+      const tw = document.getElementById('tw');
+      if (!tw || tw._b32move) return;
+      tw._b32move = true;
+      tw.addEventListener('pointerdown', (e) => {
+        const nd = e.target.closest && e.target.closest('.node');
+        if (!nd) return;
+        if (S.ui && S.ui.treeMove) {
+          // Let the existing drag path run: fake a long-press by adding .drag immediately via timeout 0 is messy.
+          // The existing handler starts 'press' then 'drag' after 380ms. We'll move on pointermove once in move mode
+          // by setting a flag the press path can use — hook after bind.
+        }
+      }, true);
+    };
+  }
+
+  // Patch tree press-to-drag: if treeMove, start drag immediately; else never start drag on long-press
+  // Implemented by wrapping nothing else — we monkeypatch after bindTree creates handlers is hard.
+  // Instead, observe long-press drag class and cancel if not in move mode; start drag on move-mode pointerdown.
+  const _bindHolds = (typeof bindHolds === 'function') ? bindHolds : null;
+  bindHolds = function bindHolds32() {
+    if (_bindHolds) _bindHolds();
+    bindFlippyExplains32();
+  };
+
+  // Stop long-press / slide-up on Deals from opening the map
+  if (typeof bindGarageTab29 === 'function') {
+    bindGarageTab29 = function bindGarageTab32() { /* long-press is Flippy now */ };
+  }
+
+  const _handle = (typeof handleAct === 'function') ? handleAct : null;
+  handleAct = function handleAct32(act, el) {
+    if (act === 'tab' && el && (el.dataset.v === 'deals' || el.getAttribute('data-tab') === 'deals') && S.tab === 'deals') {
+      if (S.garageMode || (S.mapSearch && S.mapSearch.open)) exitMapSearch32();
+      else openMapSearch32();
+      return;
+    }
+    if (act === 'replaytour') { if (typeof toast === 'function') toast('Long-press any button and I’ll explain it'); return; }
+    if (act === 'setautonomy' || (el && el.getAttribute && el.getAttribute('data-act') === 'setautonomy')) {
+      const bot = el.dataset.bot;
+      const level = el.value;
+      api('/api/autonomy', { method: 'POST', body: { bot, level } }).then((r) => {
+        if (r && r.ok) paintAutonomy32(r);
+        else if (typeof toast === 'function') toast((r && r.error) || 'Could not update level');
+      }).catch(() => toast && toast("Can't reach Paperflip"));
+      return;
+    }
+    if (handleMapTreeActs32(act, el)) return;
+    if (act === 'groupitems') {
+      // After b26 toggles bundling, re-render so B becomes X + check
+      if (_handle) _handle(act, el);
+      if (typeof render === 'function') render();
+      return;
+    }
+    if (act === 'freestuff') {
+      if (_handle) _handle(act, el);
+      if (S.garageMode || (S.mapSearch && S.mapSearch.open)) {
+        if (S.mapSearch.submitted) runMapSearch32();
+        else if (typeof render === 'function') render();
+      }
+      return;
+    }
+    if (_handle) return _handle(act, el);
+  };
+
+  // Free-mode toggle already in handleAct above (covers header checkbox)
+
+  bindFlippyExplains32();
+})();
+
+/* Move mode: start dragging a bubble immediately (no long-press) */
+(function hookMoveMode32() {
+  const twBind = () => {
+    const tw = document.getElementById('tw');
+    if (!tw || tw._b32drag) return;
+    tw._b32drag = true;
+    let node = null, last = null;
+    tw.addEventListener('pointerdown', (e) => {
+      if (!(S.ui && S.ui.treeMove)) return;
+      const nd = e.target.closest && e.target.closest('.tpage.cur .node');
+      if (!nd) return;
+      node = nd; last = { x: e.clientX, y: e.clientY };
+      nd.classList.add('drag');
+      if (typeof TV !== 'undefined') { TV.pop = null; if (typeof drawPop === 'function') drawPop(); }
+      try { tw.setPointerCapture(e.pointerId); } catch (err) {}
+      e.stopPropagation();
+    }, true);
+    tw.addEventListener('pointermove', (e) => {
+      if (!node || !(S.ui && S.ui.treeMove) || !last) return;
+      const p = S.tree.pages[S.tree.page];
+      const n = p && p.nodes.find((x) => x.id === node.dataset.node);
+      if (!n || !TV.geo) return;
+      const dx = e.clientX - last.x, dy = e.clientY - last.y;
+      last = { x: e.clientX, y: e.clientY };
+      n.x = clamp(n.x + dx / TV.geo.s, 40, (typeof WW !== 'undefined' ? WW : 390) - 40);
+      n.y = (typeof clampNodeY === 'function') ? clampNodeY(p, n, n.y + dy / TV.geo.s) : n.y + dy / TV.geo.s;
+      node.style.left = n.x + 'px';
+      node.style.top = (n.y - (n.st === 'trade' ? 14 : 30)) + 'px';
+      if (typeof redrawEdges === 'function') redrawEdges();
+    }, true);
+    const up = () => { if (node) node.classList.remove('drag'); node = null; last = null; };
+    tw.addEventListener('pointerup', up, true);
+    tw.addEventListener('pointercancel', up, true);
+  };
+  const _bind = bindTree;
+  bindTree = function () { _bind.apply(this, arguments); twBind(); };
+})();
+
+document.addEventListener('change', (e) => {
+  const el = e.target && e.target.closest && e.target.closest('select[data-act="setautonomy"]');
+  if (!el || typeof handleAct !== 'function') return;
+  handleAct('setautonomy', el);
+});
 </script>
 </body>
 </html>
