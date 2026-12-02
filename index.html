@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 33 -->
+<!-- playtest build 33.2 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1232,6 +1232,128 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 #app.tip-tap .hdr, #app.tip-tap header.hdr, #app.tip-tap #hdr { margin-top: var(--tip-head, 92px); }
 #clippy-bubble { right: 16px; max-width: min(358px, calc(100vw - 32px)); }
 #clippy-bubble.on:after { top: auto; bottom: -7px; left: 18px; transform: rotate(225deg); }
+
+
+/* ===== Build 33.2: tree stage clip, add-row plus-left, bare header toggles ===== */
+.tree-wrap { overflow: hidden; }
+#ttrack, .tree-stage {
+  position: absolute;
+  left: 0; right: 0;
+  top: var(--tree-stage-top, 112px);
+  bottom: var(--tree-stage-bottom, 52px);
+  overflow: hidden !important;
+  z-index: 1;
+  touch-action: none;
+}
+.tree-wrap .tworld svg { overflow: hidden; }
+.tree-add-row {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: min(68%, calc(100% - 70px));
+  max-width: 240px;
+  padding: 8px 0 8px 12px;
+  pointer-events: auto;
+}
+.tree-add-row .plus-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tree-add-row .plus-row .plus-btn { order: 0; flex-shrink: 0; }
+.tree-add-row .plus-row .field { order: 1; flex: 1; min-width: 0; }
+.tree-tools-right, .zoom.tree-tools-right {
+  z-index: 8;
+  pointer-events: auto;
+}
+.ptitle.page-banner, .tree-wrap .ptitle, .tree-wrap .pdots {
+  z-index: 8;
+  pointer-events: auto;
+}
+
+/* Bare Active / Inactive + Free mode column */
+.hdr-toggles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-left: 8px;
+}
+.hdr-toggles .power-switch,
+.hdr-toggles .power-switch.bare,
+#app .hdr-toggles .power-switch,
+#app .hdr-toggles button.power-switch,
+#app .hdr-toggles .power-switch:active,
+#app .hdr-toggles button.power-switch:active {
+  display: grid;
+  grid-template-columns: 36px auto;
+  align-items: center;
+  column-gap: 8px;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: inherit;
+  font: inherit;
+}
+.hdr-toggles .pwr-lab {
+  font-size: 12px;
+  font-weight: 680;
+  white-space: nowrap;
+  justify-self: start;
+}
+.hdr-toggles .toggle {
+  width: 36px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--track);
+  position: relative;
+  display: inline-block;
+}
+.hdr-toggles .toggle i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  transition: left .15s;
+}
+.hdr-toggles .toggle.on { background: var(--gain); }
+.hdr-toggles .toggle.on i { left: 16px; }
+
+
+/* Build 33.2 visual follow-through */
+#app .hdr, header.hdr, .hdr {
+  height: auto !important;
+  min-height: 72px;
+  align-items: center;
+  background: var(--bg);
+  position: relative;
+  z-index: 12;
+  overflow: visible;
+}
+.hdr-toggles { flex-shrink: 0; }
+#toast .toast, .toast {
+  top: auto;
+  bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  z-index: 130;
+}
+#app.tip-tap .toast, #app.tip-tap #toast .toast {
+  bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  top: auto;
+}
+
+#overlay { z-index: 140; }
+#app .tabbar, .tabbar { position: relative; z-index: 4; }
+#overlay .sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -3170,7 +3292,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '32';
+const BUILD = '33.2';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -18060,6 +18182,634 @@ function install33b() {
   }
 }
 install33b();
+</script>
+<script>/* Build 33.2: tree zoom/pan clip, header toggles, plus-left fields, remaining Tip Tap tips. */
+(function () {
+  const EDGE = 44;
+  const ZOOM_PAN = 1.02;
+
+  function stageEl34() {
+    return document.getElementById('ttrack') || document.getElementById('tw');
+  }
+  function stageSize34() {
+    const el = stageEl34();
+    if (!el) return { W: 390, H: 500 };
+    return { W: el.clientWidth || 390, H: el.clientHeight || 500 };
+  }
+  function syncStageTop34() {
+    const tw = document.getElementById('tw');
+    if (!tw) return;
+    const row = tw.querySelector('.tree-add-row');
+    const banner = tw.querySelector('.ptitle, .page-banner');
+    const top = row ? Math.ceil(row.getBoundingClientRect().bottom - tw.getBoundingClientRect().top + 4) : 112;
+    const bottom = banner ? Math.ceil(tw.getBoundingClientRect().bottom - banner.getBoundingClientRect().top + 4) : 52;
+    tw.style.setProperty('--tree-stage-top', Math.max(96, top) + 'px');
+    tw.style.setProperty('--tree-stage-bottom', Math.max(44, bottom) + 'px');
+  }
+  function clampPan34() {
+    if (typeof TV === 'undefined' || typeof WW === 'undefined' || typeof WH === 'undefined') return;
+    if (!(TV.z > ZOOM_PAN)) { TV.px = 0; TV.py = 0; return; }
+    const { W, H } = stageSize34();
+    const bs = (TV.geo && TV.geo.bs) ? TV.geo.bs : Math.min(W / WW, (H - 40) / WH);
+    const s = bs * TV.z;
+    const worldW = WW * s, worldH = WH * s;
+    const midX = (W - worldW) / 2;
+    const midY = (H - 30 - worldH) / 2;
+    const margin = 72;
+    const minPx = (margin - worldW) - midX;
+    const maxPx = (W - margin) - midX;
+    const minPy = (margin - worldH) - midY;
+    const maxPy = (H - margin) - midY;
+    if (minPx <= maxPx) TV.px = Math.max(minPx, Math.min(maxPx, TV.px));
+    else TV.px = 0;
+    if (minPy <= maxPy) TV.py = Math.max(minPy, Math.min(maxPy, TV.py));
+    else TV.py = 0;
+    if (!Number.isFinite(TV.px)) TV.px = 0;
+    if (!Number.isFinite(TV.py)) TV.py = 0;
+    if (!Number.isFinite(TV.z)) TV.z = 1;
+  }
+  function applyView34() {
+    if (typeof TV === 'undefined' || typeof WW === 'undefined') return;
+    clampPan34();
+    const { W, H } = stageSize34();
+    const bs = Math.min(W / WW, (H - 40) / WH) || 1;
+    const s = bs * TV.z;
+    const ox = (W - WW * s) / 2 + TV.px;
+    const oy = (H - 30 - WH * s) / 2 + TV.py;
+    const world = document.querySelector('.tpage.cur .tworld');
+    if (world) world.style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + s + ')';
+    TV.geo = { W, H, bs, s, ox, oy };
+    if (typeof drawPop === 'function' && TV.pop) drawPop();
+  }
+  function clearTrackShift34() {
+    const tr = document.getElementById('ttrack');
+    if (tr) tr.style.transform = '';
+  }
+
+  /* ---------- layout / recenter ---------- */
+  function wrapLayout34() {
+    if (typeof layoutTree !== 'function' || layoutTree._b34) return;
+    const prev = layoutTree;
+    layoutTree = function layoutTree34() {
+      syncStageTop34();
+      prev.apply(this, arguments);
+      clearTrackShift34();
+      applyView34();
+    };
+    layoutTree._b34 = true;
+    if (typeof recenterTree32 === 'function' && !recenterTree32._b34) {
+      const rec = recenterTree32;
+      recenterTree32 = function recenterTree34() {
+        TV.z = 1; TV.px = 0; TV.py = 0;
+        rec.apply(this, arguments);
+        TV.z = 1; TV.px = 0; TV.py = 0;
+        if (typeof layoutTree === 'function') layoutTree();
+      };
+      recenterTree32._b34 = true;
+    }
+  }
+
+  /* ---------- bindTree: pinch, pan, swipe ---------- */
+  function wrapBindTree34() {
+    if (typeof bindTree !== 'function' || bindTree._b34) return;
+    const prevBind = bindTree;
+    bindTree = function bindTree34() {
+      prevBind.apply(this, arguments);
+      const tw = document.getElementById('tw');
+      if (!tw || tw._b34gest) return;
+      tw._b34gest = true;
+      syncStageTop34();
+      applyView34();
+
+      const pts = new Map();
+      let mode = null, sx = 0, sy = 0, lx = 0, ly = 0, moved = false;
+      let pinch0 = 1, z0 = 1, px0 = 0, py0 = 0, mid0x = 0, mid0y = 0, lastEv = 0;
+      const touchNow = () => { lastEv = Date.now(); };
+      const forgetStale = () => {
+        if (Date.now() - lastEv > 250) { pts.clear(); mode = null; }
+      };
+
+      const inStage = (x, y) => {
+        const st = stageEl34();
+        if (!st) return false;
+        const r = st.getBoundingClientRect();
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      };
+      const edgeSide = (x, y) => {
+        const st = stageEl34();
+        if (!st) return 0;
+        const r = st.getBoundingClientRect();
+        if (!inStage(x, y)) return 0;
+        if (x - r.left <= EDGE) return -1;
+        if (r.right - x <= EDGE) return 1;
+        return 0;
+      };
+
+      const swallow = (e) => { if (e.cancelable) e.preventDefault(); };
+      tw.addEventListener('touchmove', swallow, { passive: false, capture: true });
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
+        tw.addEventListener(ev, swallow, { passive: false, capture: true });
+      });
+
+      const startPinch = () => {
+        clearTrackShift34();
+        mode = 'pinch';
+        const [a, b] = [...pts.values()];
+        pinch0 = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        z0 = TV.z; px0 = TV.px; py0 = TV.py;
+        mid0x = (a.x + b.x) / 2;
+        mid0y = (a.y + b.y) / 2;
+      };
+      const ptDown = (e) => {
+        forgetStale();
+        touchNow();
+        if (e.target.closest && e.target.closest('button, .tpop, input, .tree-add-row, .tree-tools-right, .ptitle, .hdr, .tabbar')) {
+          if (pts.size === 0) return;
+        }
+        if (e.cancelable) e.preventDefault();
+        // A new primary pointer means the previous gesture ended; drop any stale fingers.
+        if (e.isPrimary) { pts.clear(); mode = null; }
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size >= 2) {
+          startPinch();
+          if (e.stopPropagation) e.stopPropagation();
+          return;
+        }
+        sx = lx = e.clientX; sy = ly = e.clientY; moved = false;
+        if (S.ui && S.ui.treeMove && e.target.closest && e.target.closest('.tpage.cur .node')) {
+          mode = 'hold';
+          return;
+        }
+        const edge = edgeSide(e.clientX, e.clientY);
+        // An edge swipe turns the page even when a zoomed node sits in the edge band.
+        if (edge) {
+          mode = 'pageswipe';
+          if (e.stopPropagation) e.stopPropagation();
+          return;
+        }
+        const onCanvas = inStage(e.clientX, e.clientY) && !(e.target.closest && e.target.closest('.node, .tpop, button, input'));
+        if (!onCanvas) { mode = null; return; }
+        mode = (TV.z > ZOOM_PAN) ? 'pan' : 'pageswipe';
+        if (e.stopPropagation) e.stopPropagation();
+      };
+
+      const ptMove = (e) => {
+        forgetStale();
+        if (!pts.has(e.pointerId)) return;
+        touchNow();
+        if (e.cancelable) e.preventDefault();
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (mode === 'pinch' && pts.size >= 2) {
+          const [a, b] = [...pts.values()];
+          const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+          const newZ = (typeof clamp === 'function' && typeof TREE_Z !== 'undefined')
+            ? clamp(z0 * (d / pinch0), TREE_Z.min, TREE_Z.max)
+            : Math.max(0.8, Math.min(2.6, z0 * (d / pinch0)));
+          const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
+          const st = stageEl34();
+          const r = st.getBoundingClientRect();
+          const lxm0 = Math.max(0, Math.min(r.width, mid0x - r.left));
+          const lym0 = Math.max(0, Math.min(r.height, mid0y - r.top));
+          const lxm = Math.max(0, Math.min(r.width, midX - r.left));
+          const lym = Math.max(0, Math.min(r.height, midY - r.top));
+          const bs = (TV.geo && TV.geo.bs) ? TV.geo.bs : 1;
+          const s0 = bs * z0 || 1;
+          const ox0 = (r.width - WW * s0) / 2 + px0;
+          const oy0 = (r.height - 30 - WH * s0) / 2 + py0;
+          const wx = (lxm0 - ox0) / s0, wy = (lym0 - oy0) / s0;
+          const s1 = bs * newZ;
+          TV.z = newZ;
+          TV.px = lxm - wx * s1 - (r.width - WW * s1) / 2;
+          TV.py = lym - wy * s1 - (r.height - 30 - WH * s1) / 2;
+          applyView34();
+          if (e.stopPropagation) e.stopPropagation();
+          return;
+        }
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        lx = e.clientX; ly = e.clientY;
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) moved = true;
+        if (mode === 'pan') {
+          TV.px += dx; TV.py += dy;
+          applyView34();
+          if (e.stopPropagation) e.stopPropagation();
+        } else if (mode === 'pageswipe') {
+          const tr = document.getElementById('ttrack');
+          if (tr) tr.style.transform = 'translateX(' + (e.clientX - sx) + 'px)';
+          if (e.stopPropagation) e.stopPropagation();
+        }
+      };
+
+      const ptUp = (e) => {
+        touchNow();
+        if (!pts.has(e.pointerId)) {
+          if ((e.touches && e.touches.length === 0) || pts.size === 0) { pts.clear(); mode = null; }
+          return;
+        }
+        pts.delete(e.pointerId);
+        if (mode === 'pinch' || mode === 'pan' || mode === 'pageswipe') {
+          if (e.stopPropagation) e.stopPropagation();
+        }
+        if (mode === 'pinch') {
+          if (pts.size >= 2) return;
+          if (pts.size === 1) {
+            const rem = [...pts.values()][0];
+            sx = lx = rem.x; sy = ly = rem.y;
+            mode = (TV.z > ZOOM_PAN) ? 'pan' : 'pageswipe';
+            clearTrackShift34();
+            applyView34();
+            return;
+          }
+          mode = null;
+          clearTrackShift34();
+          if (typeof layoutTree === 'function') layoutTree();
+          return;
+        }
+        if (mode === 'pageswipe') {
+          const tr = document.getElementById('ttrack');
+          const dx = e.clientX - sx;
+          if (tr) tr.style.transform = '';
+          const P = (S.tree && S.tree.pages) || [];
+          if (moved && dx < -60 && S.tree.page < P.length - 1) {
+            S.tree.page++; TV.pop = null;
+            if (typeof save === 'function') save();
+            if (typeof layoutTree === 'function') layoutTree();
+          } else if (moved && dx > 60 && S.tree.page > 0) {
+            S.tree.page--; TV.pop = null;
+            if (typeof save === 'function') save();
+            if (typeof layoutTree === 'function') layoutTree();
+          } else if (!moved && typeof drawPop === 'function') {
+            TV.pop = null; drawPop();
+          }
+        } else if (mode === 'pan') {
+          applyView34();
+        }
+        if (pts.size === 0) mode = null;
+      };
+
+      // Capture listeners run before the original bindTree handlers; we handle
+      // pan/pinch/swipe here and stop them from also doing a pageswipe.
+      tw.addEventListener('pointerdown', ptDown, true);
+      document.addEventListener('pointermove', ptMove, { passive: false, capture: true });
+      document.addEventListener('pointerup', ptUp, true);
+      document.addEventListener('pointercancel', ptUp, true);
+    };
+    bindTree._b34 = true;
+  }
+
+  /* ---------- header: bare toggles ---------- */
+  function headerHTML34() {
+    if (typeof ensureUi33 === 'function') ensureUi33();
+    const on = !!S.botsActive;
+    const free = !!(S.settings && S.settings.freeStuffOn);
+    const logo = (typeof bird === 'function') ? bird(42) : '';
+    return '<button type="button" class="hdr-logo" id="hdr-logo" aria-label="Clippy Bird, Tip Tap mode">' + logo + '</button>' +
+      '<div class="wm"><div class="wt"><span class="w" id="hdr-title">Paperflip</span></div></div>' +
+      '<div class="hdr-tools"><div class="hdr-toggles">' +
+      '<button type="button" class="power-switch bare" data-act="bots" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Active' : 'Inactive') + '">' +
+      '<span class="toggle ' + (on ? 'on' : '') + '"><i></i></span><span class="pwr-lab">' + (on ? 'Active' : 'Inactive') + '</span></button>' +
+      '<button type="button" class="power-switch bare" data-act="freestuff" role="switch" aria-checked="' + (free ? 'true' : 'false') + '" aria-label="Free mode">' +
+      '<span class="toggle ' + (free ? 'on' : '') + '"><i></i></span><span class="pwr-lab">Free mode</span></button>' +
+      '</div></div>';
+  }
+  function wrapHeader34() {
+    if (typeof headerHTML33 === 'function') headerHTML33 = headerHTML34;
+    if (typeof headerHTML === 'function') headerHTML = headerHTML34;
+  }
+
+  /* ---------- toolbar: plus on the left, narrower fields ---------- */
+  function wrapToolbar34() {
+    if (typeof treeToolbarHTML33 !== 'function' || treeToolbarHTML33._b34) return;
+    const prev = treeToolbarHTML33;
+    treeToolbarHTML33 = function treeToolbarHTML34() {
+      let html = prev.apply(this, arguments);
+      html = html.replace(
+        /<div class="tree-add-row">[\s\S]*?<\/div>\s*<div class="zoom tree-tools-right">/,
+        '<div class="tree-add-row">' +
+          '<div class="plus-row"><button type="button" class="plus-btn" data-act="addbub" aria-label="Add inventory">+</button>' +
+          '<div class="field"><input id="new-inv" placeholder="New inventory" autocomplete="off"></div></div>' +
+          '<div class="plus-row"><button type="button" class="plus-btn" data-act="addpage" aria-label="Add page">+</button>' +
+          '<div class="field"><input id="new-page" placeholder="New page" autocomplete="off"></div></div>' +
+        '</div><div class="zoom tree-tools-right">'
+      );
+      return html;
+    };
+    treeToolbarHTML33._b34 = true;
+    if (typeof treeToolbarHTML32 === 'function') treeToolbarHTML32 = treeToolbarHTML33;
+  }
+
+  /* ---------- Tip Tap: his wording stays; add the rest ---------- */
+  const TIPS_34 = {
+    ctab_pursue: 'Pursue chats are the conversations still in play: questions, offers, and counters.',
+    ctab_finalize: 'Finalize chats are meetups that are set. Tap one to log the trip or mark it picked up.',
+    buyrole: 'Buy shows chats and meetups where you are the buyer.',
+    sellrole: 'Sell shows chats and meetups where you are the seller.',
+    thread: "That's a conversation. Tap it to open the thread and read or send messages.",
+    archive: 'Closed or dead chats live here so they stay off your active list.',
+    chatback: 'Go back to your chat list.',
+    msgfield: 'Type your message or note here, then tap Send. If Bird is on, typing takes over as Me.',
+    send: 'Send what you typed. If Bird was handling the chat, this also switches it to Me.',
+    nacc: "Accept their counter offer. I'll use that price from here.",
+    ndec: 'Turn down their counter. The chat is marked dead.',
+    startjourney: 'Plan the drive for this pickup: which legs, which vehicle, and optional gas or rental, then start the journey.',
+    markpicked: 'Log that you have the item, deduct the price, and plant a new tree seed for it.',
+    notyet: 'Close this without marking it picked up.',
+    deck_pursue: 'Pursue is the deck of new listings to go after.',
+    deck_finalize: 'Finalize is meetups that are ready for you to confirm.',
+    skipdeal: 'Skip this listing and move to the next one.',
+    asis: 'Pursue this listing as it is, without asking for a better price.',
+    pursuenow: 'Pursue this listing. I\'ll start or draft a message based on your automation level.',
+    deal_cash: 'Treat this deal as cash only.',
+    deal_trade: 'Treat this deal as a trade.',
+    deal_hybrid: 'Treat this deal as a hybrid: a trade plus some cash.',
+    risk: 'This shows how risky the deal looks, based on price, niche, and turnover.',
+    editmeet: 'Edit the default meetup times and places I offer on this deal.',
+    newbatch: 'Ask me for a new batch of listings to pursue.',
+    refreshdeals: 'Refresh this deck with the latest listings I can find.',
+    exitgarage: 'Leave map search and go back to your deal decks.',
+    msearch: 'Open map search for garage sales, or curb alerts when Free mode is on.',
+    final_accept: 'Confirm this meetup. I will not finalize it unless you tap this.',
+    final_decline: 'Decline this meetup and take it off Finalize.',
+    postpone: 'Postpone this meetup indefinitely. You can come back to it later.',
+    buyingpower: "Buying power is how much you can put into flips right now. You can enter $0, or turn on Free mode, and I'll look for free stuff.",
+    opencosts: 'Open your costs: gas, mileage, fees, and other expenses.',
+    openrecords: 'Open the record of sales, trades, and cash movement.',
+    exportmoney: 'Export a copy of your money records.',
+    toggleprofit: 'Show or hide profit on this record.',
+    locations: 'These are the places you buy, store, and meet. Tap one to edit it, or add a new place below.',
+    radius: 'The search radius around your ZIP code. I only look for listings inside this area.',
+    usegeo: 'Use your current location to fill the ZIP code.',
+    zipfield: 'The ZIP code I search from.',
+    addniche: 'Add a niche to focus my search.',
+    delniche: 'Remove this niche from your focus list.',
+    addseek: 'Add something you are looking for to your wishlist.',
+    delseek: 'Remove this item from your wishlist.',
+    excludekw: "Words listings shouldn't include. I'll skip listings that use them.",
+    agemin: 'When this is on, I ignore listings newer than this age.',
+    agemax: 'When this is on, I ignore listings older than this age.',
+    availset: 'Turn on default meetup availability so I can offer times for you.',
+    availsrc_manual: 'Enter your usual meetup times by hand.',
+    availsrc_cal: 'Use a connected calendar for your meetup availability.',
+    addblock: 'Add a time block on this day.',
+    rmblock: 'Remove this time block.',
+    okblock: 'Keep this time block.',
+    market: 'Turn this marketplace on so I can search it, or off to skip it.',
+    theme: 'Switch between light and dark appearance.',
+    changepin: 'Change the PIN that unlocks your profile on this device.',
+    replaytour: 'Replay the short tour of this screen.',
+    rerunsetup: 'Run setup again to change your starting choices.',
+    resetprofile: 'Reset this playtest profile. This cannot be undone.',
+    bpcheck: 'Save the buying power you typed.',
+    capcheck: 'Save this per-item cap.',
+    capmode_usd: 'Cap buying power per item as a flat dollar amount.',
+    capmode_pct: 'Cap buying power per item as a percent of your buying power.',
+    listconfirm: 'Confirm this listing. If automation is inactive, I record it and do not post it live.',
+    listplat: 'Include or skip this platform for the listing.',
+    listtarget: 'The suggested price or trade target, with a short reason.',
+    closeov: 'Close this sheet.',
+    navapple: 'Open this trip in Apple Maps.',
+    navgoogle: 'Open this trip in Google Maps.',
+    navwaze: 'Open this trip in Waze.',
+    navigate: 'Open turn-by-turn directions for this trip.',
+    salepin: 'Log this cash sale and take the listing down on every platform if it was listed.',
+    itemlimit: "When this is on, I won't chase items larger than this size.",
+    invbreak: 'Break out the inventory value behind this total.',
+    balbreak: 'Break out the balance behind this total.',
+    addtoccal: 'Add this meetup to your calendar.',
+    cardtimes: 'The meetup times I will offer on this deal. Tap Edit to change them.',
+    nextphoto: 'See the next photo.',
+    photox: 'Close the photo.',
+    openlisting: 'Open the public listing for this item.',
+    openitem: 'Open this item on the tree.',
+    payself: 'Record money you paid yourself or took home.',
+    closerecords: 'Close the records list.',
+    condfilter: 'Filter by condition.',
+    ignorelimit: 'Ignore the size limit for this search.',
+    limiters: 'Limit search results using the filters below.',
+    platrelogin: 'Sign back in to this platform.',
+    platstatus: 'The connection status of this platform.',
+    addplat: 'Add or connect another platform.',
+    calconnect: 'Connect a calendar so I can read your availability.',
+    calsuggest: 'Let me suggest meetup times from your calendar.',
+    daychip: 'Turn this day on or off for meetup availability.',
+    edittime: 'Edit the start or end of this time block.',
+    vehname: 'The name of this vehicle or trailer.',
+    loctype: 'What kind of place this is, like your base, storage, or a meetup spot.',
+    wset: 'Set this window of hours.',
+    pkuse: 'Use this suggestion.',
+    picksug: 'Use this suggested listing target.',
+    viewinvreceipt: 'View the attached receipt.',
+    pickinvreceipt: 'Attach a receipt photo or file.',
+    delinvreceipt: 'Remove the attached receipt.',
+    newinv: 'Type the new item name, then tap the plus to add it to this tree page.',
+    newpage: 'Type a name for a new tree page, then tap the plus to add it.',
+    apprkeep: 'Keep the new appraisal values I filled in.',
+    apprrevert: 'Revert to the previous blanks or entries.'
+  };
+
+  function extraTip34(el) {
+    if (!el || !el.closest) return '';
+    if (el.closest('.photo-box, [data-no-tip], .hdr-logo, #hdr-logo')) return '';
+    const act = el.getAttribute('data-act') || el.getAttribute('data-tact') || el.getAttribute('data-tip') || '';
+    const v = el.getAttribute('data-v') || '';
+    if (act === 'ctab' && v === 'pursue') return TIPS_34.ctab_pursue;
+    if (act === 'ctab' && v === 'finalize') return TIPS_34.ctab_finalize;
+    if (act === 'deck' && v === 'pursue') return TIPS_34.deck_pursue;
+    if (act === 'deck' && v === 'finalize') return TIPS_34.deck_finalize;
+    if (act === 'dealrole' && v === 'buy') return TIPS_34.buyrole;
+    if (act === 'dealrole' && v === 'sell') return TIPS_34.sellrole;
+    if (act === 'dealtype' && v === 'cash') return TIPS_34.deal_cash;
+    if (act === 'dealtype' && v === 'trade') return TIPS_34.deal_trade;
+    if (act === 'dealtype' && v === 'hybrid') return TIPS_34.deal_hybrid;
+    if (act === 'swipe' && v === 'left') return TIPS_34.skipdeal;
+    if (act === 'swipe' && v === 'up') return TIPS_34.asis;
+    if (act === 'swipe' && v === 'right') return TIPS_34.pursuenow;
+    if (act === 'final' && (v === 'accept' || v === 'yes')) return TIPS_34.final_accept;
+    if (act === 'final' && (v === 'decline' || v === 'no')) return TIPS_34.final_decline;
+    if (act === 'availsrc' && v === 'manual') return TIPS_34.availsrc_manual;
+    if (act === 'availsrc' && v === 'calendar') return TIPS_34.availsrc_cal;
+    if (act === 'capmode' && (v === 'usd' || v === '$')) return TIPS_34.capmode_usd;
+    if (act === 'capmode' && v === 'pct') return TIPS_34.capmode_pct;
+    if (act === 'appraise-keep' || act === 'tree-appr-keep') return (typeof CLIPPY_TIPS_33 !== 'undefined' && CLIPPY_TIPS_33.appraise) || TIPS_34.apprkeep;
+    if (act === 'appraise-revert' || act === 'tree-appr-revert') return (typeof CLIPPY_TIPS_33 !== 'undefined' && CLIPPY_TIPS_33.appraise) || TIPS_34.apprrevert;
+    const byAct = {
+      thread: 'thread', archive: 'archive', nacc: 'nacc', ndec: 'ndec',
+      newbatch: 'newbatch', refreshdeals: 'refreshdeals', exitgarage: 'exitgarage',
+      msearch: 'msearch', risk: 'risk', riskclose: 'risk',
+      cardtimes: 'cardtimes', opencosts: 'opencosts', openrecords: 'openrecords',
+      exportmoney: 'exportmoney', toggleprofit: 'toggleprofit', usegeo: 'usegeo',
+      addniche: 'addniche', delniche: 'delniche', addseek: 'addseek', delseek: 'delseek',
+      excludekw: 'excludekw', ageminon: 'agemin', agemaxon: 'agemax',
+      availset: 'availset', addblock: 'addblock', rmblock: 'rmblock', okblock: 'okblock',
+      market: 'market', theme: 'theme', changepin: 'changepin', replaytour: 'replaytour',
+      rerunsetup: 'rerunsetup', resetprofile: 'resetprofile', bpcheck: 'bpcheck',
+      capcheck: 'capcheck', listconfirm: 'listconfirm', listplat: 'listplat',
+      listtarget: 'listtarget', closeov: 'closeov', navapple: 'navapple',
+      navgoogle: 'navgoogle', navwaze: 'navwaze', navigate: 'navigate',
+      salepin: 'salepin', itemlimit: 'itemlimit', invbreak: 'invbreak', balbreak: 'balbreak',
+      addtoccal: 'addtoccal', nextphoto: 'nextphoto', photox: 'photox',
+      openlisting: 'openlisting', openitem: 'openitem', payself: 'payself',
+      closerecords: 'closerecords', condfilter: 'condfilter', ignorelimit: 'ignorelimit',
+      limiters: 'limiters', platrelogin: 'platrelogin', platstatus: 'platstatus',
+      addplat: 'addplat', calconnect: 'calconnect', calsuggest: 'calsuggest',
+      day: 'daychip', edittime: 'edittime', vehname: 'vehname', loctype: 'loctype',
+      wset: 'wset', pkuse: 'pkuse', picksug: 'picksug',
+      viewinvreceipt: 'viewinvreceipt', pickinvreceipt: 'pickinvreceipt', delinvreceipt: 'delinvreceipt'
+    };
+    if (act && TIPS_34[byAct[act]]) return TIPS_34[byAct[act]];
+    if (act && TIPS_34[act]) return TIPS_34[act];
+    if (el.closest && el.closest('#appearance-settings')) return TIPS_34.theme;
+    if (el.id === 'new-inv' || (el.getAttribute && el.getAttribute('placeholder') === 'New inventory')) return TIPS_34.newinv;
+    if (el.id === 'new-page' || (el.getAttribute && el.getAttribute('placeholder') === 'New page')) return TIPS_34.newpage;
+    if (el.id === 'wz-zip' || el.id === 'st-zip' || (el.getAttribute && /ZIP/i.test(el.getAttribute('placeholder') || ''))) return TIPS_34.zipfield;
+    const label = ((el.getAttribute('aria-label') || '') + ' ' + (el.textContent || '')).replace(/\s+/g, ' ').trim();
+    if (/^back$/i.test(label) || el.classList && el.classList.contains('back')) return TIPS_34.chatback;
+    if (/^send$/i.test(label)) return TIPS_34.send;
+    if (/message|type a message/i.test(el.getAttribute('placeholder') || '')) return TIPS_34.msgfield;
+    if (/^pursue$/i.test(label) && el.closest && el.closest('.chats, #chats, .chat-list')) return TIPS_34.ctab_pursue;
+    if (/buying power/i.test(label) || el.id === 'bp' || el.id === 'wz-bp') return TIPS_34.buyingpower;
+    if (/mark picked up|picked up/i.test(label)) return TIPS_34.markpicked;
+    if (/^not yet$/i.test(label)) return TIPS_34.notyet;
+    if (/start journey/i.test(label)) return TIPS_34.startjourney;
+    if (/postpone/i.test(label)) return TIPS_34.postpone;
+    if (/edit$/i.test(label) && el.closest && el.closest('.deal, .card, .meet')) return TIPS_34.editmeet;
+    if (/search radius|radius/i.test(label) && el.closest && el.closest('#settings, .settings, #search-params-pack')) return TIPS_34.radius;
+    if (el.closest && el.closest('.thread, [data-act="thread"]') && el.getAttribute('data-act') === 'thread') return TIPS_34.thread;
+    return '';
+  }
+
+  function wrapTips34() {
+    if (typeof tipTextFor33 === 'function' && !tipTextFor33._b34) {
+      const prev = tipTextFor33;
+      tipTextFor33 = function tipTextFor34(el) {
+        const owned = prev(el);
+        if (owned) return owned;
+        return extraTip34(el);
+      };
+      tipTextFor33._b34 = true;
+    }
+  }
+
+  function wrapRender34() {
+    if (typeof render !== 'function' || render._b34) return;
+    const prev = render;
+    render = function render34() {
+      const out = prev.apply(this, arguments);
+      syncStageTop34();
+      if (S.tab === 'tree') applyView34();
+      if (typeof bindHeader33 === 'function') bindHeader33();
+      return out;
+    };
+    render._b34 = true;
+  }
+
+
+  function addNamedPage34(name) {
+    name = (name || '').trim();
+    if (!name) return false;
+    if (!S.tree) S.tree = { page: 0, pages: [] };
+    if (!Array.isArray(S.tree.pages)) S.tree.pages = [];
+    const rec = (typeof touchUser === 'function' ? touchUser : function (x) { return x; })({ name: name, nodes: [], edges: [] });
+    S.tree.pages.push(rec);
+    S.tree.page = S.tree.pages.length - 1;
+    TV.pop = null; TV.px = 0; TV.py = 0; TV.z = 1;
+    const inp = document.getElementById('new-page');
+    if (inp) inp.value = '';
+    if (typeof save === 'function') save();
+    if (typeof closeOverlay === 'function') try { closeOverlay(true); } catch (e) {}
+    if (typeof render === 'function') render();
+    if (typeof toast === 'function') toast('New page added');
+    return true;
+  }
+  function wrapAddPage34() {
+    if (typeof addTreePage === 'function' && !addTreePage._b34) {
+      const prev = addTreePage;
+      addTreePage = function addTreePage34() {
+        const typed = ((document.getElementById('new-page') || {}).value || '').trim();
+        if (typed) return addNamedPage34(typed);
+        return prev.apply(this, arguments);
+      };
+      addTreePage._b34 = true;
+    }
+    if (typeof handleAct === 'function' && !handleAct._b34page) {
+      const prevAct = handleAct;
+      handleAct = function handleAct34(act, el) {
+        if (act === 'addpage') {
+          const typed = ((document.getElementById('new-page') || {}).value || '').trim();
+          if (typed) { addNamedPage34(typed); return; }
+        }
+        return prevAct.apply(this, arguments);
+      };
+      handleAct._b34page = true;
+    }
+    if (typeof cancelBundling === 'function' && !cancelBundling._b34) {
+      const prev = cancelBundling;
+      cancelBundling = function cancelBundling34() {
+        const el = document.getElementById('toast');
+        if (el) el.innerHTML = '';
+        return prev.apply(this, arguments);
+      };
+      cancelBundling._b34 = true;
+    }
+  }
+
+
+  function wrapMoneyCopy34() {
+    if (typeof moneyView === 'function' && !moneyView._b34) {
+      const prev = moneyView;
+      moneyView = function moneyView34() {
+        return String(prev.apply(this, arguments) || '')
+          .replace(/Budget balance/g, 'Buying power')
+          .replace(/Edit budget/g, 'Edit buying power');
+      };
+      moneyView._b34 = true;
+    }
+    if (typeof balBreakdown === 'function' && !balBreakdown._b34) {
+      const prev = balBreakdown;
+      balBreakdown = function balBreakdown34() {
+        const _open = window.openSheet;
+        if (typeof _open === 'function') {
+          window.openSheet = function (html) {
+            return _open(String(html || '').replace(/Edit budget/g, 'Edit buying power'));
+          };
+        }
+        try { return prev.apply(this, arguments); }
+        finally { if (typeof _open === 'function') window.openSheet = _open; }
+      };
+      balBreakdown._b34 = true;
+    }
+    if (typeof invBreakdown === 'function' && !invBreakdown._b34) {
+      const prev = invBreakdown;
+      invBreakdown = function invBreakdown34() {
+        const _open = window.openSheet;
+        if (typeof _open === 'function') {
+          window.openSheet = function (html) {
+            return _open(String(html || '').replace(/your budget/g, 'your buying power'));
+          };
+        }
+        try { return prev.apply(this, arguments); }
+        finally { if (typeof _open === 'function') window.openSheet = _open; }
+      };
+      invBreakdown._b34 = true;
+    }
+  }
+
+  function install34() {
+    wrapHeader34();
+    wrapToolbar34();
+    wrapLayout34();
+    wrapBindTree34();
+    wrapTips34();
+    wrapRender34();
+    wrapAddPage34();
+    wrapMoneyCopy34();
+    if (typeof bindHeader33 === 'function') bindHeader33();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install34);
+  else install34();
+  window.CLIPPY_TIPS_34 = TIPS_34;
+  window.applyView34 = applyView34;
+  window.clampPan34 = clampPan34;
+})();
 </script>
 </body>
 </html>
