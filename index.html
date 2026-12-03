@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 33.2 -->
+<!-- playtest build 33.3 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1073,17 +1073,7 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .power-switch .pwr-lab { font-size: 12px; font-weight: 680; }
 #app.tip-tap .hdr-logo { z-index: 500; }
 
-/* Tip Tap headroom + floating bubble tailed to the logo */
-#app.tip-tap { --tip-head: 92px; }
-#app.tip-tap #view,
-#app.tip-tap #page,
-#app.tip-tap #overlay .sheet,
-#app.tip-tap .wiz { scroll-margin-top: var(--tip-head); }
-#app.tip-tap #app, #app.tip-tap { padding-top: 0; }
-#app.tip-tap header.hdr { margin-top: var(--tip-head); }
-#clippy-bubble { position: fixed; left: 16px; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 450; max-width: min(320px, calc(100vw - 32px)); background: var(--elev); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px 12px 14px; box-shadow: var(--shadow); font-size: 14px; font-weight: 520; line-height: 1.35; display: none; pointer-events: none; }
-#clippy-bubble.on { display: block; }
-#clippy-bubble:after { content: ""; position: absolute; left: 18px; top: -8px; width: 14px; height: 14px; background: var(--elev); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+/* (33.3) old Tip Tap headroom rules removed; see Build 33.3 section */
 #app.tip-tap { cursor: help; }
 #app.tip-tap #view, #app.tip-tap #tabbar, #app.tip-tap #page, #app.tip-tap #wizroot { pointer-events: auto; }
 #app.tip-tap #overlay:not(:empty) { pointer-events: auto; }
@@ -1228,10 +1218,6 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 #cap-row-33 .seg2 { margin-top: 8px; }
 .veh-check span { font-weight: 650; }
 
-/* Tip Tap: bubble sits in headroom above the header, tailed down to the logo */
-#app.tip-tap .hdr, #app.tip-tap header.hdr, #app.tip-tap #hdr { margin-top: var(--tip-head, 92px); }
-#clippy-bubble { right: 16px; max-width: min(358px, calc(100vw - 32px)); }
-#clippy-bubble.on:after { top: auto; bottom: -7px; left: 18px; transform: rotate(225deg); }
 
 
 /* ===== Build 33.2: tree stage clip, add-row plus-left, bare header toggles ===== */
@@ -1354,6 +1340,118 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 #overlay { z-index: 140; }
 #app .tabbar, .tabbar { position: relative; z-index: 4; }
 #overlay .sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+
+/* ===================== Build 33.3 ===================== */
+/* Floating header banner: Clippy Bird + Paperflip title on the left, Active/Inactive + Free mode toggles stacked on the right. */
+#app { --hdr-b: 76px; --stack-b: 84px; --stack-v: 78px; }
+#app header.hdr#hdr {
+  position: absolute; z-index: 600;
+  top: calc(env(safe-area-inset-top, 0px) + 6px); left: 8px; right: 8px;
+  margin: 0 !important; height: auto !important; min-height: 60px;
+  padding: 8px 12px 8px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--card); border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(20,30,50,.14), 0 0 0 1px var(--line);
+}
+[data-theme="dark"] #app header.hdr#hdr { box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 1px var(--line); }
+#app header.hdr#hdr:empty, #app:has(#wizroot:not(:empty)) header.hdr#hdr { display: none; }
+#app .hdr .hdr-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#app .hdr .hdr-id .w { font-size: 23px; font-weight: 700; letter-spacing: -0.045em; white-space: nowrap; }
+#app .hdr-tools { display: flex; flex-direction: column; align-items: flex-end; }
+#app .hdr-toggles { margin-left: 0; gap: 8px; }
+
+/* Tip Tap Mode control: a round, invisible button that sits UNDER the bird's circle. Nothing of it can show. */
+#app .hdr-logo-wrap { position: relative; display: inline-block; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; }
+#app .hdr-logo-wrap .clippy { position: absolute; left: 0; top: 0; width: 44px; height: 44px; z-index: 2; pointer-events: none; }
+#app .hdr-logo-wrap button.hdr-logo, #app .hdr-logo-wrap button.hdr-logo:active, #app .hdr-logo-wrap button.hdr-logo:focus {
+  position: absolute; left: 0; top: 0; width: 44px; height: 44px; z-index: 1;
+  margin: 0; padding: 0; border: 0 !important; border-radius: 50% !important;
+  background: transparent !important; box-shadow: none !important; transform: none !important;
+  outline: none !important; clip-path: circle(50% at 50% 50%); -webkit-tap-highlight-color: transparent;
+  appearance: none; -webkit-appearance: none; color: transparent; font-size: 0; cursor: pointer;
+  transition: none !important;
+}
+/* the bird image ignores taps, so a tap anywhere on it lands on the round button under it */
+#app.tip-tap .hdr-logo-wrap .clippy { box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--blue); }
+#app .hdr-logo-wrap:has(.hdr-logo:focus-visible) .clippy { box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--blue); }
+
+/* Bubble banner: comes out below the header banner, tail points up to Clippy Bird. */
+#app > #clippy-bubble, #clippy-bubble {
+  position: absolute; z-index: 590;
+  top: calc(var(--hdr-b, 70px) + 10px); left: 8px; right: 8px; bottom: auto;
+  max-width: none; width: auto; max-height: 40vh; overflow-y: auto;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: 18px;
+  padding: 12px 14px; font-size: 14.5px; font-weight: 540; line-height: 1.38; white-space: pre-line;
+  box-shadow: 0 6px 18px rgba(20,30,50,.14);
+  display: none; pointer-events: auto; overflow: visible;
+}
+[data-theme="dark"] #clippy-bubble { box-shadow: 0 8px 22px rgba(0,0,0,.5); }
+#app > #clippy-bubble.on, #clippy-bubble.on { display: block; }
+#clippy-bubble:after, #clippy-bubble.on:after {
+  content: ""; position: absolute; left: 25px; top: -8px; bottom: auto; width: 14px; height: 14px;
+  background: var(--card); border-left: 1px solid var(--line); border-top: 1px solid var(--line); border-right: 0; border-bottom: 0;
+  transform: rotate(45deg);
+}
+/* the control the tip is about */
+#app.tip-tap .tip-target { outline: 2px solid var(--blue) !important; outline-offset: 2px; }
+#app.tip-tap .tree-wrap .node.tip-target { outline-offset: 4px; border-radius: 50%; }
+
+/* Page view: snaps just below the header banner (or the bubble when it shows); scroll content slides under them. */
+#view { padding-top: 0 !important; }
+#view > .scroll { padding-top: var(--stack-v) !important; scroll-padding-top: var(--stack-v); }
+#view > :first-child:not(.scroll) { margin-top: var(--stack-v); }
+#view > .tree-wrap { margin-top: var(--stack-v); flex: 1 1 auto; height: auto; min-height: 0; }
+#page .page { padding-top: var(--stack-b); }
+#page .page > .safe-top { display: none; }
+#overlay .sheet { max-height: calc(100% - var(--stack-b) - 4px) !important; }
+#overlay .sheet .addinv-cancel { position: static; }
+#surface-tour, #flippy-explain { display: none !important; }
+
+/* Tree: the canvas is never cut by a line under the add fields. It runs under the floating controls instead. */
+#ttrack, .tree-stage { overflow: visible !important; }
+.tree-wrap .tpage { overflow: visible; }
+.tree-add-row, .tree-tools-right, .zoom.tree-tools-right, .ptitle.page-banner, .tree-wrap .ptitle { z-index: 8; }
+
+/* Tree add fields: narrower, the plus sits on the LEFT inside each field. */
+.tree-add-row { width: auto; max-width: none; padding: 8px 0 8px 10px; gap: 8px; align-items: flex-start; }
+.tree-add-row .plus-row { position: relative; width: 190px; max-width: calc(100vw - 96px); gap: 0; }
+.tree-add-row .plus-row .field { flex: 1; margin: 0; }
+.tree-add-row .plus-row .field input { padding-left: 44px !important; height: 40px; }
+#app .tree-add-row .plus-row .plus-btn, #app .tree-add-row .plus-row .plus-btn:active {
+  position: absolute; left: 4px; top: 50%; transform: translateY(-50%) !important; z-index: 2;
+  width: 32px; height: 32px; border-radius: 10px; font-size: 20px; line-height: 1;
+  box-shadow: none !important; border: 1px solid var(--line); background: var(--elev); color: var(--text);
+}
+[data-theme="dark"] #app .tree-add-row .plus-row .plus-btn { background: #2A2F36; }
+
+/* Deals while Inactive: readable, with the reason on screen */
+#view.deals-inactive .deck, #view.deals-inactive .swipes { opacity: 1; filter: none; pointer-events: auto; }
+#view.deals-inactive .swipes button, #view.deals-inactive #topcard .seg2 button { opacity: .5; }
+.deals-inactive-note { display: flex; gap: 8px; align-items: flex-start; margin: 2px 14px 6px; padding: 9px 12px; border-radius: 14px; background: var(--warn-bg); color: var(--text); font-size: 12.5px; line-height: 1.35; }
+.deals-inactive-note .dot { width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+
+/* Move sheet */
+.move-sheet .btn { width: 100%; }
+/* 33.3: every sheet sits at the bottom, under the header and bubble (b33 made the add sheet relative, which pinned it to the top) */
+#overlay > .sheet { position: absolute !important; bottom: 0; top: auto; }
+
+/* 33.3 scroll-under: at rest each view sits just below the bubble (or the header with no bubble);
+   scrolling up slides it under them while the header and bubble stay put. */
+/* Chats: the Pursue/Finalize and Buy/Sell rows scroll with the list, so nothing leaves a gap. */
+#view:has(> .deckbar + .scroll) { display: block; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+#view:has(> .deckbar + .scroll) > .scroll { overflow: visible; padding-top: 0 !important; min-height: 0; }
+/* Chat thread: the whole page scrolls; the message box stays pinned at the bottom. */
+#page .page:has(> #msgs) { display: block; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+#page .page:has(> #msgs) > #msgs { overflow: visible; min-height: calc(100% - var(--stack-b) - 130px); }
+#page .page:has(> #msgs) > .composer { position: sticky; bottom: 0; z-index: 3; background: var(--bg); }
+/* Sheets taller than the room below the bubble run to the top edge: their content starts just below
+   the bubble and slides up under it. Short sheets stay as they were. */
+#overlay > .sheet.tall333 { max-height: 100% !important; padding-top: calc(var(--stack-b) + 4px); border-radius: 0; }
+#overlay > .sheet.tall333 > .sheet-close { top: calc(var(--stack-b) + 6px); }
+/* Tree: items panned upward pass under the bubble and header instead of being cut off below them. */
+#view > .tree-wrap { overflow: visible !important; clip-path: inset(calc(-1 * var(--stack-v)) 0 0 0); }
 </style>
 </head>
 <body>
@@ -3292,7 +3390,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '33.2';
+const BUILD = '33.3';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -3667,11 +3765,11 @@ async function setBotsActive(on) {
     const r = await api('/api/bots', { method: 'POST', body: { state } });
     if (r && r.ok) applyBotsPayload(r);
     else toast((r && r.error) || "Couldn't save this on the server");
-  } catch (e) { S.apiOffline = true; toast("Can't reach the server · bots are offline"); if (S.setupDone) render(); }
+  } catch (e) { S.apiOffline = true; toast("Can't reach the server right now"); if (S.setupDone) render(); }
   if (isReal()) {
     queueAction(on ? 'bots_resume' : 'bots_pause', { state }, { summary: on ? 'Activate my agents' : 'Pause all my agents' });
-    toast(on ? 'Bots active · your agent can work now' : 'Bots inactive · your agent will do nothing');
-  } else toast(on ? 'Bots active · your agent can work now' : 'Bots inactive');
+    toast(on ? 'Active. I can work now.' : 'Inactive. I won\'t do any marketplace work.');
+  } else toast(on ? 'Active. I can work now.' : 'Inactive');
   if (on && !S.settings.availabilitySet) setTimeout(() => availPrompt(null), 300);
 }
 
@@ -4090,7 +4188,7 @@ function dealsView() {
   const demo = isDeckDemo();
   let paused = '';
   if (demo) {
-    paused = `<div class="sample-banner"><span style="font-size:18px">🧪</span><div class="tx"><div class="t">Sample deals · practice only</div><div class="u">Cards are marked Sample. They never go into your history, and nothing is sent to bots or sellers. Exit clears them.</div></div><button class="btn sm sec" data-act="exitdeckdemo">Exit</button></div>`;
+    paused = `<div class="sample-banner"><span style="font-size:18px">🧪</span><div class="tx"><div class="t">Sample deals · practice only</div><div class="u">Cards are marked Sample. They never go into your history, and nothing is sent to sellers. Exit clears them.</div></div><button class="btn sm sec" data-act="exitdeckdemo">Exit</button></div>`;
   } else if (!S.botsActive) {
     const tryBtn = real ? '<button class="btn sm sec" data-act="deckdemo">Try decks with sample deals</button>' : '';
     paused = `<div class="paused ${real ? 'paused-stack' : ''}"><div class="paused-row"><span style="font-size:18px">⏸️</span><div class="tx"><div class="t">${real ? 'Bots off · your agents are paused' : 'Bots off'}</div><div class="u">${real ? 'Try the flip-book decks with sample deals — they never touch your real data or notify anyone. Real cards still wait in your queue until you Activate.' : "No scanning, no messages, no offers. After you Activate, I'll ask when you can meet today."}</div></div><button class="btn sm" data-act="bots">Activate</button></div>${tryBtn}</div>`;
@@ -4388,7 +4486,7 @@ function chatsView() {
   const rows = live.map((t) => `<div class="thread" data-act="thread" data-id="${t.id}"><div class="av">${t.emoji}</div><div class="tmain">
     <div class="ttop"><div class="ttl">${esc(t.name)}</div><div class="ttime">${ago(t.time)}</div></div>
     <div class="tsub"><div class="l"><span class="tagp ${STATUS_CLS[t.status] || 'asked'}">${t.status}</span>${t.unread ? `<span class="badge">${t.unread}</span>` : ''}</div>
-    <div class="who">${t.status === 'Notes' ? '<span class="small muted">Notes</span>' : `<button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button><button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bot</button>`}</div></div></div></div>`).join('')
+    <div class="who">${t.status === 'Notes' ? '<span class="small muted">Notes</span>' : `<button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button><button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bird</button>`}</div></div></div></div>`).join('')
     || '<div class="empty" style="position:relative;padding:40px">No active chats. Swipe right on a deal to start one.</div>';
   return seg + `<div class="scroll" style="display:flex;flex-direction:column">${rows}<div style="flex:1"></div>
     <button class="archive" data-act="archive"><div class="fold">${ICONS.folder}</div><div style="text-align:left"><div class="t">Archive</div></div><div class="c">${arch.length}</div><span style="color:var(--dim)">${ICONS.chev}</span></button></div>`;
@@ -4398,19 +4496,19 @@ function openThread(id) {
   const t = S.threads.find((x) => x.id === id); if (!t) return toast('Chat not found');
   t.unread = 0; save();
   const draw = () => {
-    const msgs = t.msgs.map((m) => m.f === 'sys' ? `<div class="sysmsg">${esc(m.t)}${m.actionId ? ' ' + actionChip(m.actionId) : ''}</div>` : `<div class="msg ${m.f === 'them' ? 'them' : 'mine'}"><span class="by">${m.f === 'bot' ? (m.draft ? 'Draft for your agent' : 'Bot') : m.f === 'me' ? 'You' : 'Seller'}</span>${esc(m.t)}${m.actionId ? `<div class="mstat">${actionChip(m.actionId)}</div>` : ''}</div>`).join('');
+    const msgs = t.msgs.map((m) => m.f === 'sys' ? `<div class="sysmsg">${esc(m.t)}${m.actionId ? ' ' + actionChip(m.actionId) : ''}</div>` : `<div class="msg ${m.f === 'them' ? 'them' : 'mine'}"><span class="by">${m.f === 'bot' ? (m.draft ? 'Draft from Bird' : 'Bird') : m.f === 'me' ? 'You' : 'Seller'}</span>${esc(m.t)}${m.actionId ? `<div class="mstat">${actionChip(m.actionId)}</div>` : ''}</div>`).join('');
     const counter = t.status === 'Countered' && !t.archived ? `<div style="display:flex;gap:8px;padding:8px 12px"><button class="btn sm" data-tact="acceptc" style="flex:1">Accept counter</button><button class="btn sm sec" data-tact="declinec" style="flex:1">Decline</button></div>` : '';
     const notes = t.status === 'Notes';
-    const who = notes ? `<span class="small muted" style="padding-right:8px">Your notes</span>` : `<div class="who"><button class="${t.mode === 'me' ? 'on' : ''}" data-tact="mode" data-v="me">Me</button><button class="${t.mode === 'bot' ? 'on' : ''}" data-tact="mode" data-v="bot">Bot</button></div>`;
+    const who = notes ? `<span class="small muted" style="padding-right:8px">Your notes</span>` : `<div class="who"><button class="${t.mode === 'me' ? 'on' : ''}" data-tact="mode" data-v="me">Me</button><button class="${t.mode === 'bot' ? 'on' : ''}" data-tact="mode" data-v="bot">Bird</button></div>`;
     $('#page').innerHTML = `<div class="page"><div class="safe-top"></div><div class="pghdr"><button class="back" data-tact="back">‹</button><div class="av" style="width:38px;height:38px;font-size:19px">${t.emoji}</div><div class="tt"><b>${esc(t.name)}</b><span class="tagp ${STATUS_CLS[t.status] || 'asked'}">${t.status}</span></div>
       ${who}</div>
       <div class="msgs" id="msgs">${notes ? '' : isReal() ? '<div class="sysmsg">Real chat · your agent sends only what you tap</div>' : '<div class="sysmsg">Sample chat · nothing is sent to a real seller</div>'}${msgs}</div>${counter}
-      <div class="composer"><input id="cmp" placeholder="${notes ? 'Write a note to yourself' : t.mode === 'bot' ? 'Bot is handling this · type to take over' : 'Message the seller'}" enterkeyhint="send"><button class="btn sm" data-tact="send">Send</button></div></div>`;
+      <div class="composer"><input id="cmp" placeholder="${notes ? 'Write a note to yourself' : t.mode === 'bot' ? 'Bird is handling this. Type to take over.' : 'Message the seller'}" enterkeyhint="send"><button class="btn sm" data-tact="send">Send</button></div></div>`;
     const ms = $('#msgs'); ms.scrollTop = ms.scrollHeight;
     $$('[data-tact]', $('#page')).forEach((b) => b.onclick = () => {
       const a = b.dataset.tact;
       if (a === 'back') { $('#page').innerHTML = ''; render(); }
-      else if (a === 'mode') { if (t.mode === b.dataset.v) return; t.mode = b.dataset.v; if (isReal()) queueAction('chat_mode', { threadId: t.id, dealId: t.dealId || null, item: t.name, mode: t.mode }, { summary: `${t.name}: ${t.mode === 'bot' ? 'agent handles chat' : 'I take over chat'}`, platform: t.platform }); save(); draw(); }
+      else if (a === 'mode') { if (t.mode === b.dataset.v) return; t.mode = b.dataset.v; if (isReal()) queueAction('chat_mode', { threadId: t.id, dealId: t.dealId || null, item: t.name, mode: t.mode }, { summary: `${t.name}: ${t.mode === 'bot' ? 'Bird handles chat' : 'I take over chat'}`, platform: t.platform }); save(); draw(); }
       else if (a === 'send') send();
       else if (isReal() && (a === 'acceptc' || a === 'declinec')) {
         const acc = a === 'acceptc';
@@ -4491,7 +4589,7 @@ function pickupSheet(f) {
   const locs = S.money.locations;
   let from = (locs.find((l) => l.amt >= f.price) || locs[0] || {}).id;
   openSheet(`<div class="sh-t">${esc(f.name)}</div><div class="sh-s">Journey logged · ${f.journey.miles.toFixed(1)} mi${f.journey.gas != null ? ' · gas ≈ ' + money2(f.journey.gas) : ''}</div>
-    <div class="cnote mt12">${bird(36)}<div class="speech"><div class="tail l"></div><p>Got it? Mark it picked up and I'll add a bubble to your Tree, take ${money(f.price)} from your budget and archive the chat.</p></div></div>
+    <div class="cnote mt12">${bird(36)}<div class="speech"><div class="tail l"></div><p>Picked it up? Mark it picked up and I'll add it to your inventory on the Tree, take ${money(f.price)} from your buying power, and archive the chat.</p></div></div>
     <div class="lab">Paid from</div><div class="chips">${locs.map((l) => `<button class="chip ${l.id === from ? 'on' : ''}" data-from="${l.id}">${l.emoji} ${esc(l.name)} · ${money(l.amt)}</button>`).join('')}</div>
     <button class="btn" id="pku">Mark picked up</button><button class="btn sec" data-act="closeov">Not yet</button>`);
   $$('[data-from]').forEach((b) => b.onclick = () => { from = b.dataset.from; $$('[data-from]').forEach((x) => x.classList.toggle('on', x === b)); });
@@ -5065,7 +5163,7 @@ function pageEdgesHTML(p) {
   Object.entries(niches).forEach(([k, arr]) => {
     const bot = arr.reduce((a, n) => (n.y > a.y ? n : a));
     const midX = arr.reduce((s, n) => s + n.x, 0) / arr.length;
-    pills += `<div class="niche root" style="left:${midX}px;top:${bot.y + 52}px">${esc(k)}</div>`;
+    pills += `<div class="niche root" style="left:${bot.x}px;top:${bot.y + 52}px">${esc(k)}</div>`; // 33.3: centered on its item
   });
   return { svg, pills };
 }
@@ -5539,7 +5637,7 @@ function addBubbleSheet() {
         } else { nd.x = clamp(ax + (Math.random() * 100 - 50), 40, WW - 40); nd.y = clamp(my - 125, 80, WH - 50); placeFree(p, nd); p.edges.push([fromN[0].id, nd.id]); }
         p.nodes.push(nd);
       }
-      save(); closeOverlay(true); render(); toast('Bubble added');
+      save(); closeOverlay(true); render(); toast('Added to inventory');
     };
   };
   draw.vals = {};
@@ -5793,6 +5891,11 @@ function maybeAnnounceTradeLevel() {
 function expensesStartISO() {
   const asISO = (d) => {
     const s = String(d || '').trim();
+    // Build 33.3: a full timestamp (UTC "Z" or an offset) is shown as its America/Chicago date.
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s) && typeof chicagoISODate === 'function') {
+      const c = chicagoISODate(s);
+      if (c) return c;
+    }
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
     return '';
   };
@@ -6858,7 +6961,7 @@ function drawPlatWiz() {
     body = `<div class="lab">${cat.emoji} ${esc(displayPickName())}</div>
       <div class="pbox"><div class="k">How we'd connect</div><p>${esc(info.how)}</p><div class="k mt12">Sign-in</div><p>${esc(info.login)}</p></div>
       ${real ? `<div class="wnote">${bird(28)}<span>In Real mode your own Grok agent does this in its own browser, signed in as you, one tap = one action. This shows the longer-term integration path too.</span></div>` : ''}
-      <div class="lab">What the bots will do</div><ul class="will">${info.will.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="lab">What I will do</div><ul class="will">${info.will.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="lab">What they won't do</div><ul class="wont">${info.wont.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   } else if (i === 2 && real) {
     body = `<div class="cnote">${bird(44)}<div class="speech"><div class="tail l"></div><div class="t">No password in Paperflip</div><p>Your own Grok agent opens ${esc(displayPickName())} in its own browser. If it needs you to sign in, you do it there yourself. Paperflip only stores the account name you type below.</p></div></div>
@@ -6879,7 +6982,7 @@ function drawPlatWiz() {
       <div class="chips">${Object.entries(PW.cats).map(([k, v]) => `<button class="chip ${v ? 'on' : ''}" data-pw="cat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
   } else if (i === 4) {
     body = `<div class="cnote">${bird(36)}<div class="speech"><div class="tail l"></div><p>${real ? `Your agent follows these rules on ${esc(displayPickName())}. It never offers a price you didn't tap.` : `These rules apply only if a real, allowed messaging API exists for ${esc(displayPickName())}. No message is sent until you Activate and confirm.`}</p></div></div>
-      <button class="trow" style="width:100%;text-align:left" data-pw="qo"><span>Bots may send question-only openers</span><span class="toggle sm ${PW.questionOpeners ? 'on' : ''}"><i></i></span></button>
+      <button class="trow" style="width:100%;text-align:left" data-pw="qo"><span>I may send question-only openers</span><span class="toggle sm ${PW.questionOpeners ? 'on' : ''}"><i></i></span></button>
       <button class="trow" style="width:100%;text-align:left" data-pw="price"><span>Need my tap for any price</span><span class="toggle sm ${PW.priceNeedsTap ? 'on' : ''}"><i></i></span></button>
       ${agentPickerHTML()}`;
   } else if (real) {
@@ -7185,7 +7288,6 @@ function settingsView() {
     <div class="sblock" id="settings-end">
       <div class="lh"><span class="k">Setup and profile</span></div>
       <button class="btn sec mt8" data-act="rerunsetup">Run setup again</button>
-      <button class="btn sec mt8" data-act="replaytour">Replay tour</button>
       <button class="btn sec mt8" data-act="resetprofile" style="color:var(--bad)">Reset profile</button>
       <div class="sh mt8"> times before it erases this profile and starts setup over. Your person and PIN stay.</div>
     </div>
@@ -7491,14 +7593,14 @@ const WIZ_BUBBLES = {
   wishlist: 'A wishlist is stuff you\'d like to either end up with or use for a while, then trade or sell again later. Think tools, clothing, camping gear, holiday items. You can skip this and add items anytime from Settings.',
   origin: 'Use the address bar and slider to tell me how far you\'re willing to drive for a deal. Adding a home location is optional, and this can be adjusted anytime in Settings.',
   places: 'Important locations help you log your miles and expenses effortlessly with just a few taps. Add things like your home base, storage unit(s), and preferred meetup places. Every location needs a nickname. A ZIP by itself is not an important location. Check all that apply: Home base, Storage, or Meetup spot.',
-  storagedim: 'Storage dimensions limit the size of items your bots will search for. Next, you\'ll add cargo space — another size limit. Fit uses the tighter of cargo and storage when both are known.',
-  vehicles: 'Cargo space limits keep your bots from chasing listings you don\'t have room to haul. The iPhone Measure app works great as a measuring tape.',
+  storagedim: 'Storage dimensions limit the size of items I will search for. Next, you\'ll add cargo space — another size limit. Fit uses the tighter of cargo and storage when both are known.',
+  vehicles: 'Cargo space limits keep me from chasing listings you don\'t have room to haul. The iPhone Measure app works great as a measuring tape.',
   schedule: 'Set the hours you can usually meet each day. Skip, and I\'ll ask you per deal you pursue instead.',
   inventory: 'Log anything you already have to flip: tools in the garage, a lamp you don\'t use, whatever\'s ready. You can even add things you still use and lock them so they only trade for the same kind of item, like a different model. You can skip and add items later from the trade tree.',
-  buying: 'Buying power is how much you can put into flips right now. Optionally cap how much goes into any one item, so you can work more than one deal. If you enter $0, your bots start your journey by searching for free stuff worth picking up that fits your transport and storage and is within your max driving distance. You can switch this on or off anytime in Settings.',
-  markets: 'These are the marketplaces your agent will search. Bots won\'t start looking for deals until you activate the main toggle in the app\'s header.',
+  buying: 'Buying power is how much you can put into flips right now. Optionally cap how much goes into any one item, so you can work more than one deal. If you enter $0, I start your journey by searching for free stuff worth picking up that fits your transport and storage and is within your max driving distance. You can switch this on or off anytime in Settings.',
+  markets: 'These are the marketplaces your agent will search. I won\'t start looking for deals until you activate the main toggle in the app\'s header.',
   calendar: 'So the app can put meetups on your calendar and remind you before you go. Connect Google Calendar to add events with reminders.',
-  lockmeetup: 'Bots will only offer the spot selected. Change anytime.',
+  lockmeetup: 'I will only offer the spot selected. Change anytime.',
 };
 const WIZ_UI = { bubble: '', scroll: 0 };
 
@@ -8704,29 +8806,21 @@ function bindWizard() {
 }
 </script>
 <script>'use strict';
-/* First-run walkthrough. Skippable, replayable from Settings. */
+/* First-run walkthrough: removed in build 33.3. */
 
-const TOUR_STEPS = [
-  { tab: 'tree', sel: '#view', title: 'Trade tree', body: 'Your items and the trades that led to them. Add a bubble or a new page (another tree canvas), hold-and-drag to arrange (a child always stays above the items that fed it), or turn on Drag screen to pan. Glow means you own it; a cash bubble is a sale. Open a notes chat from any item. When you add or edit an item, you can mark it as a Small item (about 12×12×12 in) or type its depth, width, height, and weight so I can check whether it fits your vehicle.' },
-  { tab: 'chats', sel: '#view', title: 'Chats', body: 'Conversations with sellers live here. In Real mode, a message you send is queued for your own agent. Switch Me / Bot when you want to take over a thread.' },
-  { tab: 'deals', sel: '.bots-wrap', title: 'Your bots switch', body: 'This is the master switch for flipping. Slide the toggle right to turn bots on (then confirm Activate). Slide it left to turn them off. It starts off, and nothing is sent while it is off.' },
-  { tab: 'deals', sel: '#deckbar', title: 'Pursue and Finalize', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Hold this bar, or hold the Deals tab, to switch decks.' },
-  { tab: 'deals', sel: '#deck', title: 'Your deal decks', body: 'These are your deal decks. The Pursue deck is a stack of freshly curated listings based on your settings and preferences. Swipe right to pursue, left to skip, or up for As is. The Finalize deck is a stack of completed negotiations. Swipe right to agree to the set time and date, or left to decline.' },
-  { tab: 'money', sel: '#view', title: 'Money', body: 'Your budget, profit, and mileage. Tap the balance to edit it — edits ask for a reason so you can keep track of your profit history. Mileage entries show the vehicle you used. Expenses show the total since you started, and an average per month once you have three months of data. Recurring costs and the reinvest vs take-home split live on this tab.' },
-  { tab: 'money', sel: '#expenses-stat', title: 'Expenses so far', body: 'This is everything you have paid since you started — recurring costs plus pickup expenses like gas and fees. Average per month stays as a dash until you have at least three months of data.' },
-  { tab: 'money', sel: '#costs-summary', title: 'Recurring costs', body: 'Storage, vehicle rentals, and other recurring costs are tracked here with a tax category, so tax time is easier. Open the breakdown anytime from this card.' },
-  { tab: 'money', sel: '#cost-add-btn', title: 'Add a cost', body: 'Use Add a cost for things like a dolly, straps, tarps, bungee cords, a trailer hitch or rental, cleaning and repair supplies, or marketplace fees. One-time or recurring — it all lands in your expense history.', enter: function () { if (typeof openCostsPage === 'function') openCostsPage(); } },
-  { tab: 'settings', sel: '#home-storage, .settings', title: 'Settings, home, and your wishlist', body: 'Where you are flipping from, important locations, vehicles, niches, and your agents all live here. The address or ZIP plus the radius is how far the bots search. Important locations (home base, storage, meetup spots) help log miles and expenses and give bots places to suggest for meetups — they never confirm a place without your tap. Name each vehicle or trailer and, if you know it, the cargo size (depth × width × height in inches). Also set the storage unit size when you have one — fit badges use the tighter of cargo and storage, plus any Limit item size you set in Settings. A measuring tape or the iPhone Measure app works great. Appearance is near the bottom. Under it you can replay this walkthrough, run setup again, or reset your profile.' },
-];
+const TOUR_STEPS = []; // Build 33.3: walkthrough removed. All help lives in Tip Tap Mode.
 
-function tourActive() { return !!(S && S.tour && S.tour.open); }
+function tourActive() { if (S && S.tour) S.tour.open = false; return false; }
 
 function maybeStartTour() {
+  return;
   if (!S || !S.setupDone || lockActive()) return;
   if (S.tour && (S.tour.done || S.tour.skipped || S.tour.open)) return;
   startTour(0);
 }
 function startTour(at) {
+  if (S && S.tour) S.tour.open = false;
+  return;
   if (typeof hideSurfaceTour === 'function') hideSurfaceTour();
   S.tour = S.tour || {};
   S.tour.open = true;
@@ -8820,7 +8914,7 @@ function tourAct(act) {
     S.tour.i = Math.max(0, (S.tour.i || 0) - 1); save(); render(); requestAnimationFrame(drawTour); return true;
   }
   if (act === 'tourskip') { endTour(true); return true; }
-  if (act === 'replaytour') { S.tours = {}; startTour(0); return true; }
+  if (act === 'replaytour') return true;
   return false;
 }
 </script>
@@ -9098,19 +9192,12 @@ function addMeetupToCalendar(opts) {
 }
 
 /* ---------- per-surface tours ---------- */
-const SURFACE_TOURS = {
-  deals: { title: 'Deals', body: 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active on the right of the header switch when you want your agent working. Swipe right to pursue, left to skip, up for As is.' },
-  'deals-finalize': { title: 'Finalize', body: "On these cards, your bots have already shared your availability and usual spots and asked for their best time and place within those. When you accept, a confirmation with your final time and place is sent to them. You can also set your calendar and reminders right from here. Swipe right to accept, left to decline." },
-  tree: { title: '', body: 'Here you can see your inventory and all your trades so far.', noButtons: true },
-  money: { title: 'Money', body: 'Your budget, profit, and expenses. Tap Cash profit so far to toggle the growth percentage. Estimated inventory value skips items with a very wide value range — those show up as + chips you can tap. Ranges come from comps and estimates on each item.' },
-  settings: { title: 'Settings', body: 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Limit item size and max per cash offer are sliders. Keeping cash offers to a percentage lets bots move faster without tripping over each other, so you can make more deals — more trades on the left, bigger trades on the right.' },
-  costs: { title: 'Expenses', body: 'Log gas, fees, mileage, storage rent, and other costs here. Tick Recurring to have a cost repeat on a date, and attach a receipt or agreement if you have one.' },
-  'add-bubble': { title: 'Add an item', body: 'Fill in what you can. The bots will fill in the blanks, log it as inventory, and use it to find deals and offer trades. Lock meetup location if this item has to stay at one place. Don\'t offer for trade keeps it off trade offers. Tapping For sale adds list-for-cash settings in this same window.' },
-  trip: { title: 'How this trip will look', body: 'About to head off for a deal? Log the trip here. Tap two location bubbles to add a leg, then adjust miles and pick a vehicle. Tick Set a reminder to add it to your calendar. Additional rental cost and last known gas price are optional.' },
-  postpone: { title: 'Postpone', body: 'A default message is ready to send. Edit it if you want a different note, then Send. Nothing is confirmed until you tap.' },
-};
+const SURFACE_TOURS = {};
 
 function maybeSurfaceTour(id) {
+  // Build 33.3: first-visit cards are gone. All help lives in Tip Tap Mode.
+  if (typeof hideSurfaceTour === 'function') hideSurfaceTour();
+  return;
   if (!S || !S.setupDone) return;
   if (typeof lockActive === 'function' && lockActive()) return;
   if (typeof tourActive === 'function' && tourActive()) {
@@ -9140,10 +9227,6 @@ function showSurfaceTour(key, step) {
     <div class="cnote">${typeof bird === 'function' ? bird(40) : ''}<div class="speech"><div class="tail l"></div>
       <div class="t">${esc(step.title)}</div>
       <p>${esc(step.body)}</p>
-      <div class="tour-nav">
-        <button class="btn sec sm" data-act="tourhide" data-k="${esc(key)}">Don't remind me again</button>
-        <button class="btn sm" data-act="tourack" data-k="${esc(key)}">Got it</button>
-      </div>
     </div></div>
   </div>`;
 }
@@ -9298,7 +9381,7 @@ function bindItemExtra(prefix, rec, redraw) {
   const lock = document.getElementById(prefix + 'lockmeet');
   if (lock) lock.onchange = () => {
     rec.lockMeetup = lock.checked;
-    if (lock.checked && typeof setSheetFlippy === 'function') setSheetFlippy((typeof WIZ_BUBBLES !== 'undefined' && WIZ_BUBBLES.lockmeetup) || 'Bots will only offer the spot selected. Change anytime.');
+    if (lock.checked && typeof setSheetFlippy === 'function') setSheetFlippy((typeof WIZ_BUBBLES !== 'undefined' && WIZ_BUBBLES.lockmeetup) || 'I will only offer the spot selected. Change anytime.');
     if (redraw) redraw();
   };
   const same = document.getElementById(prefix + 'sametrade');
@@ -9616,34 +9699,8 @@ function setSheetFlippy(text) {
   if (typeof bindFlippyPin.place === 'function') bindFlippyPin.place();
 }
 
-/* Override surface tours to use the pinned header. */
-const _showSurfaceTourBase = (typeof showSurfaceTour === 'function') ? showSurfaceTour : null;
-showSurfaceTour = function (key, step) {
-  step = step || {};
-  let root = document.getElementById('surface-tour');
-  if (!root) {
-    root = document.createElement('div');
-    root.id = 'surface-tour';
-    (document.getElementById('app') || document.body).appendChild(root);
-  }
-  root.className = 'flippy-pin';
-  const noBtn = !!step.noButtons;
-  const nav = noBtn ? '' : `<div class="tour-nav">
-      <button class="btn sec sm" data-act="tourhide" data-k="${esc(key)}">Don't remind me again</button>
-      <button class="btn sm" data-act="tourack" data-k="${esc(key)}">Got it</button>
-    </div>`;
-  root.innerHTML = `<div class="wiz-head">${typeof bird === 'function' ? bird(44) : ''}<div class="wiz-q"><div class="tail"></div>
-      ${step.title ? `<div class="s2-title">${esc(step.title)}</div>` : ''}
-      <div class="s2">${esc(step.body || '')}</div>
-      ${nav}
-    </div></div>`;
-  if (noBtn) {
-    S.tours = S.tours || {};
-    if (S.tours[key] !== 'hidden') S.tours[key] = 'shown';
-  }
-  if (typeof bindFlippyPin.place === 'function') bindFlippyPin.place();
-  else bindFlippyPin();
-};
+/* Build 33.3: surface tour cards removed. */
+showSurfaceTour = function () { if (typeof hideSurfaceTour === 'function') hideSurfaceTour(); };
 
 /* ---- risk + QC (heuristic; not a live model) ---- */
 function riskBreakdownFor(c) {
@@ -9820,7 +9877,7 @@ function startGroupItems() {
   S.ui = S.ui || {};
   S.ui.grouping = true;
   S.ui.groupIds = [];
-  if (typeof toast === 'function') toast('Tap two or more items, then tap Group items again to bundle them');
+  if (typeof toast === 'function') toast('Tap two or more inventory icons, then the check mark to confirm.');
   if (typeof render === 'function') render();
 }
 function finishGroupItems() {
@@ -9951,14 +10008,11 @@ function investmentSoFar() {
 if (typeof WIZ_BUBBLES === 'object') {
   WIZ_BUBBLES.schedule = 'Set the hours you can usually meet each day. Skip, and I\'ll ask you per deal you pursue instead. When a schedule is on, I only offer the next couple of days, unless a seller is out of town until a later date — then I can refer to the rest of the week. In Settings you can use a manual week or a connected calendar (calendar read is not live yet).';
   WIZ_BUBBLES.markets = 'These are the marketplaces your agent will search. Paperflip never contacts a marketplace and never asks for a password — your own agent signs in on its own browser. Bots won\'t start looking for deals until you activate the main toggle in the app\'s header.';
-  WIZ_BUBBLES.additem = 'Fill in what you can — every field is optional except a name. The bots fill in the blanks. If you leave Came from blank, I start a new seed tree on its own page, or on that niche\'s page if you picked a niche. Purchased items ask whether the money came from your budget or is additional. Lock a meetup spot or schedule if this item has to stay put.';
-  WIZ_BUBBLES.lockschedule = 'Bots will only offer the hours you enter here. Change anytime.';
+  WIZ_BUBBLES.additem = 'Fill in what you can — every field is optional except a name. I fill in the blanks. If you leave Came from blank, I start a new seed tree on its own page, or on that niche\'s page if you picked a niche. Purchased items ask whether the money came from your budget or is additional. Lock a meetup spot or schedule if this item has to stay put.';
+  WIZ_BUBBLES.lockschedule = 'I will only offer the hours you enter here. Change anytime.';
   WIZ_BUBBLES.availcal = 'Connect Google Calendar so I can work around times you are already busy, suggest meetup times, and add events with reminders. Switch to Manual entry to set hours per day instead.';
 }
 
-if (typeof SURFACE_TOURS === 'object' && SURFACE_TOURS['add-bubble']) {
-  SURFACE_TOURS['add-bubble'].body = 'Fill in what you can. Every field is optional except a name. The bots fill in the blanks, log it as inventory, and use it to find deals. Don\'t offer for trade keeps it off trade offers. Tapping For sale adds list-for-cash settings in this same window. Lock a meetup location or schedule if this item has to stay at one place or time.';
-}
 
 /* ---------- Locations / vehicles: saved list + exactly one blank row ---------- */
 function placesLocationsHTML(kind) {
@@ -10101,7 +10155,6 @@ function settingsView() {
     <div class="sblock" id="settings-end">
       <div class="lh"><span class="k">Setup and profile</span></div>
       <button class="btn sec mt8" data-act="rerunsetup">Run setup again</button>
-      <button class="btn sec mt8" data-act="replaytour">Replay tour</button>
       <button class="btn sec mt8" data-act="resetprofile" style="color:var(--bad)">Reset profile</button>
     </div>
     <div class="small muted" style="text-align:center">Paperflip · v${typeof BUILD !== 'undefined' ? BUILD : '22'}</div>
@@ -10330,7 +10383,7 @@ function chatsView() {
   let rows = live.map((t) => `<div class="thread" data-act="thread" data-id="${t.id}"><div class="av">${t.emoji}</div><div class="tmain">
     <div class="ttop"><div class="ttl">${esc(t.name)}</div><div class="ttime">${ago(t.time)}</div></div>
     <div class="tsub"><div class="l"><span class="tagp ${STATUS_CLS[t.status] || 'asked'}">${t.status}</span>${t.unread ? `<span class="badge">${t.unread}</span>` : ''}</div>
-    <div class="who">${t.status === 'Notes' ? '' : `<button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bot</button><button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button>`}</div></div></div></div>`).join('');
+    <div class="who">${t.status === 'Notes' ? '' : `<button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bird</button><button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button>`}</div></div></div></div>`).join('');
   if (!rows && role === 'seller' && typeof sellerListingCards === 'function') {
     const cards = sellerListingCards();
     rows = cards.map((c) => `<div class="thread"><div class="av">${c.emoji || '📦'}</div><div class="tmain"><div class="ttop"><div class="ttl">${esc(c.name)}</div><div class="ttime p">${c.price ? money(c.price) : ''}</div></div><div class="tsub"><div class="l"><span class="tagp offer">For sale</span></div></div></div></div>`).join('');
@@ -10421,7 +10474,7 @@ function addBubbleSheet() {
         p.nodes.push(nd);
       }
       recordInventoryInvestment(nd);
-      save(); closeOverlay(true); render(); toast('Bubble added');
+      save(); closeOverlay(true); render(); toast('Added to inventory');
     };
   };
   draw.vals = {};
@@ -10941,7 +10994,7 @@ function chatsView() {
   let rows = live.map((t) => `<div class="thread" data-act="thread" data-id="${t.id}"><div class="av">${t.emoji}</div><div class="tmain">
     <div class="ttop"><div class="ttl">${esc(t.name)}</div><div class="ttime">${ago(t.time)}</div></div>
     <div class="tsub"><div class="l"><span class="tagp ${STATUS_CLS[t.status] || 'asked'}">${t.status}</span>${t.unread ? `<span class="badge">${t.unread}</span>` : ''}</div>
-    <div class="who">${t.status === 'Notes' ? '' : `<button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bot</button><button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button>`}</div></div></div></div>`).join('');
+    <div class="who">${t.status === 'Notes' ? '' : `<button class="${t.mode === 'bot' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="bot">Bird</button><button class="${t.mode === 'me' ? 'on' : ''}" data-act="who" data-id="${t.id}" data-v="me">Me</button>`}</div></div></div></div>`).join('');
   if (!rows && role === 'seller' && typeof sellerListingCards === 'function') {
     const cards = sellerListingCards();
     rows = cards.map((c) => `<div class="thread"><div class="av">${c.emoji || '📦'}</div><div class="tmain"><div class="ttop"><div class="ttl">${esc(c.name)}</div><div class="ttime p">${c.price ? money(c.price) : ''}</div></div><div class="tsub"><div class="l"><span class="tagp offer">For sale</span></div></div></div></div>`).join('');
@@ -11133,7 +11186,7 @@ function dealsView() {
   const demo = isDeckDemo();
   let paused = '';
   if (demo) {
-    paused = `<div class="sample-banner"><span style="font-size:18px">🧪</span><div class="tx"><div class="t">Sample deals · practice only</div><div class="u">Cards are marked Sample. They never go into your history, and nothing is sent to bots or sellers. Exit clears them.</div></div><button class="btn sm sec" data-act="exitdeckdemo">Exit</button></div>`;
+    paused = `<div class="sample-banner"><span style="font-size:18px">🧪</span><div class="tx"><div class="t">Sample deals · practice only</div><div class="u">Cards are marked Sample. They never go into your history, and nothing is sent to sellers. Exit clears them.</div></div><button class="btn sm sec" data-act="exitdeckdemo">Exit</button></div>`;
   } else if (!S.botsActive) {
     const tryBtn = real ? '<button class="btn sm sec" data-act="deckdemo">Try decks with sample deals</button>' : '';
     paused = `<div class="paused ${real ? 'paused-stack' : ''}"><div class="paused-row"><span style="font-size:18px">⏸️</span><div class="tx"><div class="t">${real ? 'Bots off · your agents are paused' : 'Bots off'}</div><div class="u">${real ? 'Try the flip-book decks with sample deals — they never touch your real data or notify anyone. Real cards still wait in your queue until you Activate.' : "No scanning, no messages, no offers. After you Activate, I'll ask when you can meet today."}</div></div><button class="btn sm" data-act="bots">Activate</button></div>${tryBtn}</div>`;
@@ -11286,9 +11339,6 @@ if (typeof WIZ_BUBBLES === 'object') {
   WIZ_BUBBLES.availcal = 'Connect Google Calendar so I can work around times you are already busy, suggest meetup times, and add events with reminders.';
   WIZ_BUBBLES.calendar = 'So the app can put meetups on your calendar and remind you before you go. Connect Google Calendar to add events with reminders.';
 }
-if (typeof SURFACE_TOURS === 'object' && SURFACE_TOURS['deals-finalize']) {
-  SURFACE_TOURS['deals-finalize'].body = 'On these cards, your bots have already shared your availability and usual spots and asked for their best time and place within those. When you accept, a confirmation with your final time and place is sent to them. You can also set your calendar and reminders right from here. Swipe right to accept, left to decline.';
-}
 
 /* Merge the standalone calendar wizard step into the meetup step (9 steps). */
 if (typeof WIZ !== 'undefined' && Array.isArray(WIZ)) {
@@ -11341,7 +11391,7 @@ function scheduleStepHTML() {
         </div>`).join('');
   const cal = src === 'calendar'
     ? `${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('wz-') : ''}
-      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>`
+      <div class="lh mt12 cal-suggest"><span class="k">Let me suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>`
     : days;
   return `
     <section class="place-sec" data-bubble="schedule" id="sec-schedule">
@@ -11363,7 +11413,7 @@ function availabilitySettingsHTML() {
     : '';
   const cal = (s.availabilitySet && src === 'calendar')
     ? `${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('st-') : ''}
-      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest"><i></i></button></div>`
+      <div class="lh mt12 cal-suggest"><span class="k">Let me suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest"><i></i></button></div>`
     : '';
   return `<div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
       ${s.availabilitySet ? `${availabilitySourceToggleHTML(src)}${src === 'calendar' ? cal : days}` : ''}
@@ -11492,7 +11542,6 @@ function settingsView() {
     <div class="sblock" id="settings-end">
       <div class="lh"><span class="k">Setup and profile</span></div>
       <button class="btn sec mt8" data-act="rerunsetup">Run setup again</button>
-      <button class="btn sec mt8" data-act="replaytour">Replay tour</button>
       <button class="btn sec mt8" data-act="resetprofile" style="color:var(--bad)">Reset profile</button>
     </div>
     <div class="small muted" style="text-align:center">Paperflip · v${typeof BUILD !== 'undefined' ? BUILD : '23'}</div>
@@ -12065,7 +12114,7 @@ function scheduleStepHTML() {
         </div>`).join('');
   const cal = src === 'calendar'
     ? `${calendarFieldsHTML('wz-')}
-      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>`
+      <div class="lh mt12 cal-suggest"><span class="k">Let me suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>`
     : days;
   return `
     <section class="place-sec" data-bubble="schedule" id="sec-schedule">
@@ -12087,7 +12136,7 @@ function availabilitySettingsHTML() {
     : '';
   const cal = (s.availabilitySet && src === 'calendar')
     ? `${calendarFieldsHTML('st-')}
-      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>`
+      <div class="lh mt12 cal-suggest"><span class="k">Let me suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest" data-wz="calsuggest"><i></i></button></div>`
     : '';
   return `<div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
       ${s.availabilitySet ? `${availabilitySourceToggleHTML(src)}${src === 'calendar' ? cal : days}` : ''}
@@ -12721,7 +12770,7 @@ function startBundling() {
   S.ui.grouping = true;
   S.ui.bundling = true;
   S.ui.groupIds = [];
-  if (typeof toast === 'function') toast('Tap two or more items, then Confirm');
+  if (typeof toast === 'function') toast('Tap two or more inventory icons, then the check mark to confirm.');
   if (typeof render === 'function') render();
 }
 function cancelBundling() {
@@ -12756,7 +12805,7 @@ function confirmBundling() {
   tellBotsAboutBundle('bundle_confirm', rec, 'Bundle: sell/trade together · ' + label);
   if (typeof save === 'function') save();
   if (typeof render === 'function') render();
-  if (typeof toast === 'function') toast('Bundled · bots will sell or trade these together');
+  if (typeof toast === 'function') toast('Bundled. I\'ll sell or trade these together.');
 }
 function unbundleItem(id) {
   const b = bundleOf(id);
@@ -12880,7 +12929,7 @@ function meBotHTML(mode, opts) {
   const act = opts.act || 'who';
   const attr = opts.id ? ` data-id="${esc(opts.id)}"` : '';
   const key = opts.key || 'data-act';
-  return `<div class="who"><button class="${mode === 'me' ? 'on' : ''}" ${key}="${act}"${attr} data-v="me">Me</button><button class="${mode === 'bot' ? 'on' : ''}" ${key}="${act}"${attr} data-v="bot">Bot</button></div>`;
+  return `<div class="who"><button class="${mode === 'me' ? 'on' : ''}" ${key}="${act}"${attr} data-v="me">Me</button><button class="${mode === 'bot' ? 'on' : ''}" ${key}="${act}"${attr} data-v="bot">Bird</button></div>`;
 }
 function swapMeBot(html) {
   if (!html) return html;
@@ -13169,10 +13218,8 @@ function isBundleLockNote(x) {
 function showBundleLockFlippy(note, title) {
   const text = String(note || 'Those items are bundled and must be sold or traded together. Unbundle them first if you want to deal them separately.');
   const head = title || (/Don.t offer for trade/i.test(text) ? 'Kept out of trades' : (/bundle/i.test(text) ? 'This bundle stays together' : 'Heads up'));
-  if (typeof tourActive === 'function' && tourActive()) {
-    if (typeof toast === 'function') toast(text);
-    return;
-  }
+  if (typeof toast === 'function') toast(text);
+  return;
   let root = document.getElementById('surface-tour');
   if (!root) {
     root = document.createElement('div');
@@ -13188,7 +13235,6 @@ function showBundleLockFlippy(note, title) {
   root.innerHTML = `<div class="wiz-head">${birdHtml}<div class="wiz-q"><div class="tail"></div>
       <div class="s2-title">${escFn(head)}</div>
       <div class="s2">${escFn(text)}</div>
-      <div class="tour-nav"><button type="button" class="btn sm" id="bundle-lock-gotit">Got it</button></div>
     </div></div>`;
   const btn = document.getElementById('bundle-lock-gotit');
   if (btn) {
@@ -13654,10 +13700,10 @@ function headerHTML() {
   const offline = !!S.apiOffline;
   return `<div class="wm">${bird(34)}<div class="wt"><span class="w">Paperflip</span><span class="s">${TAB_TITLE[S.tab]}</span></div></div>
     <div class="bots-wrap ${on ? 'on' : 'off'}${offline ? ' offline' : ''}">
-      <button type="button" class="bots-switch" data-act="bots" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="Bots ${on ? 'active' : 'inactive'}">
-        <span class="bots-lab left">Bots inactive</span>
+      <button type="button" class="bots-switch" data-act="bots" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${on ? 'Active' : 'Inactive'}">
+        <span class="bots-lab left">Inactive</span>
         <span class="toggle ${on ? 'on' : ''}"><i></i></span>
-        <span class="bots-lab right">Bots active</span>
+        <span class="bots-lab right">Active</span>
       </button>
     </div>`;
 }
@@ -13733,8 +13779,8 @@ function handleAct(act, el) {
     case 'bots':
       if (S.botsActive) { setBotsActive(false); return; }
       openSheet(`<div class="cnote">${bird(44)}<div class="speech"><div class="tail l"></div>
-        <div class="t">Activate your agents?</div>
-        <p>This is the master switch for flipping. While <b>Bots active</b>, your own agent may work through your queue on your accounts, at a human pace. You can turn this off anytime.</p>
+        <div class="t">Switch to Active?</div>
+        <p>This is the master switch for automation. While <b>Active</b>, I may work through your queue on your accounts, at a human pace. You can turn this off anytime.</p>
         <button class="btn mt12" data-act="botsgo">Activate</button>
         <button class="btn sec mt8" data-act="closeov">Not now</button>
       </div></div>`);
@@ -13800,7 +13846,7 @@ function handleAct(act, el) {
     case 'closeov': closeOverlay(); return;
     case 'ctab': S.chatsTab = el.dataset.v; break;
     case 'thread': closeOverlay(true); return openThread(el.dataset.id);
-    case 'who': { const t = S.threads.find((x) => x.id === el.dataset.id); if (t && t.mode === el.dataset.v) return; if (t && isReal()) { t.mode = el.dataset.v; queueAction('chat_mode', { threadId: t.id, dealId: t.dealId || null, item: t.name, mode: t.mode }, { summary: `${t.name}: ${t.mode === 'bot' ? 'agent handles chat' : 'I take over chat'}`, platform: t.platform }); toast(t.mode === 'bot' ? 'Queued: your agent handles this chat' : 'Queued: your agent stops replying here'); break; } if (t) { t.mode = el.dataset.v; toast(t.mode === 'bot' ? 'Bot is handling this chat' : 'You took over this chat'); if (t.mode === 'bot' && t.status === 'Seller replied' && !S.sim.some((s) => s.tid === t.id)) S.sim.push({ tid: t.id, at: Date.now() + 6000, step: 'outcome' }); } break; }
+    case 'who': { const t = S.threads.find((x) => x.id === el.dataset.id); if (t && t.mode === el.dataset.v) return; if (t && isReal()) { t.mode = el.dataset.v; queueAction('chat_mode', { threadId: t.id, dealId: t.dealId || null, item: t.name, mode: t.mode }, { summary: `${t.name}: ${t.mode === 'bot' ? 'agent handles chat' : 'I take over chat'}`, platform: t.platform }); toast(t.mode === 'bot' ? 'I\'ll handle this chat' : 'I\'ll stop replying here'); break; } if (t) { t.mode = el.dataset.v; toast(t.mode === 'bot' ? 'I\'m handling this chat' : 'You took over this chat'); if (t.mode === 'bot' && t.status === 'Seller replied' && !S.sim.some((s) => s.tid === t.id)) S.sim.push({ tid: t.id, at: Date.now() + 6000, step: 'outcome' }); } break; }
     case 'final': return journeySheet(el.dataset.id);
     case 'archive': return archiveSheet();
     case 'addbub': return addBubbleSheet();
@@ -14174,7 +14220,7 @@ availabilitySettingsHTML = function availabilitySettingsHTML29() {
     : `<div class="seg2 mt8"><button type="button" class="${src === 'calendar' ? 'on' : ''}" data-act="availsrc" data-v="calendar">Integrate calendar</button>
         <button type="button" class="${src === 'manual' ? 'on' : ''}" data-act="availsrc" data-v="manual">Manual entry</button></div>`;
   const calBits = calOn ? `${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('st-') : ''}
-      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest"><i></i></button></div>
+      <div class="lh mt12 cal-suggest"><span class="k">Let me suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest"><i></i></button></div>
       <div class="lh mt8"><span class="k">Additional limiters</span><button type="button" class="toggle sm ${s.availabilityLimiters ? 'on' : ''}" data-act="limiters"><i></i></button></div>` : '';
   return `<div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
       ${s.availabilitySet ? `${srcToggle}${calBits}${showBlocks ? dayBlocksHTML29() : ''}` : ''}
@@ -14248,7 +14294,7 @@ headerHTML = function headerHTML29() {
       <label class="free-mode-hdr"><input type="checkbox" data-act="freestuff" ${free ? 'checked' : ''}><span>Free mode</span></label>
       <button type="button" class="bots-switch" data-act="bots" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="Bots ${on ? 'active' : 'inactive'}">
         <span class="toggle ${on ? 'on' : ''}"><i></i></span>
-        <span class="bots-lab">${on ? 'Bots active' : 'Bots inactive'}</span>
+        <span class="bots-lab">${on ? 'Active' : 'Inactive'}</span>
       </button>
     </div>`;
 };
@@ -14414,14 +14460,6 @@ dealsView = function dealsView29() {
 };
 
 /* ---------- tours ---------- */
-if (typeof SURFACE_TOURS === 'object') {
-  if (SURFACE_TOURS.settings) {
-    SURFACE_TOURS.settings.body = 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Additional limiters under Integrate calendar set the hours you will meet, on top of whatever is already busy on Google Calendar. Check the days and add time blocks — I only suggest times inside those hours.';
-  }
-  if (SURFACE_TOURS.deals) {
-    SURFACE_TOURS.deals.body = 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active when you want your agent working. Swipe right to pursue, left to skip, up for As is. Long-press the Deals tab, or press and slide up on it, for Garage sale mode.';
-  }
-}
 
 /* ---------- handleAct / bindSettings / render ---------- */
 function handleAct29Extras(act, el) {
@@ -14674,7 +14712,7 @@ function availabilitySettingsHTML30() {
   const travel = `<div class="lh mt12"><span class="k">Travel buffer</span><span class="v" id="v-travel">${esc(bufLabel)}</span></div>
       <div class="search-extra travel-stops">${slide('travelbuf', TRAVEL_STOPS30.length - 1, bufI < 0 ? 2 : bufI)}<div id="st-travel">${stopsH(TRAVEL_STOPS30.map((m) => m === 0 ? 'Off' : m + 'm'), bufI < 0 ? 2 : bufI)}</div></div>`;
   const calBits = calOn ? `${typeof calendarFieldsHTML === 'function' ? calendarFieldsHTML('st-') : ''}
-      <div class="lh mt12 cal-suggest"><span class="k">Let bots suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest"><i></i></button></div>
+      <div class="lh mt12 cal-suggest"><span class="k">Let me suggest meetup times from my calendar</span><button type="button" class="toggle sm ${s.calSuggestTimes ? 'on' : ''}" data-act="calsuggest"><i></i></button></div>
       ${travel}
       <div class="lh mt8"><span class="k">Additional limiters</span><button type="button" class="toggle sm ${s.availabilityLimiters ? 'on' : ''}" data-act="limiters"><i></i></button></div>` : '';
   return `<div class="sblock" id="avail-settings"><div class="lh"><span class="k">Default meetup availability</span><button class="toggle sm ${s.availabilitySet ? 'on' : ''}" data-act="availset"><i></i></button></div>
@@ -14863,14 +14901,6 @@ async function pollBotsWaiting30() {
 }
 
 /* ---------- tours ---------- */
-if (typeof SURFACE_TOURS === 'object') {
-  if (SURFACE_TOURS.settings) {
-    SURFACE_TOURS.settings.body = 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Under Integrate calendar, the travel buffer pads busy times so I don’t suggest a meetup too tight against what’s already on your calendar. Additional limiters set the hours you will meet, on top of those busy blocks.';
-  }
-  if (SURFACE_TOURS.deals) {
-    SURFACE_TOURS.deals.body = 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active when you want your agent working. I search in batches — when a batch is full I pause, and I only start the next one after you swipe every Pursue card. Swipe right to pursue, left to skip, up for As is. Long-press the Deals tab, or press and slide up on it, for a map: garage sales, or curb alerts when Free mode is on.';
-  }
-}
 
 /* ---------- free mode toggles map if already open ---------- */
 const _freePrev = (typeof toggleFreeMode29 === 'function') ? toggleFreeMode29 : null;
@@ -14987,8 +15017,8 @@ function maybeFlippyAutoPause31(rec) {
   const bid = (rec && rec.batch && rec.batch.id) || 'paused';
   if (S._b31PauseFlippy === bid) return;
   S._b31PauseFlippy = bid;
-  const note = 'I turned bots off. Every deal you went after is ready on Finalize.';
-  if (typeof showBundleLockFlippy === 'function') showBundleLockFlippy(note, 'Bots inactive');
+  const note = 'I switched to Inactive. Every deal you went after is ready on Finalize.';
+  if (typeof showBundleLockFlippy === 'function') showBundleLockFlippy(note, 'Inactive');
   else if (typeof toast === 'function') toast(note);
 }
 
@@ -15036,13 +15066,13 @@ async function startNewBatch31() {
       S._b31WaitFlippy = '';
       S._b31NewFlippy = '';
       applyBotsState31(r);
-      if (typeof toast === 'function') toast(r.state === 'active' ? 'New batch started' : 'New batch is ready · activate bots when you want me to search');
+      if (typeof toast === 'function') toast(r.state === 'active' ? 'New batch started' : 'New batch is ready. Switch to Active when you want me to search.');
     } else if (r && r.error === 'waiting_on_swipes') {
       if (typeof toast === 'function') toast('Swipe the rest of this Pursue batch first');
     } else if (r && r.error) {
       S._b31NeedsNewBatch = false;
       S._b31LocalEmpty = false;
-      if (typeof toast === 'function') toast('New batch is ready when you activate bots');
+      if (typeof toast === 'function') toast('New batch is ready. Switch to Active when you want me to search.');
     }
   } catch (e) {
     S._b31NeedsNewBatch = false;
@@ -15212,18 +15242,6 @@ function finishStyledNegotiate31(c, full, draft, fallback) {
 }
 
 /* Tours */
-if (typeof SURFACE_TOURS === 'object') {
-  if (SURFACE_TOURS.settings) {
-    SURFACE_TOURS.settings.body = 'Where you flip from, vehicles, storage, niches, and search parameters all live here. Under Integrate calendar, the travel buffer pads busy times so I don’t suggest a meetup too tight against what’s already on your calendar. Additional limiters set the hours you will meet, on top of those busy blocks. Match my texting style is how I learn to write like you: reply to some buyers or sellers yourself in Chats with the toggle on Me, and I will only learn from those messages.';
-  }
-  if (SURFACE_TOURS.deals) {
-    SURFACE_TOURS.deals.body = 'Pursue is new listings to go after. Finalize is meetups to confirm. Slide Bots active when you want your agent working. I search in batches — when a batch is full I wait, and I only start the next one when you tap New batch at the end of Pursue. I turn bots off only after every card is swiped and every deal you went after is ready on Finalize. Swipe right to pursue, left to skip, up for As is. Long-press the Deals tab, or press and slide up on it, for a map: garage sales, or curb alerts when Free mode is on.';
-  }
-  if (!SURFACE_TOURS.chats) {
-    SURFACE_TOURS.chats = { title: 'Chats', body: '' };
-  }
-  SURFACE_TOURS.chats.body = 'Each thread has a Me / Bot toggle. Leave it on Bot and I handle the back-and-forth. Slide it to Me and anything you type is from you. If Match my texting style is on in Settings, I learn only from those Me messages and then write like you. I never learn from messages I drafted.';
-}
 
 function installB31() {
   if (typeof handleAct === 'function' && !handleAct._b31) {
@@ -15274,145 +15292,9 @@ function ensureUi32() {
   if (S.mapSearch.radius == null) S.mapSearch.radius = DEFAULT_RADIUS_32;
 }
 
-/* ---------- Flippy long-press on any button ---------- */
-const FLIPPY_ACT_32 = {
-  tab: '', // filled per tab below
-  zin: 'Pinch with two fingers to zoom the tree.',
-  zout: 'Pinch with two fingers to zoom the tree.',
-  dragscr: 'Grab the screen. Drag to scroll the tree around. Use this to move back down to older rows.',
-  zfit: 'Recenter the tree so the current row sits in the middle of the view.',
-  recenter: 'Recenter. Puts the current inventory row on the middle line of the page.',
-  treemove: 'Move. Tap this, then drag any bubble to a new spot. The X cancels, the check keeps the new layout.',
-  treemovecancel: 'Cancel Move. Puts every bubble you dragged back where it was.',
-  treemoveok: 'Keep this layout and leave Move mode.',
-  groupitems: 'Bundle. Tap B, then tap two or more bubbles to group them. An X cancels, and the check confirms the bundle.',
-  confirmbundle: 'Confirm this bundle. The items you picked will move together.',
-  cancelbundle: 'Cancel bundling. Nothing is grouped.',
-  addbub: 'Add a new item bubble to this tree page.',
-  addpage: 'Add a new tree page.',
-  renamepage: 'The name of this tree page. Tap it to type a new name.',
-  unbundle: 'Split this bundle back into separate items.',
-  editbub: 'Edit this item’s name, notes, value, and size.',
-  openchat: 'Open the chat for this item.',
-  exitgarage: 'Go back to your deal decks.',
-  salepin: 'A sale or curb alert on the map. Tap it for the summary, photos, and directions.',
-  mapzoomin: 'Pinch with two fingers to zoom the map.',
-  mapzoomout: 'Pinch with two fingers to zoom the map.',
-  msearch: 'Search this ZIP (or your current location) for garage sales, or curb alerts when Free mode is on.',
-  usegeo: 'Use your current location instead of typing a ZIP, then pick how far to search.',
-  navigate: 'Open directions. You’ll pick Google Maps, Apple Maps, or Waze, then the map app takes the coordinates.',
-  navgoogle: 'Open this pin in Google Maps.',
-  navapple: 'Open this pin in Apple Maps.',
-  navwaze: 'Open this pin in Waze.',
-  listing: 'Open the original listing on the site it came from.',
-  photoexpand: 'Open this photo full screen at its true size. The white X at the top left closes it.',
-  photox: 'Close the full-screen photo.',
-  nextphoto: 'Show the next photo in this listing. It loops back to the first one.',
-  newbatch: 'Start a new search batch. This only works after you finish the current Pursue deck.',
-  matchstyle: 'When this is on, drafts follow the way you text, from messages you sent as Me.',
-  changepin: 'Change the 4-digit PIN that unlocks Paperflip on this profile.',
-  replaytour: 'The guided tour was removed. Long-press any button and I’ll tell you what it does.',
-  resetprofile: 'Erase the data in this app for this profile and start setup over. Your person and PIN stay.',
-  locknow: 'Lock Paperflip. You’ll need your PIN to open it again.',
-  switchperson: 'Switch to a different person on this phone.',
-  freestuff: 'Free mode. On the search page, this switches the map from garage sales to curb alerts, and back.',
-  bots: 'The master switch for your bots. When it’s off, they do no marketplace work. I won’t flip it on for you.',
-  who: 'Me means you send the message. Bot means your agent drafts or sends it, within its level.',
-  pursue: 'Pursue is the deck of new listings to go after.',
-  finalize: 'Finalize is meetups that are ready for you to confirm.',
-  setoffer: 'Set the exact offer your agent may send when you swipe right.',
-  openlisting: 'Open the listing in the browser.',
-  tourskip: 'Skip this. Long-press any button if you want an explanation instead of a tour.',
-  tournext: 'Go to the next tour step.',
-  tourback: 'Go back a tour step.',
-};
-
-const FLIPPY_TAB_32 = {
-  deals: 'Deals. This is your swipe deck. Tap Deals again while you’re already here to open the map search for garage sales, or curb alerts when Free mode is on. Tap it once more to come back to the decks.',
-  tree: 'Tree. This is your inventory map — items, bundles, and pages.',
-  chats: 'Chats. Conversations with buyers and sellers, plus drafts from your agent.',
-  money: 'Money. Cash, costs, and how your flips are adding up.',
-  settings: 'Settings. Your places, platforms, availability, and account.',
-};
-
-function flippyTextFor32(el) {
-  if (!el) return 'That’s a button. I can tell you what each one does if you long-press it.';
-  const act = el.getAttribute('data-act') || el.getAttribute('data-tact') || '';
-  const tab = el.getAttribute('data-tab') || (act === 'tab' ? el.getAttribute('data-v') : '');
-  if (tab && FLIPPY_TAB_32[tab]) return FLIPPY_TAB_32[tab];
-  if (act === 'tab' && FLIPPY_TAB_32[el.getAttribute('data-v')]) return FLIPPY_TAB_32[el.getAttribute('data-v')];
-  if (act && FLIPPY_ACT_32[act]) return FLIPPY_ACT_32[act];
-  const label = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').replace(/\s+/g, ' ').trim();
-  if (/photo|album|poi-photo/.test(el.className || '')) return FLIPPY_ACT_32.nextphoto;
-  if (label) return 'That’s “' + label + '”. Use it when you want that action. A normal tap still does the work; a long-press is just me explaining.';
-  return 'That’s a button on this screen. A normal tap still works as usual.';
-}
-
-function hideFlippyExplain32() {
-  const el = document.getElementById('flippy-explain');
-  if (el) el.remove();
-}
-
-function showFlippyExplain32(el, text) {
-  hideFlippyExplain32();
-  const host = document.getElementById('app') || document.body;
-  const box = document.createElement('div');
-  box.id = 'flippy-explain';
-  const birdHtml = (typeof bird === 'function') ? bird(44) : '';
-  box.innerHTML = `<div class="cnote"><div class="clippy" style="--s:44px"></div><div class="speech"><div class="s2">${(typeof esc === 'function' ? esc(text) : text)}</div></div></div>`;
-  if (birdHtml) {
-    const c = box.querySelector('.clippy');
-    if (c) c.outerHTML = birdHtml;
-  }
-  host.appendChild(box);
-  box.addEventListener('click', hideFlippyExplain32);
-  setTimeout(() => { if (box.isConnected) hideFlippyExplain32(); }, 8000);
-}
-
-function isExplainTarget32(t) {
-  if (!t || !t.closest) return null;
-  if (t.closest('#flippy-explain')) return null;
-  if (t.closest('input, textarea, select, [contenteditable="true"]')) return null;
-  return t.closest('button, .tab, .chip, .pillb, .btn, a.btn, [data-act], [data-tab], .pin, .poi-photo, .photo-expand, .photo-x, .ptitle-btn, .toggle, [role="button"]');
-}
-
-function bindFlippyExplains32() {
-  const app = document.getElementById('app') || document;
-  if (app._b32flippy) return;
-  app._b32flippy = true;
-  let tmr = null, startEl = null, fired = false;
-  const clear = () => { if (tmr) { clearTimeout(tmr); tmr = null; } startEl = null; };
-  app.addEventListener('pointerdown', (e) => {
-    const el = isExplainTarget32(e.target);
-    if (!el) return;
-    fired = false;
-    startEl = el;
-    tmr = setTimeout(() => {
-      fired = true;
-      if (typeof suppressClick !== 'undefined') suppressClick = true;
-      if (typeof vibe === 'function') vibe(20);
-      showFlippyExplain32(el, flippyTextFor32(el));
-    }, 450);
-  }, true);
-  const cancel = (e) => {
-    if (fired) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof suppressClick !== 'undefined') suppressClick = true;
-      setTimeout(() => { if (typeof suppressClick !== 'undefined') suppressClick = false; }, 50);
-    }
-    clear();
-    fired = false;
-  };
-  app.addEventListener('pointermove', (e) => {
-    if (!startEl) return;
-    if (Math.hypot((e.clientX || 0) - (e.x || e.clientX), 0) > 14) clear();
-  }, true);
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => app.addEventListener(ev, cancel, true));
-  app.addEventListener('click', (e) => {
-    if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; }
-  }, true);
-}
+/* Build 33.3: the old long-press explain bubble is gone. All help lives in Tip Tap Mode. */
+function hideFlippyExplain32() { const el = document.getElementById('flippy-explain'); if (el) el.remove(); }
+function bindFlippyExplains32() { hideFlippyExplain32(); }
 
 /* ---------- Map search (tap Deals while already on Deals) ---------- */
 function mapMode32() {
@@ -16120,7 +16002,7 @@ function handleMapTreeActs32(act, el) {
       else openMapSearch32();
       return;
     }
-    if (act === 'replaytour') { if (typeof toast === 'function') toast('Long-press any button and I’ll explain it'); return; }
+    if (act === 'replaytour') return;
     if (act === 'setautonomy' || (el && el.getAttribute && el.getAttribute('data-act') === 'setautonomy')) {
       const bot = el.dataset.bot;
       const level = el.value;
@@ -16343,11 +16225,11 @@ function tipTextFor33(el) {
   if (el.closest && el.closest('.cond-slider, .cond-stops')) return CLIPPY_TIPS_33.condslider;
   if (el.id && /eb-notes|ab-notes/.test(el.id)) return CLIPPY_TIPS_33.notes;
   if (el.id && /eb-em|ab-em/.test(el.id)) return CLIPPY_TIPS_33.emoji;
-  if (el.id && /eb-lo|eb-hi|ab-lo|ab-hi/.test(el.id)) return CLIPPY_TIPS_33.valrange;
-  if (el.id && /niche/.test(el.id)) return CLIPPY_TIPS_33.niche;
-  if (el.id && /notrade/.test(el.id)) return CLIPPY_TIPS_33.notrade;
+  if (el.id && /^(eb|ab)-(lo|hi)$/.test(el.id)) return CLIPPY_TIPS_33.valrange;
+  if (el.id && /^(eb|ab)-niche$/.test(el.id)) return CLIPPY_TIPS_33.niche;
+  if (el.id && /^(eb|ab)-notrade$/.test(el.id)) return CLIPPY_TIPS_33.notrade;
   if (el.getAttribute && el.getAttribute('data-v') === 'dims') return CLIPPY_TIPS_33.dimsopt;
-  if (el.id && /sd$|sw$|sh$|swb$/.test(el.id)) return CLIPPY_TIPS_33.dims;
+  if (el.id && /^(eb|ab)-(sd|sw|sh|swb)$/.test(el.id)) return CLIPPY_TIPS_33.dims;
   if (el.id === 'ms-kw' || (el.classList && el.classList.contains('map-kw-input'))) return CLIPPY_TIPS_33.keyword;
   if (el.classList && el.classList.contains('auto-level')) return CLIPPY_TIPS_33.autonomy;
   if (el.id === 'cap-usd' || (el.closest && el.closest('[data-cap="usd"]'))) return CLIPPY_TIPS_33.capusd;
@@ -16380,7 +16262,7 @@ function layoutClippyHeadroom33() {
 }
 function showClippy33(text) {
   const b = bubbleEl33();
-  b.textContent = text || 'Tip Tap mode';
+  b.textContent = text || 'Tip Tap Mode';
   b.classList.add('on');
   requestAnimationFrame(layoutClippyHeadroom33);
 }
@@ -16394,12 +16276,12 @@ function setTipTap33(on, intro) {
   S.ui.tipTap = !!on;
   const app = document.getElementById('app');
   if (app) app.classList.toggle('tip-tap', !!on);
-  if (on) showClippy33(intro || 'Tip Tap mode');
+  if (on) showClippy33(intro || 'Tip Tap Mode');
   else hideClippy33();
 }
 function toggleTipTap33() {
   ensureUi33();
-  setTipTap33(!S.ui.tipTap, S.ui.tipTap ? '' : 'Tip Tap mode');
+  setTipTap33(!S.ui.tipTap, S.ui.tipTap ? '' : 'Tip Tap Mode');
 }
 function bindTipTap33() {
   const app = document.getElementById('app') || document;
@@ -16417,7 +16299,7 @@ function bindTipTap33() {
     e.stopPropagation();
     const el = raw.closest('button, .tab, .chip, .pillb, .btn, a, input, textarea, select, label, .node, .vein-pill, .pdot, .ptitle-btn, .toggle, [data-act], [data-tact], [data-tip], [role="button"], .field, .appr-btn, .hdr .w, #hdr-title') || raw;
     const text = tipTextFor33(el);
-    showClippy33(text || 'Tip Tap mode');
+    showClippy33(text || 'Tip Tap Mode');
   }, true);
   document.addEventListener('click', (e) => {
     if (!S.ui || !S.ui.tipTap) return;
@@ -16432,7 +16314,7 @@ function headerHTML33() {
   const on = !!S.botsActive;
   const free = !!(S.settings && S.settings.freeStuffOn);
   const logo = (typeof bird === 'function') ? bird(42) : '';
-  return `<button type="button" class="hdr-logo" id="hdr-logo" aria-label="Clippy Bird, Tip Tap mode">${logo}</button>
+  return `<button type="button" class="hdr-logo" id="hdr-logo" aria-label="Clippy Bird, Tip Tap Mode">${logo}</button>
     <div class="wm"><div class="wt"><span class="w" id="hdr-title">Paperflip</span></div></div>
     <div class="hdr-tools">
       <button type="button" class="power-switch" data-act="bots" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${on ? 'Active' : 'Inactive'}">
@@ -17433,29 +17315,7 @@ function hookMoveExtras33() {
       d.el.style.top = (d.top + (e.clientY - d.y)) + 'px';
     }
   }, true);
-  tw.addEventListener('pointerup', (e) => {
-    tw._pillDrag = null;
-    if (!(S.ui && S.ui.treeMove) || !TV || !TV.geo) return;
-    const nd = document.querySelector('.tpage.cur .node.drag');
-    if (!nd) return;
-    const twr = tw.getBoundingClientRect();
-    const edge = 36;
-    let dest = null;
-    if (e.clientX - twr.left < edge) dest = (S.tree.page || 0) - 1;
-    if (twr.right - e.clientX < edge) dest = (S.tree.page || 0) + 1;
-    if (dest == null || dest < 0 || dest >= S.tree.pages.length) return;
-    const id = nd.getAttribute('data-node');
-    const srcP = S.tree.pages[S.tree.page];
-    const dstP = S.tree.pages[dest];
-    const n = srcP.nodes.find((x) => x.id === id);
-    if (!n) return;
-    srcP.nodes = srcP.nodes.filter((x) => x.id !== id);
-    srcP.edges = (srcP.edges || []).filter((ed) => ed[0] !== id && ed[1] !== id);
-    dstP.nodes.push(n);
-    n.x = dest > S.tree.page ? 60 : (typeof WW !== 'undefined' ? WW - 60 : 300);
-    if (typeof save === 'function') save();
-    if (typeof render === 'function') render();
-  }, true);
+  tw.addEventListener('pointerup', () => { tw._pillDrag = null; }, true);
 }
 
 async function runToolbarAppraise33(n) {
@@ -17534,7 +17394,7 @@ function handleToolbarAppraiseConfirm33(keep) {
   if (typeof treeToolbarHTML32 === 'function') treeToolbarHTML32 = treeToolbarHTML33;
 
   if (typeof bindFlippyExplains32 === 'function') bindFlippyExplains32 = function () {};
-  bindTipTap33();
+  // 33.3: Tip Tap taps are handled in b333.js (bindTipTap333); the old document listener is not bound.
 
   const _handle = (typeof handleAct === 'function') ? handleAct : null;
   handleAct = function handleActB33(act, el) {
@@ -18321,7 +18181,6 @@ install33b();
         mid0y = (a.y + b.y) / 2;
       };
       const ptDown = (e) => {
-        forgetStale();
         touchNow();
         if (e.target.closest && e.target.closest('button, .tpop, input, .tree-add-row, .tree-tools-right, .ptitle, .hdr, .tabbar')) {
           if (pts.size === 0) return;
@@ -18354,7 +18213,6 @@ install33b();
       };
 
       const ptMove = (e) => {
-        forgetStale();
         if (!pts.has(e.pointerId)) return;
         touchNow();
         if (e.cancelable) e.preventDefault();
@@ -18462,7 +18320,7 @@ install33b();
     const on = !!S.botsActive;
     const free = !!(S.settings && S.settings.freeStuffOn);
     const logo = (typeof bird === 'function') ? bird(42) : '';
-    return '<button type="button" class="hdr-logo" id="hdr-logo" aria-label="Clippy Bird, Tip Tap mode">' + logo + '</button>' +
+    return '<button type="button" class="hdr-logo" id="hdr-logo" aria-label="Clippy Bird, Tip Tap Mode">' + logo + '</button>' +
       '<div class="wm"><div class="wt"><span class="w" id="hdr-title">Paperflip</span></div></div>' +
       '<div class="hdr-tools"><div class="hdr-toggles">' +
       '<button type="button" class="power-switch bare" data-act="bots" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Active' : 'Inactive') + '">' +
@@ -18555,7 +18413,6 @@ install33b();
     market: 'Turn this marketplace on so I can search it, or off to skip it.',
     theme: 'Switch between light and dark appearance.',
     changepin: 'Change the PIN that unlocks your profile on this device.',
-    replaytour: 'Replay the short tour of this screen.',
     rerunsetup: 'Run setup again to change your starting choices.',
     resetprofile: 'Reset this playtest profile. This cannot be undone.',
     bpcheck: 'Save the buying power you typed.',
@@ -18640,7 +18497,7 @@ install33b();
       addniche: 'addniche', delniche: 'delniche', addseek: 'addseek', delseek: 'delseek',
       excludekw: 'excludekw', ageminon: 'agemin', agemaxon: 'agemax',
       availset: 'availset', addblock: 'addblock', rmblock: 'rmblock', okblock: 'okblock',
-      market: 'market', theme: 'theme', changepin: 'changepin', replaytour: 'replaytour',
+      market: 'market', theme: 'theme', changepin: 'changepin',
       rerunsetup: 'rerunsetup', resetprofile: 'resetprofile', bpcheck: 'bpcheck',
       capcheck: 'capcheck', listconfirm: 'listconfirm', listplat: 'listplat',
       listtarget: 'listtarget', closeov: 'closeov', navapple: 'navapple',
@@ -18809,6 +18666,866 @@ install33b();
   window.CLIPPY_TIPS_34 = TIPS_34;
   window.applyView34 = applyView34;
   window.clampPan34 = clampPan34;
+})();
+</script>
+<script>/* Build 33.3: floating header banner + Tip Tap bubble banner, bird control hidden under its circle,
+   Tip Tap tips for every control, add-to-chosen-page, move to screen edge, deals while Inactive.
+   Bots are not switched on here. Credits are not built here. */
+(function () {
+  'use strict';
+  const BUILD_333 = '33.3';
+  const TIP_ON_333 = 'Tip Tap Mode is on. Tap anything to see what it does. Tap me again to turn it off.';
+  const $1 = (s, r) => (r || document).querySelector(s);
+
+  /* ---------- header banner ---------- */
+  function headerHTML333() {
+    if (typeof ensureUi33 === 'function') ensureUi33();
+    const on = !!S.botsActive;
+    const free = !!(S.settings && S.settings.freeStuffOn);
+    const tip = !!(S.ui && S.ui.tipTap);
+    const logo = (typeof bird === 'function') ? bird(44) : '';
+    return '<div class="hdr-id">' +
+        '<span class="hdr-logo-wrap">' + logo +
+          '<button type="button" class="hdr-logo" id="hdr-logo" aria-pressed="' + (tip ? 'true' : 'false') + '" aria-label="Clippy Bird. Tap to turn Tip Tap Mode ' + (tip ? 'off' : 'on') + '"></button>' +
+        '</span>' +
+        '<span class="w" id="hdr-title">Paperflip</span>' +
+      '</div>' +
+      '<div class="hdr-tools"><div class="hdr-toggles">' +
+      '<button type="button" class="power-switch bare" data-act="bots" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Active' : 'Inactive') + '">' +
+      '<span class="toggle ' + (on ? 'on' : '') + '"><i></i></span><span class="pwr-lab">' + (on ? 'Active' : 'Inactive') + '</span></button>' +
+      '<button type="button" class="power-switch bare" data-act="freestuff" role="switch" aria-checked="' + (free ? 'true' : 'false') + '" aria-label="Free mode">' +
+      '<span class="toggle ' + (free ? 'on' : '') + '"><i></i></span><span class="pwr-lab">Free mode</span></button>' +
+      '</div></div>';
+  }
+
+  /* ---------- top stack: header banner, then the bubble banner ---------- */
+  let lastStackV = -1;
+  function syncStack333() {
+    const app = document.getElementById('app');
+    const hdr = document.getElementById('hdr');
+    const view = document.getElementById('view');
+    if (!app || !hdr || !view) return;
+    const ar = app.getBoundingClientRect();
+    const hr = hdr.getBoundingClientRect();
+    const hdrShown = hr.height > 0 && !!hdr.innerHTML.trim();
+    const hdrB = hdrShown ? Math.round(hr.bottom - ar.top) : Math.round(view.getBoundingClientRect().top - ar.top);
+    app.style.setProperty('--hdr-b', hdrB + 'px');
+    const b = document.getElementById('clippy-bubble');
+    let bottom = hdrB;
+    if (b && b.classList.contains('on') && hdrShown) {
+      const br = b.getBoundingClientRect();
+      if (br.height > 0) bottom = Math.max(bottom, Math.round(br.bottom - ar.top));
+    }
+    const gap = 8;
+    const stackB = bottom + gap;
+    const viewTop = Math.round(view.getBoundingClientRect().top - ar.top);
+    const stackV = Math.max(0, stackB - viewTop);
+    app.style.setProperty('--stack-b', stackB + 'px');
+    app.style.setProperty('--stack-v', stackV + 'px');
+    if (stackV !== lastStackV) {
+      lastStackV = stackV;
+      if (S.tab === 'tree' && document.getElementById('tw') && typeof layoutTree === 'function') {
+        try { layoutTree(); } catch (e) {}
+      }
+    }
+    try { syncTallSheet333(); } catch (e) {}
+  }
+  let syncQueued = false;
+  function queueSync333() {
+    if (syncQueued) return;
+    syncQueued = true;
+    requestAnimationFrame(() => { syncQueued = false; syncStack333(); });
+  }
+
+  /* ---------- the bubble ---------- */
+  function bubbleEl333() {
+    const app = document.getElementById('app') || document.body;
+    let b = document.getElementById('clippy-bubble');
+    if (b && b.parentElement !== app) { b.remove(); b = null; }
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'clippy-bubble';
+      b.setAttribute('role', 'status');
+      b.setAttribute('aria-live', 'polite');
+      app.appendChild(b);
+    }
+    return b;
+  }
+  function markTarget333(el) {
+    document.querySelectorAll('.tip-target').forEach((x) => { if (x !== el) x.classList.remove('tip-target'); });
+    if (el && el.classList && !el.closest('#hdr-logo')) el.classList.add('tip-target');
+  }
+  function scrollerOf333(el) {
+    let q = el && el.parentElement;
+    while (q && q !== document.body) {
+      const cs = getComputedStyle(q);
+      if (/(auto|scroll)/.test(cs.overflowY) && q.scrollHeight > q.clientHeight + 2) return q;
+      q = q.parentElement;
+    }
+    return null;
+  }
+  // After the page snaps below the bubble, keep the tapped control in view (not under the bubble or the tabs).
+  function keepVisible333(el) {
+    if (!el || !el.isConnected || !el.getBoundingClientRect) return;
+    const sc = scrollerOf333(el);
+    if (!sc) return;
+    const app = document.getElementById('app');
+    const ar = app.getBoundingClientRect();
+    const stackB = parseFloat(getComputedStyle(app).getPropertyValue('--stack-b')) || 0;
+    const top = ar.top + stackB;
+    const tabbar = document.getElementById('tabbar');
+    const sr = sc.getBoundingClientRect();
+    let bottom = sr.bottom;
+    if (tabbar && !sc.closest('#overlay, #page')) bottom = Math.min(bottom, tabbar.getBoundingClientRect().top);
+    const r = el.getBoundingClientRect();
+    if (r.top < top) sc.scrollTop -= (top - r.top) + 6;
+    else if (r.bottom > bottom) sc.scrollTop += (r.bottom - bottom) + 6;
+  }
+  function showClippy333(text, el) {
+    const b = bubbleEl333();
+    window.__tipN333 = (window.__tipN333 || 0) + 1;
+    b.textContent = text || TIP_ON_333;
+    b.classList.add('on');
+    markTarget333(el || null);
+    syncStack333();
+    requestAnimationFrame(() => { syncStack333(); if (el) keepVisible333(el); });
+  }
+  function hideClippy333() {
+    const b = document.getElementById('clippy-bubble');
+    if (b) b.classList.remove('on');
+    markTarget333(null);
+    syncStack333();
+  }
+  function setTipTap333(on, intro) {
+    if (typeof ensureUi33 === 'function') ensureUi33();
+    S.ui.tipTap = !!on;
+    const app = document.getElementById('app');
+    if (app) app.classList.toggle('tip-tap', !!on);
+    const logo = document.getElementById('hdr-logo');
+    if (logo) {
+      logo.setAttribute('aria-pressed', on ? 'true' : 'false');
+      logo.setAttribute('aria-label', 'Clippy Bird. Tap to turn Tip Tap Mode ' + (on ? 'off' : 'on'));
+    }
+    if (on) {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      showClippy333(intro || TIP_ON_333);
+    } else hideClippy333();
+  }
+  function toggleTipTap333() {
+    if (typeof ensureUi33 === 'function') ensureUi33();
+    setTipTap333(!S.ui.tipTap, '');
+  }
+
+  /* ---------- tips ---------- */
+  const T = {
+    photo: 'Add a photo of this item. Photos help me appraise it, and they go on your listings.',
+    itemname: 'The name of this item. A brand or model helps me appraise it.',
+    smallitem: (typeof CLIPPY_TIPS_33 !== 'undefined' && CLIPPY_TIPS_33.smallitem) || '',
+    sametrade: 'When this is on, I only trade this item for something that does the same job.',
+    lockloc: 'When this is on, I only offer the meetup spot you pick here for this item.',
+    locksched: 'When this is on, I only offer the hours you type here for this item.',
+    lockspot: 'Pick the one meetup spot I can offer for this item.',
+    lockschedtxt: 'The only hours I can offer for this item, like weekdays 5 to 8 PM.',
+    mileage: 'Miles driven to get this item. I log them under your costs.',
+    paidfield: 'What you paid for this item, in dollars.',
+    saveitem: 'Save your changes to this item.',
+    deleteitem: 'Delete this item from your tree. This cannot be undone.',
+    addinv_go: 'Add this item to the page you picked.',
+    addinv_page: 'Pick which tree page this item goes on.',
+    camefrom: 'Pick the items you traded away to get this one. Leave it blank to start it as a new seed on the page you picked.',
+    howgot_trade: 'You got this item in a trade.',
+    howgot_purchased: 'You bought this item with cash.',
+    howgot_hybrid: 'You got this item in a trade plus some cash.',
+    status_inv: 'You still have this item. It stays in your inventory.',
+    status_sold: 'You already sold or traded this item away. Log what you got for it.',
+    soldprice: 'What you sold it for, in dollars.',
+    soldcost: 'What this item cost you, in dollars. I use it to work out profit.',
+    savesale: 'Save this sale. Profit goes into Money.',
+    cancel: 'Close this without saving.',
+    pagename: 'The name for the new tree page.',
+    addpage_go: 'Add the new tree page with this name.',
+    bp_amount: 'How much to change your buying power by, in dollars.',
+    bp_payback: 'This change pays a balance back.',
+    bp_invest: 'This change is new money you are putting in.',
+    bp_fix: 'This change fixes a mistake in your buying power.',
+    bp_save: 'Save this buying power change.',
+    phone: 'Turn this on to include a phone number for meetups. It is never shared without your tap.',
+    geo: 'Use your current location to fill in your ZIP code.',
+    seekfield: 'Type something you are looking for, then tap Add.',
+    condfilteron: 'When this is on, I skip listings below the condition you pick.',
+    capon: 'When this is on, I cap how much I spend on any one item.',
+    locnick: 'A short name for this place, like Home or Storage.',
+    locaddr: 'The address of this place. I use it to log miles and suggest meetups.',
+    locstorage: 'Mark this place as storage. Its size limits what I search for.',
+    locmeet: 'Mark this place as a meetup spot I can suggest.',
+    addloc: 'Add another place you buy, store, or meet.',
+    vehname: 'The name of this vehicle, trailer, or other transport.',
+    cargo_h: 'Cargo height in inches.',
+    cargo_w: 'Cargo width in inches.',
+    cargo_d: 'Cargo depth in inches.',
+    addveh: 'Add another vehicle, trailer, or other transport.',
+    reminder: 'How long before a meetup I remind you.',
+    textstyle: (typeof CLIPPY_TIPS_33 !== 'undefined' && CLIPPY_TIPS_33.learnstyle) || '',
+    risk: 'This shows how risky the deal looks. Tap it to see why.',
+    dealedit: 'Edit the meetup times and places I offer on this deal.',
+    dealphoto: 'The listing photo. Tap the arrows to see more.',
+    dealcard: 'This is a listing from your current batch. Swipe right to pursue, left to skip, or up to pursue it as is.',
+    deal_inactive: 'Switch the header toggle to Active when you want me to work these deals.',
+    chair: (typeof CLIPPY_TIPS_33 !== 'undefined' && CLIPPY_TIPS_33.node) || '',
+    composer: 'Type your message here, then tap Send. Typing takes over from Bird.',
+    sheetclose: 'Close this sheet.',
+    grab: 'Drag this down to close the sheet.',
+    scrim: 'Tap outside the sheet to close it.',
+    emptyview: 'Tap any button, field, or icon on this screen and I\'ll tell you what it does.',
+    hdrbanner: 'This is the Paperflip header. Tap me to turn Tip Tap Mode on or off.',
+    bubble: 'That\'s me, Clippy Bird. Tap anything on the screen and I\'ll tell you what it does.',
+    toggle_on_off: 'Turn this on or off.',
+    archive: 'Closed or dead chats live here so they stay off your active list.',
+    newbatch: 'Ask me for a new batch of listings to pursue.',
+    moveask: 'Pick the page to move this inventory icon to.',
+    moveconn: 'Pick an item to connect this one to, or make it a new seed on that page.',
+    mapzip: 'The ZIP code I search around on the map.',
+    mapradius: 'How far from that ZIP code I search, in miles.',
+    mapgo: 'Search the map with this ZIP code and radius.',
+    pin: 'A garage sale or curb alert on the map. Tap it to see details.',
+    lockpin: 'Type your PIN to unlock your profile on this device.',
+    msgbubble: 'A message in this chat.',
+    sysmsg: 'A note about this chat from Paperflip.',
+    avatar: 'The item this chat is about.',
+    threadtitle: 'The item and status of this chat.',
+    statustag: 'Where this chat stands: asked, offer sent, countered, or meetup pending.',
+    rangefield: 'Slide to set this value.',
+    selectfield: 'Pick an option from this list.',
+    checkbox: 'Tick this to turn it on.',
+    gas: 'Gas you spent picking this item up. I log it under your costs.',
+    othercost: 'Any other pickup cost, like a fee or a rental. I log it under your costs.',
+    addcal: 'When this is on, accepting this meetup adds it to your calendar.',
+    increm: 'When this is on, the calendar event gets a reminder before the meetup.',
+    addloc: 'Save this place to your list of places you buy, store, and meet.',
+    addveh: 'Save this vehicle, trailer, or other transport to your list.',
+  };
+  function lab333(el) {
+    return (((el.getAttribute && el.getAttribute('aria-label')) || '') + ' ' + (el.textContent || '') + ' ' + ((el.getAttribute && el.getAttribute('placeholder')) || '')).replace(/\s+/g, ' ').trim();
+  }
+  function labelFor333(el) {
+    // A label and the switch inside it should give the same tip.
+    if (!el) return el;
+    if (el.tagName === 'LABEL') {
+      const inp = el.querySelector('input, select, textarea') || (el.htmlFor && document.getElementById(el.htmlFor));
+      if (inp) return inp;
+    }
+    return el;
+  }
+  function fixedTip333(el) {
+    const id = el.id || '';
+    const act = el.getAttribute('data-act') || el.getAttribute('data-tact') || '';
+    // Sliders and pickers that had only a general tip
+    const rng = el.getAttribute('data-rng') || '';
+    if (rng === 'radius' || rng === 'wzr') return 'Slide to set how far from your ZIP code I search for deals.';
+    if (rng === 'batchvol') return 'Slide to set how many listings I bring you in each batch.';
+    if (rng === 'age') return 'Slide to set the oldest listing age I will still show you.';
+    if (rng === 'agemin') return 'Slide to set how new a listing can be before I show it to you.';
+    if (rng === 'sizestop') return 'Slide to set the largest item size I will chase.';
+    if (rng === 'itemcapusd' || rng === 'wzcap') return 'Slide to set the most I spend on any one item.';
+    if (rng === 'maxcashpct') return CLIPPY_TIPS_33.cappct || 'Slide to set the most of your buying power I put into one item.';
+    if (id === 'fin-time') return 'Pick the meetup time I confirm with the seller.';
+    if (id === 'fin-place') return 'Pick the meetup spot I confirm with the seller.';
+    if (act === 'toggleprofit') return 'Tap to switch this between cash profit and growth.';
+    // Wrong-target fixes (his wording stays; these point the control at the right one)
+    if (id === 'cap-usd') return CLIPPY_TIPS_33.capusd;
+    if (id === 'cap-pct') return CLIPPY_TIPS_33.cappct;
+    if (/^(eb|ab)-lockmeet$/.test(id)) return T.lockloc;
+    if (/^(eb|ab)-locksched$/.test(id)) return T.locksched;
+    if (/^(eb|ab)-lockschedtxt$/.test(id)) return T.lockschedtxt;
+    if (el.hasAttribute && el.hasAttribute('data-lockloc')) return T.lockspot;
+    if (id === 'st-niche' || id === 'wz-niche') return (window.CLIPPY_TIPS_34 && CLIPPY_TIPS_34.addniche) || 'Type a niche to focus my search, then tap Add.';
+    if (el.closest && el.closest('.photo-box') || /photo-file$/.test(id) || act === 'itemphoto') return T.photo;
+    if (act === 'swipe') {
+      const d = el.getAttribute('data-d');
+      const fin = S.deck === 'finalize';
+      if (d === 'left') return fin ? CLIPPY_TIPS_34.final_decline : CLIPPY_TIPS_34.skipdeal;
+      if (d === 'up') return CLIPPY_TIPS_34.asis;
+      if (d === 'right') return fin ? CLIPPY_TIPS_34.final_accept : CLIPPY_TIPS_34.pursuenow;
+    }
+    return '';
+  }
+  function moreTip333(el) {
+    const id = el.id || '';
+    const act = el.getAttribute('data-act') || el.getAttribute('data-tact') || '';
+    const v = el.getAttribute('data-v') || '';
+    const label = lab333(el);
+    const inSheet = el.closest && el.closest('#overlay .sheet');
+    const sheetTitle = inSheet ? ((inSheet.querySelector('.sh-t') || {}).textContent || '') : '';
+    if (el.closest('#clippy-bubble')) return T.bubble;
+    if (el.classList.contains('scrim')) return T.scrim;
+    if (el.classList.contains('sheet-close')) return T.sheetclose;
+    if (el.classList.contains('grab')) return T.grab;
+    if (/^(eb|ab)-name$/.test(id) || /^item name$/i.test(label)) return T.itemname;
+    if (/^(eb|ab)-small$/.test(id) || v === 'small' || /small item/i.test(label)) return CLIPPY_TIPS_33.smallitem;
+    if (/^(eb|ab)-gas$/.test(id)) return T.gas;
+    if (/^(eb|ab)-other$/.test(id)) return T.othercost;
+    if (id === 'eb-marksold') return CLIPPY_TIPS_33.marksold;
+    if (id === 'fin-addcal') return T.addcal;
+    if (id === 'fin-inc-rem') return T.increm;
+    if (act === 'loctype' || el.getAttribute('data-wz') === 'loctype') return CLIPPY_TIPS_34.loctype;
+    if (act === 'addloc' || el.getAttribute('data-wz') === 'addloc') return T.addloc;
+    if (act === 'addvehrow' || el.getAttribute('data-wz') === 'addvehrow') return T.addveh;
+    if (/^(eb|ab)-sametrade$/.test(id) || /identical practical use/i.test(label)) return T.sametrade;
+    if (/^(eb|ab)-notrade$/.test(id) || /don.t offer for trade/i.test(label)) return CLIPPY_TIPS_33.notrade;
+    if (/^(eb|ab)-lockmeet$/.test(id) || /lock to meetup location/i.test(label)) return T.lockloc;
+    if (/^(eb|ab)-locksched$/.test(id) || /lock to meetup schedule/i.test(label)) return T.locksched;
+    if (/^(eb|ab)-(mi|miles|mileage)$/.test(id) || /mileage/i.test(label)) return T.mileage;
+    if (/^(eb|ab)-(paid|cost|price)$/.test(id)) return T.paidfield;
+    if (/depth, width, and height/i.test(label) || el.getAttribute('data-v') === 'dims') return CLIPPY_TIPS_33.dimsopt;
+    if (/^(eb|ab)-(sd|sw|sh|swb)$/.test(id)) return CLIPPY_TIPS_33.dims;
+    if (id === 'eb-save' || /^save item$/i.test(label)) return T.saveitem;
+    if (id === 'eb-del' || /^delete item$/i.test(label)) return T.deleteitem;
+    if (id === 'ab-go' || /^add to inventory$/i.test(label)) return T.addinv_go;
+    if (id === 'ab-page') return T.addinv_page;
+    if (el.closest('#ab-from, .from-chips') || el.hasAttribute('data-from') || el.hasAttribute('data-abfrom')) return T.camefrom;
+    if (inSheet && el.hasAttribute('data-how')) {
+      const h = el.getAttribute('data-how');
+      if (h) return T['howgot_' + h] || T.howgot_trade;
+    }
+    if (inSheet && /^trade$/i.test(label) && /inventory|new/i.test(sheetTitle + ' ' + (inSheet.textContent || '').slice(0, 400))) return T.howgot_trade;
+    if (inSheet && /^purchased$/i.test(label)) return T.howgot_purchased;
+    if (inSheet && /^hybrid$/i.test(label)) return T.howgot_hybrid;
+    if (inSheet && /^inventory$/i.test(label)) return T.status_inv;
+    if (inSheet && /^sold\/traded it$/i.test(label)) return T.status_sold;
+    if (id === 'ms-sold' || id === 'ab-sold' || (inSheet && /mark.*sold|sold/i.test(sheetTitle) && /^(ms|ab)-(amt|price|sold)$/.test(id))) return T.soldprice;
+    if (id === 'ms-cost' || id === 'ab-cost') return T.soldcost;
+    if (/^save sale$/i.test(label)) return T.savesale;
+    if (/^cancel$/i.test(label) || /^not now$/i.test(label)) return T.cancel;
+    if (id === 'np-name' || (inSheet && /page name/i.test(label))) return T.pagename;
+    if (inSheet && /^add page$/i.test(label)) return T.addpage_go;
+    if (el.closest('.bp-reasons, [data-bpreason]') || el.hasAttribute('data-bpreason') || el.hasAttribute('data-reason')) {
+      if (/paying balance back/i.test(label)) return T.bp_payback;
+      if (/new investment/i.test(label)) return T.bp_invest;
+      if (/fixing a mistake/i.test(label)) return T.bp_fix;
+    }
+    if (/paying balance back/i.test(label)) return T.bp_payback;
+    if (/new investment/i.test(label)) return T.bp_invest;
+    if (/fixing a mistake/i.test(label)) return T.bp_fix;
+    if (/^save change$/i.test(label)) return T.bp_save;
+    if (inSheet && /buying power/i.test(sheetTitle + ' ' + (inSheet.textContent || '').slice(0, 200)) && el.tagName === 'INPUT') return T.bp_amount;
+    if (/include a phone number/i.test(label)) return T.phone;
+    if (/use current location/i.test(label) || act === 'usegeo') return T.geo;
+    if (/add a wishlist item|wishlist/i.test(label) && el.tagName === 'INPUT') return T.seekfield;
+    if (act === 'condfilteron' || id === 'condfilteron' || el.getAttribute('data-k') === 'condfilteron') return T.condfilteron;
+    if (act === 'capon' || id === 'capon' || el.getAttribute('data-k') === 'capon') return T.capon;
+    if (/^nickname$/i.test(label) || /-nick$|nickname/i.test(id)) return T.locnick;
+    if (/^address$/i.test(label) || /-addr$/.test(id)) return T.locaddr;
+    if (/^storage$/i.test(label)) return T.locstorage;
+    if (/^meetup spot$/i.test(label)) return T.locmeet;
+    if (/^add location$/i.test(label)) return T.addloc;
+    if (/vehicle\/transport name/i.test(label)) return T.vehname;
+    if (/^add vehicle\/transport$/i.test(label)) return T.addveh;
+    if (el.getAttribute('data-vehf') === 'h' || /^h$/i.test(label)) return T.cargo_h;
+    if (el.getAttribute('data-vehf') === 'w' || /^w$/i.test(label)) return T.cargo_w;
+    if (el.getAttribute('data-vehf') === 'd' || /^d$/i.test(label)) return T.cargo_d;
+    if (/^trailer$/i.test(label) || el.getAttribute('data-vehf') === 'isTrailer') return CLIPPY_TIPS_33.trailer;
+    if (/learn my texting style/i.test(label) || act === 'matchstyle' || el.getAttribute('data-k') === 'matchstyle') return CLIPPY_TIPS_33.learnstyle;
+    if (/minutes before|hour before|remind/i.test(label) && (el.tagName === 'SELECT' || el.closest('select'))) return T.reminder;
+    if (act === 'dealtype' || act === 'cardtype' || el.hasAttribute('data-ctype')) {
+      const k = (v || el.getAttribute('data-ctype') || label).toLowerCase();
+      if (/cash/.test(k)) return CLIPPY_TIPS_34.deal_cash;
+      if (/hybrid/.test(k)) return CLIPPY_TIPS_34.deal_hybrid;
+      if (/trade/.test(k)) return CLIPPY_TIPS_34.deal_trade;
+    }
+    if (el.closest('#topcard, .card')) {
+      if (/^cash$/i.test(label)) return CLIPPY_TIPS_34.deal_cash;
+      if (/^trade$/i.test(label)) return CLIPPY_TIPS_34.deal_trade;
+      if (/^hybrid$/i.test(label)) return CLIPPY_TIPS_34.deal_hybrid;
+      if (/why this risk|risk/i.test(label) || act === 'risk' || act === 'why') return T.risk;
+      if (/^edit$/i.test(label)) return T.dealedit;
+      if (el.closest('.photo')) return T.dealphoto;
+    }
+    if (act === 'dealrole' || el.closest('.role-seg')) {
+      if (/buy/i.test(v + label)) return CLIPPY_TIPS_34.buyrole;
+      if (/sell/i.test(v + label)) return CLIPPY_TIPS_34.sellrole;
+    }
+    if (/^buy$/i.test(label)) return CLIPPY_TIPS_34.buyrole;
+    if (/^sell$/i.test(label)) return CLIPPY_TIPS_34.sellrole;
+    if (/^pursue$/i.test(label) && el.closest('.deckbar')) return S.tab === 'chats' ? CLIPPY_TIPS_34.ctab_pursue : CLIPPY_TIPS_34.deck_pursue;
+    if (/^finalize$/i.test(label) && el.closest('.deckbar')) return S.tab === 'chats' ? CLIPPY_TIPS_34.ctab_finalize : CLIPPY_TIPS_34.deck_finalize;
+    if (act === 'who' || act === 'mode') return CLIPPY_TIPS_33.who;
+    if (id === 'cmp' || (el.closest('.composer') && el.tagName === 'INPUT')) return T.composer;
+    if (el.closest('.composer') && /send/i.test(label)) return CLIPPY_TIPS_34.send;
+    if (el.classList.contains('back') || /^‹$/.test(label)) return CLIPPY_TIPS_34.chatback;
+    if (el.closest('.msg')) return T.msgbubble;
+    if (el.closest('.sysmsg')) return T.sysmsg;
+    if (el.closest('.pghdr .av')) return T.avatar;
+    if (el.closest('.pghdr .tagp, .tsub .tagp')) return T.statustag;
+    if (el.closest('.pghdr .tt')) return T.threadtitle;
+    if (act === 'acceptc') return CLIPPY_TIPS_34.nacc;
+    if (act === 'declinec') return CLIPPY_TIPS_34.ndec;
+    if (el.closest('.thread')) return CLIPPY_TIPS_34.thread;
+    if (el.closest('.archive') || act === 'archive') return T.archive;
+    if (el.closest('.new-batch-card') || /new batch/i.test(label)) return T.newbatch;
+    if (el.closest('#tree-move-ask, .move-ask')) return el.hasAttribute('data-moveto') ? T.moveask : T.cancel;
+    if (el.hasAttribute('data-moveto')) return T.moveask;
+    if (el.hasAttribute('data-connto')) return T.moveconn;
+    if (id === 'ms-zip') return T.mapzip;
+    if (id === 'ms-radius') return T.mapradius;
+    if (el.closest('.pin, .sale-pin, .curb-pin')) return T.pin;
+    if (el.closest('.hdr') && !el.closest('button')) return T.hdrbanner;
+    if (el.tagName === 'INPUT' && el.type === 'range') return T.rangefield;
+    if (el.tagName === 'SELECT') return T.selectfield;
+    return '';
+  }
+  // Last resort: name the control by what it does, from its own label. Logged so the sweep can catch it.
+  function derivedTip333(el) {
+    const label = lab333(el).replace(/[←→↑✓✕×+]/g, '').trim();
+    window.__tipMiss333 = window.__tipMiss333 || [];
+    window.__tipMiss333.push((el.id ? '#' + el.id : '') + '[' + (el.getAttribute('data-act') || el.getAttribute('data-tact') || el.tagName) + '] ' + label.slice(0, 60));
+    if (el.tagName === 'INPUT' && (el.type === 'checkbox' || el.getAttribute('role') === 'switch')) return label ? 'Turn "' + label + '" on or off.' : T.checkbox;
+    if (el.classList && el.classList.contains('toggle')) return label ? 'Turn "' + label + '" on or off.' : T.toggle_on_off;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return label ? 'Type ' + label.toLowerCase() + ' here.' : 'Type here.';
+    return label ? '"' + label.slice(0, 40) + '". Tap it when Tip Tap Mode is off to use it.' : T.emptyview;
+  }
+  function tipFor333(raw) {
+    let el = raw.closest('button, .tab, .chip, .pillb, .btn, a, input, textarea, select, label, .node, .vein-pill, .pdot, .ptitle-btn, .toggle, [data-act], [data-tact], [data-tip], [role="button"], .appr-btn, .photo-box, .msg, .sysmsg, .thread, .pghdr .tt, .pghdr .av, .scrim, .grab, #hdr-title, .pin') || raw;
+    if (el.classList && (el.classList.contains('toggle') || el.classList.contains('pwr-lab')) && el.parentElement && el.parentElement.closest('button[data-act], [role=switch]')) el = el.parentElement.closest('button[data-act], [role=switch]');
+    el = labelFor333(el);
+    // A control's own text is shown inside a label: use the input it wraps.
+    let t = fixedTip333(el);
+    if (!t && typeof tipTextFor33 === 'function') { try { t = tipTextFor33(el); } catch (e) { t = ''; } }
+    if (!t) t = moreTip333(el);
+    if (!t && el !== raw) { t = fixedTip333(raw) || moreTip333(raw); }
+    if (!t) {
+      // A field wrapper: use the control inside it.
+      const inner = el.querySelector && el.querySelector('input, select, textarea, button');
+      if (inner && inner !== el) {
+        t = fixedTip333(inner) || (typeof tipTextFor33 === 'function' ? tipTextFor33(inner) : '') || moreTip333(inner);
+      }
+    }
+    if (!t) {
+      // Plain screen area, not a control.
+      if (!raw.closest('button, input, select, textarea, label, a, [data-act], [data-tact], [role="button"], .toggle, .chip')) {
+        window.__tipBg333 = (window.__tipBg333 || 0) + 1;
+        return { text: T.emptyview, el: null };
+      }
+      t = derivedTip333(el);
+    }
+    return { text: t, el: el };
+  }
+
+  /* ---------- Tip Tap input: one capture layer at window, before every other handler ---------- */
+  function isLogo333(t) { return !!(t && t.closest && t.closest('#hdr-logo, .hdr-logo-wrap')); }
+  function bindTipTap333() {
+    if (window._b333tips) return;
+    window._b333tips = true;
+    let down = null;
+    const on = () => !!(S.ui && S.ui.tipTap);
+    // Tree canvas: pan, pinch, and page swipe still work in Tip Tap Mode (the tree is this page's scroll).
+    // Only the empty canvas passes through; items and buttons still just show their tip.
+    const pass = new Set();
+    let multi = false;
+    const canvasPass = (e) => {
+      const t = e.target;
+      if (S.tab !== 'tree' || !t || !t.closest || !t.closest('#tw')) return false;
+      if (document.querySelector('#overlay > .sheet') || document.querySelector('#page .page')) return false;
+      if (pass.size > 0) return true;
+      return !t.closest('.node, button, input, select, label, .tree-add-row, .tree-tools-right, .ptitle, .pdots, .tpop, .vein-pill, .pdot');
+    };
+    window.addEventListener('pointerdown', (e) => {
+      if (!on() || isLogo333(e.target)) return;
+      if (canvasPass(e)) {
+        if (pass.size === 0) { multi = false; down = { x: e.clientX, y: e.clientY, t: Date.now(), target: e.target, id: e.pointerId }; }
+        else multi = true;
+        pass.add(e.pointerId);
+        return;
+      }
+      down = { x: e.clientX, y: e.clientY, t: Date.now(), target: e.target, id: e.pointerId };
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      const tgt = e.target;
+      // Don't let a switch, slider, or file picker act; still let the page scroll.
+      if (tgt && tgt.closest && tgt.closest('input[type="range"], input[type="checkbox"], input[type="file"], select, .toggle, label')) {
+        if (e.cancelable) e.preventDefault();
+      }
+    }, true);
+    ['pointermove', 'pointercancel'].forEach((ev) => window.addEventListener(ev, (e) => {
+      if (pass.has(e.pointerId)) { if (ev === 'pointercancel') { pass.delete(e.pointerId); down = null; } return; }
+      if (!on() || isLogo333(e.target)) return;
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      if (ev === 'pointercancel') down = null;
+    }, true));
+    window.addEventListener('pointerup', (e) => {
+      if (pass.has(e.pointerId)) {
+        pass.delete(e.pointerId);
+        const d = down;
+        if (pass.size === 0) down = null;
+        if (on() && !multi && d && d.id === e.pointerId && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 12) {
+          const res = tipFor333(d.target);
+          setTimeout(() => showClippy333(res.text, res.el), 0);
+        }
+        return;
+      }
+      if (!on() || isLogo333(e.target)) return;
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      const d = down; down = null;
+      if (!d || d.id !== e.pointerId) return;
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return; // that was a scroll, not a tap
+      const res = tipFor333(d.target);
+      showClippy333(res.text, res.el);
+    }, true);
+    ['click', 'dblclick', 'contextmenu', 'change', 'input', 'submit', 'keydown'].forEach((ev) => window.addEventListener(ev, (e) => {
+      if (!on() || isLogo333(e.target)) return;
+      if (ev === 'keydown' && !(e.target && e.target.closest && e.target.closest('input, textarea, select'))) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+    }, true));
+    window.addEventListener('touchstart', (e) => {
+      if (!on() || isLogo333(e.target)) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('input[type="range"], select, input[type="file"]')) { if (e.cancelable) e.preventDefault(); }
+    }, { capture: true, passive: false });
+    document.addEventListener('focusin', (e) => {
+      if (!on()) return;
+      const t = e.target;
+      if (t && t.matches && t.matches('input, textarea, select')) t.blur();
+    }, true);
+    window.addEventListener('resize', queueSync333);
+  }
+  function bindLogo333() {
+    const logo = document.getElementById('hdr-logo');
+    if (!logo || logo._b333) return;
+    logo._b333 = true;
+    logo._b33 = true; // b33's click binding must not add a second toggle
+    logo.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggleTipTap333(); });
+  }
+
+  /* ---------- Add inventory: use the page the user picked ---------- */
+  function wrapAddSheet333() {
+    if (typeof addBubbleSheet !== 'function' || addBubbleSheet._b333) return;
+    const prev = addBubbleSheet;
+    addBubbleSheet = function addBubbleSheet333() {
+      const out = prev.apply(this, arguments);
+      const go = document.querySelector('#overlay #ab-go');
+      if (go && !go._b333) {
+        go._b333 = true;
+        go.addEventListener('click', () => {
+          const sel = document.getElementById('ab-page');
+          const want = sel ? Number(sel.value) : (S.tree ? S.tree.page : 0);
+          S._addTarget333 = { page: Number.isFinite(want) ? want : 0, before: (S.tree.pages || []).length };
+        }, true);
+      }
+      return out;
+    };
+    addBubbleSheet._b333 = true;
+  }
+  // After the old add logic runs, a new item with no "came from" lands on a brand-new page.
+  // Move that item onto the page that was picked and drop the extra page.
+  function settleAddTarget333() {
+    const tgt = S._addTarget333;
+    if (!tgt) return;
+    S._addTarget333 = null;
+    const P = (S.tree && S.tree.pages) || [];
+    if (P.length !== tgt.before + 1) return; // it went onto an existing page through Came from
+    const made = P[P.length - 1];
+    const dest = P[tgt.page];
+    if (!made || !dest || made === dest) return;
+    const items = (made.nodes || []).filter((n) => n.st !== 'moved');
+    if (!items.length) return;
+    P.pop();
+    items.forEach((n) => {
+      const slot = (typeof seedSlot === 'function') ? seedSlot(dest) : { x: 195, y: 560 };
+      n.x = slot.x; n.y = slot.y;
+      dest.nodes.push(n);
+      if (typeof placeFree === 'function') placeFree(dest, n);
+    });
+    (made.edges || []).forEach((ed) => dest.edges.push(ed));
+    S.tree.page = tgt.page;
+    if (typeof TV !== 'undefined') { TV.pop = null; TV.z = 1; TV.px = 0; TV.py = 0; }
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+    const msg = 'Added to ' + (dest.name || ('page ' + (tgt.page + 1)));
+    setTimeout(() => { if (typeof toast === 'function') toast(msg); }, 0);
+  }
+
+  /* ---------- Move: drag to the left or right side of the viewing window ---------- */
+  function edgeMove333(n, fromI) {
+    const P = S.tree.pages || [];
+    const others = P.map((p, i) => ({ p, i })).filter((x) => x.i !== fromI);
+    if (!others.length) { if (typeof toast === 'function') toast('Add another page first'); return; }
+    const pick = (toI) => {
+      const to = P[toI];
+      const items = (to.nodes || []).filter((x) => x.st !== 'moved' && x.st !== 'trade');
+      if (typeof openSheet !== 'function') return;
+      openSheet('<div class="sh-t">Connect ' + esc33(n.label || 'it') + ' on ' + esc33(to.name || ('Page ' + (toI + 1))) + '</div>' +
+        '<div class="small muted mt8">Connect it to an item there, or make it a new seed.</div>' +
+        '<div class="move-conn mt12">' + items.map((x) => '<button type="button" class="btn sec mt8" data-connto="' + esc33(x.id) + '">' + esc33((x.emoji || '📦') + ' ' + (x.label || 'Item')) + '</button>').join('') +
+        '<button type="button" class="btn mt8" data-connto="">New seed</button></div>', { cls: 'move-sheet' });
+      document.querySelectorAll('#overlay [data-connto]').forEach((b) => b.onclick = (ev) => {
+        ev.preventDefault();
+        const tid = b.getAttribute('data-connto');
+        if (typeof closeOverlay === 'function') closeOverlay(true);
+        finishEdgeMove333(n, fromI, toI, tid);
+      });
+    };
+    if (others.length === 1) { pick(others[0].i); return; }
+    openSheet('<div class="sh-t">Move ' + esc33(n.label || 'it') + ' to which page?</div>' +
+      others.map((x) => '<button type="button" class="btn sec mt8" data-moveto="' + x.i + '">' + esc33(x.p.name || ('Page ' + (x.i + 1))) + '</button>').join(''), { cls: 'move-sheet' });
+    document.querySelectorAll('#overlay [data-moveto]').forEach((b) => b.onclick = (ev) => {
+      ev.preventDefault();
+      pick(Number(b.getAttribute('data-moveto')));
+    });
+  }
+  function finishEdgeMove333(n, fromI, toI, targetId) {
+    const P = S.tree.pages;
+    const to = P[toI];
+    if (typeof moveNodeToPage === 'function') moveNodeToPage(n, fromI, toI);
+    const tgt = targetId ? (to.nodes || []).find((x) => x.id === targetId) : null;
+    if (tgt) {
+      to.edges = to.edges || [];
+      if (!to.edges.some((ed) => ed[0] === tgt.id && ed[1] === n.id)) to.edges.push([tgt.id, n.id]);
+      n.x = Math.max(40, Math.min(WW - 40, tgt.x));
+      n.y = Math.max(80, Math.min(WH - 50, tgt.y - 120));
+      if (typeof placeFree === 'function') placeFree(to, n);
+      if (typeof clampNodeY === 'function') n.y = clampNodeY(to, n, n.y);
+    }
+    S.tree.page = toI;
+    if (typeof TV !== 'undefined') { TV.pop = null; TV.z = 1; TV.px = 0; TV.py = 0; }
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+    if (typeof toast === 'function') toast(tgt ? ('Moved to ' + (to.name || 'that page') + ', connected to ' + (tgt.label || 'that item')) : ('Moved to ' + (to.name || 'that page') + ' as a new seed'));
+  }
+  function bindEdgeMove333() {
+    const tw = document.getElementById('tw');
+    if (!tw || tw._b333edge) return;
+    tw._b333edge = true;
+    let dragId = null;
+    tw.addEventListener('pointerdown', (e) => {
+      dragId = null;
+      if (!(S.ui && S.ui.treeMove) || (S.ui && S.ui.tipTap)) return;
+      const nd = e.target.closest && e.target.closest('.tpage.cur .node');
+      if (nd) dragId = nd.getAttribute('data-node');
+    }, true);
+    const up = (e) => {
+      const id = dragId; dragId = null;
+      if (!id || !(S.ui && S.ui.treeMove)) return;
+      const st = document.getElementById('ttrack') || tw;
+      const r = st.getBoundingClientRect();
+      const EDGE = 36;
+      if (!(e.clientX - r.left < EDGE || r.right - e.clientX < EDGE)) return;
+      const fromI = S.tree.page || 0;
+      const n = (S.tree.pages[fromI].nodes || []).find((x) => x.id === id);
+      if (!n) return;
+      setTimeout(() => edgeMove333(n, fromI), 0);
+    };
+    document.addEventListener('pointerup', up, true);
+    tw._b333up = up;
+  }
+
+  /* ---------- Deals while Inactive ---------- */
+  function dealsInactive333() {
+    return !S.botsActive && !(typeof isDeckDemo === 'function' && isDeckDemo());
+  }
+  function paintDealsInactive333() {
+    if (S.tab !== 'deals') return;
+    const view = document.getElementById('view');
+    if (!view) return;
+    const inactive = dealsInactive333();
+    view.classList.toggle('deals-inactive', inactive);
+    view.querySelectorAll('.faded').forEach((x) => x.classList.remove('faded'));
+    let note = document.getElementById('deals-inactive-note');
+    if (inactive && !S.garageMode && !(S.mapSearch && S.mapSearch.open)) {
+      if (!note) {
+        note = document.createElement('div');
+        note.id = 'deals-inactive-note';
+        note.className = 'deals-inactive-note';
+        note.innerHTML = '<span class="dot"></span><span><b>Inactive.</b> I\'m not working deals right now, so the deal buttons are off. You can still look through this batch. Switch the header toggle to <b>Active</b> to skip, pursue, or edit them.</span>';
+        const deckbar = document.getElementById('deckbar') || view.querySelector('.deckbar');
+        if (deckbar) deckbar.insertAdjacentElement('afterend', note);
+        else view.insertAdjacentElement('afterbegin', note);
+      }
+    } else if (note) note.remove();
+  }
+  const DEAL_ACTS_333 = /^(swipe|dealtype|cardtype|editmeet|cardtimes|final|postpone|asis|pursuenow|skipdeal)$/;
+  function dealActBlocked333(act, el) {
+    if (S.tab !== 'deals' || !dealsInactive333()) return false;
+    if (!el || !el.closest || !el.closest('#deck, .swipes, #view')) return false;
+    if (!DEAL_ACTS_333.test(act || '')) {
+      const lab = lab333(el);
+      if (!(el.closest('#topcard, .card') && /^(cash|trade|hybrid|edit)$/i.test(lab))) return false;
+    }
+    return true;
+  }
+
+  /* ---------- toasts: no old words ---------- */
+  function wrapToast333() {
+    if (typeof toast !== 'function' || toast._b333) return;
+    const prev = toast;
+    toast = function toast333(msg) {
+      let m = String(msg == null ? '' : msg);
+      m = m.replace(/\bBots active\b/g, 'Active').replace(/\bBots inactive\b/g, 'Inactive')
+        .replace(/\bbots? (?:are|is) (offline|paused)\b/gi, 'automation is $1')
+        .replace(/\bactivate bots\b/gi, 'switch to Active')
+        .replace(/\byour bots\b/gi, 'I').replace(/\bthe bots\b/gi, 'I');
+      return prev.call(this, m);
+    };
+    toast._b333 = true;
+  }
+  function clearToast333() {
+    const el = document.getElementById('toast');
+    if (el) el.innerHTML = '';
+  }
+
+  /* ---------- handleAct ---------- */
+  function wrapAct333() {
+    if (typeof handleAct !== 'function' || handleAct._b333) return;
+    const prev = handleAct;
+    handleAct = function handleAct333(act, el) {
+      if (act === 'replaytour' || act === 'tourhide' || act === 'tourack') return;
+      if (dealActBlocked333(act, el)) {
+        if (typeof toast === 'function') toast(T.deal_inactive);
+        return;
+      }
+      if (act === 'tab') clearToast333();
+      if (act === 'confirmbundle' || act === 'cancelbundle') clearToast333();
+      const out = prev.apply(this, arguments);
+      if (act === 'tab' && S.ui && S.ui.tipTap) queueSync333();
+      return out;
+    };
+    handleAct._b333 = true;
+  }
+  // Deal card controls that are wired directly (not through handleAct) are blocked here too.
+  function bindDealGuard333() {
+    if (window._b333deals) return;
+    window._b333deals = true;
+    const guard = (e) => {
+      if (S.ui && S.ui.tipTap) return;
+      if (S.tab !== 'deals' || !dealsInactive333()) return;
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const el = t.closest('#deck button, #deck [data-act], .swipes button, #topcard .seg2 button');
+      const card = t.closest('#topcard');
+      if (!el && !card) return;
+      if (el) {
+        const act = el.getAttribute('data-act') || '';
+        if (/^(risk|why|riskclose|nextphoto|photox|openlisting)$/.test(act) || /why this risk/i.test(lab333(el))) return; // viewing still works
+        if (e.type === 'click') {
+          e.preventDefault(); e.stopImmediatePropagation();
+          if (typeof toast === 'function') toast(T.deal_inactive);
+        } else { e.stopImmediatePropagation(); }
+        return;
+      }
+      // Dragging the card would swipe it; keep it still while Inactive.
+      if (e.type === 'pointerdown' || e.type === 'touchstart') e.stopImmediatePropagation();
+    };
+    ['pointerdown', 'touchstart', 'click'].forEach((ev) => document.addEventListener(ev, guard, { capture: true, passive: false }));
+  }
+
+  /* ---------- render ---------- */
+  function wrapRender333() {
+    if (typeof render !== 'function' || render._b333) return;
+    const prev = render;
+    render = function render333() {
+      const out = prev.apply(this, arguments);
+      bindLogo333();
+      if (typeof hideSurfaceTour === 'function') hideSurfaceTour();
+      const fx = document.getElementById('flippy-explain'); if (fx) fx.remove();
+      const app = document.getElementById('app');
+      if (app) app.classList.toggle('tip-tap', !!(S.ui && S.ui.tipTap));
+      const b = document.getElementById('clippy-bubble');
+      if (b && !(S.ui && S.ui.tipTap)) b.classList.remove('on');
+      if (S.tab === 'tree') {
+        settleAddTarget333();
+        requestAnimationFrame(bindEdgeMove333);
+      }
+      paintDealsInactive333();
+      syncStack333();
+      queueSync333();
+      return out;
+    };
+    render._b333 = true;
+  }
+  function wrapThread333() {
+    if (typeof openThread !== 'function' || openThread._b333) return;
+    const prev = openThread;
+    openThread = function openThread333() {
+      const out = prev.apply(this, arguments);
+      queueSync333();
+      // the page itself scrolls now: open on the latest message
+      const pin = () => { const pg = document.querySelector('#page .page'); if (pg && pg.querySelector('#msgs')) pg.scrollTop = pg.scrollHeight; };
+      pin(); requestAnimationFrame(pin);
+      return out;
+    };
+    openThread._b333 = true;
+  }
+
+  // Bundle: the check mark follows the picks (it was only set when the toolbar was drawn).
+  function syncBundleCheck333() {
+    const b = document.querySelector('[data-act="confirmbundle"]');
+    if (!b) return;
+    const n = ((S.ui && S.ui.groupIds) || []).length;
+    b.disabled = n < 2;
+    b.setAttribute('aria-disabled', n < 2 ? 'true' : 'false');
+  }
+  // Sheets taller than the room below the bubble run to the top so their content can slide under it.
+  function syncTallSheet333() {
+    const sh = document.querySelector('#overlay > .sheet');
+    if (!sh) return;
+    const app = document.getElementById('app');
+    const stackB = parseFloat(getComputedStyle(app).getPropertyValue('--stack-b')) || 0;
+    const room = app.clientHeight - stackB - 4;
+    const was = sh.classList.contains('tall333');
+    // natural height without our class
+    if (was) sh.classList.remove('tall333');
+    const tall = sh.scrollHeight > room + 1;
+    if (tall) sh.classList.add('tall333');
+  }
+  function wrapLayoutTree333() {
+    if (typeof layoutTree !== 'function' || layoutTree._b333) return;
+    const prev = layoutTree;
+    layoutTree = function layoutTree333() { const out = prev.apply(this, arguments); try { syncBundleCheck333(); } catch (e) {} return out; };
+    layoutTree._b333 = true;
+  }
+  function install333() {
+    wrapLayoutTree333();
+    const ovl = document.getElementById('overlay');
+    if (ovl && typeof MutationObserver === 'function' && !ovl._b333mo) {
+      ovl._b333mo = new MutationObserver(() => queueSync333());
+      ovl._b333mo.observe(ovl, { childList: true, subtree: true });
+    }
+    headerHTML = headerHTML333;
+    if (typeof headerHTML33 === 'function') headerHTML33 = headerHTML333;
+    bubbleEl33 = bubbleEl333;
+    showClippy33 = function (text) { showClippy333(text || TIP_ON_333, null); };
+    hideClippy33 = hideClippy333;
+    setTipTap33 = setTipTap333;
+    toggleTipTap33 = toggleTipTap333;
+    layoutClippyHeadroom33 = syncStack333;
+    bindHeader33 = bindLogo333;
+    bindTipTap33 = function () {};
+    if (typeof bindFlippyExplains32 === 'function') bindFlippyExplains32 = function () {};
+    if (typeof maybeSurfaceTour === 'function') maybeSurfaceTour = function () { if (typeof hideSurfaceTour === 'function') hideSurfaceTour(); };
+    if (typeof showSurfaceTour === 'function') showSurfaceTour = function () { if (typeof hideSurfaceTour === 'function') hideSurfaceTour(); };
+    bindTipTap333();
+    bindDealGuard333();
+    wrapToast333();
+    wrapAct333();
+    wrapAddSheet333();
+    wrapRender333();
+    wrapThread333();
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(queueSync333);
+      const hdr = document.getElementById('hdr'); if (hdr) ro.observe(hdr);
+      ro.observe(bubbleEl333());
+    }
+    // Move an old bubble (from body) into the app frame.
+    bubbleEl333();
+    if (S && S.setupDone && typeof render === 'function') render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install333);
+  else install333();
+  window.tipFor333 = tipFor333;
+  window.syncStack333 = syncStack333;
+  window.TIPS_333 = T;
 })();
 </script>
 </body>
