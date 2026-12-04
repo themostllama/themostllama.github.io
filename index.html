@@ -6497,14 +6497,14 @@ function expenseRows() {
       rows.push({
         date: date || labelDate, name: (m.what || 'Trip') + ' · fuel', category: 'Mileage',
         taxCategory: TAX_FUEL, type: 'Mileage fuel', frequency: '', expected: moneyAmt(m.fuel),
-        actual: moneyAmt(m.fuel), paid: true, note: (m.vehicles || []).join(', '), receipt: '', period: '', mileageId: m.id,
+        actual: moneyAmt(m.fuel), paid: true, note: (Array.isArray(m.vehicles) ? m.vehicles.join(', ') : String(m.vehicles || '')), receipt: '', period: '', mileageId: m.id,
       });
     }
     if (Number(m.rental) > 0) {
       rows.push({
         date: date || labelDate, name: (m.what || 'Trip') + ' · rental', category: 'Vehicle rental',
         taxCategory: TAX_MILE_RENTAL, type: 'Mileage rental', frequency: '', expected: moneyAmt(m.rental),
-        actual: moneyAmt(m.rental), paid: true, note: (m.vehicles || []).join(', '), receipt: '', period: '', mileageId: m.id,
+        actual: moneyAmt(m.rental), paid: true, note: (Array.isArray(m.vehicles) ? m.vehicles.join(', ') : String(m.vehicles || '')), receipt: '', period: '', mileageId: m.id,
       });
     }
   });
@@ -19617,6 +19617,7 @@ install33b();
           if (!n || n.st === 'moved' || seen.has(n.id)) return;
           seen.add(n.id);
           // Keep its position. Only nudge an item that would sit right on top of another one.
+          if (typeof n.y === 'number' && (n.y > 500 || n.y < 80)) n.y = Math.min(500, Math.max(80, n.y));
           const hit = base.nodes.find((o) => Math.abs(o.x - n.x) < 30 && Math.abs(o.y - n.y) < 30);
           if (hit && typeof placeFree === 'function') placeFree(base, n);
           base.nodes.push(n);
@@ -19776,7 +19777,8 @@ install33b();
       pk.remove();
       ov.querySelectorAll('.lab').forEach((l) => { if (/owned items on this page/i.test(l.textContent || '')) l.textContent = 'Owned items'; });
     }
-    ov.querySelectorAll('[data-from]').forEach((b) => {
+    // Only the old "came from" connect chips (tree items). The pickup sheet's Paid from chips stay.
+    if (!ov.querySelector('#pku')) ov.querySelectorAll('[data-from]').forEach((b) => {
       const box = b.closest('.chips');
       if (box) box.remove(); else b.remove();
     });
@@ -20301,87 +20303,557 @@ install33b();
 
   /* ---------- 33.4 Tip Tap Mode: his wording first, then new tips in his style ---------- */
   // Sources, in order: his chat corrections (already in CLIPPY_TIPS_33), pending/tip-list-b33.md, then new tips.
+  // His exact tip text by tip-list-b33 number (later chat corrections and the few adaptations already applied).
+  const HIS335 = {
+"2": "This is Paperflip, your flipping app.",
+"3": "This slider turns me on or off. When I'm Inactive, I do no marketplace work, but you can still swipe the deals already in your deck. Automation only starts when you set me to Active, and I won't flip it on for you.",
+"4": "When this is on, I look for free stuff worth picking up and ignore price and buying power limits. On map search I show curb alerts instead of garage sales.",
+"5": "Tree. This is your inventory map: items and bundles.",
+"6": "Chats. Conversations with buyers and sellers, plus drafts I write for you.",
+"7": "Deals is your swipe deck. Tap it again while you're already here to open map search for garage sales, or curb alerts when Free mode is on, and tap once more to come back.",
+"8": "Money. Cash, costs, and how your flips are adding up.",
+"9": "Settings. Your places, platforms, availability, and account.",
+"10": "Recenter. Resets the zoom so all your inventory fits in the middle of the screen.",
+"11": "Tap this, then drag any inventory icon to a new spot. Turning this on cancels Bundle and clears any picks.",
+"12": "Cancel Move. Puts every inventory icon you dragged back where it was.",
+"13": "Keep this layout and leave Move mode.",
+"14": "Tap the three dot triangle, then tap two or more inventory icons to group them. Turning this on cancels Move and puts dragged inventory icons back.",
+"15": "Cancel bundling. Nothing is grouped.",
+"16": "Confirm this bundle. The items you picked will move together.",
+"17": "The appraise button tells me to fill in or refresh this item's value range, niche, and/or size. I will also (re)assess turnover estimates. I need, at minimum, a name with a brand or model, and its condition. An animated loading icon will appear while the appraisal is processing. Tap the loading icon to cancel. Automated search and negotiation pauses during processing but resumes automatically once complete. Tap the \"x\" to revert to previous blanks or entries or the check mark to confirm.",
+"18": "Add a new inventory icon to a tree.",
+"22": "That's an inventory item. Tap it for value, notes, and actions, or drag it in Move mode, or tap two or more in Bundle mode to group them.",
+"24": "That's the niche these items are filed under, like Electronics or Furniture.",
+"25": "That's the cash you logged when this item sold. In Move mode you can drag it too.",
+"28": "Edit this item's name, notes, value, and size.",
+"29": "Open the chat for this item.",
+"30": "Remove this item from its bundle.",
+"31": "Type the item's name here.",
+"32": "Pick a little emoji so this item is easy to spot on the tree.",
+"33": "Jot brand, model, or anything you want to remember.",
+"34": "Slide to set the item's condition, from poor to new.",
+"35": "Add a short note about dings, wear, or what's included.",
+"36": "The estimated resale range for this item, low to high.",
+"37": "The appraise button tells me to fill in or refresh this item's value range, niche, and/or size. I will also (re)assess turnover estimates. I need, at minimum, a name with a brand or model, and its condition. An animated loading icon will appear while the appraisal is processing. Tap the loading icon to cancel. Automated search and negotiation pauses during processing but resumes automatically once complete. Tap the \"x\" to revert to previous blanks or entries or the check mark to confirm.",
+"38": "The category this item belongs in, like Electronics or Furniture.",
+"39": "Select this when the item is small enough that exact size doesn't matter.",
+"40": "This information is included in this item's listings and negotiations.",
+"41": "The item's size and weight, if you have them.",
+"42": "When this is on, I won't offer this item in a trade.",
+"43": "For trade means I'll offer it in deals. For sale means you'll list it for cash.",
+"44": "When this is on, I'll only offer this item against something that does the same job.",
+"45": "The cash price you'll start the listing at.",
+"46": "When this is on, buyers can make an offer under your starting price.",
+"47": "If the listing sits, I'll plan a price drop by this percent after it is this old.",
+"48": "When this is on, meetups for this item stay at the location you pick.",
+"49": "The place this item has to be picked up or dropped off.",
+"50": "Costs from picking this item up, so Money can keep a true profit.",
+"51": "Attach a photo or file of the receipt. View opens it, and Remove takes it off.",
+"52": "Log the real sale price and cost. Profit goes into Money.",
+"53": "Keep these changes and close the sheet.",
+"54": "Remove this item from the tree. This can't be undone.",
+"55": "Remove this item from its bundle.",
+"56": "What you actually sold it for, not the estimate.",
+"57": "What this item cost you, so I can figure profit.",
+"58": "Record the sale and add the profit to Money.",
+"59": "Close this without recording a sale.",
+"60": "Inventory means you still have it. Sold or traded it logs that it's gone.",
+"61": "What you sold it for, and what it cost you.",
+"62": "Tell me whether this came from your flip budget or extra money, so the books stay straight.",
+"63": "How much of this sale goes back into flipping, and how much you take home.",
+"64": "Save this item and put it on the tree.",
+"65": "Pursue chats are the conversations still in play: questions, offers, and counters.",
+"66": "Finalize chats are meetups that are set. Tap one to log the trip or mark it picked up.",
+"67": "Buy shows chats and meetups where you are the buyer.",
+"68": "Sell shows chats and meetups where you are the seller.",
+"69": "That's a conversation. Tap it to open the thread and read or send messages.",
+"70": "Me means you send the message. Bird means I draft or send it, within how far you've let me go.",
+"71": "Closed or dead chats live here so they stay off your active list.",
+"72": "A meetup that's ready. Tap it to plan the trip or mark it picked up.",
+"73": "Go back to your chat list.",
+"74": "Me means you send the message. Bird means I draft or send it, within how far you've let me go.",
+"75": "Type your message or note here, then tap Send. If Bird is on, typing takes over as Me.",
+"76": "Send what you typed. If Bird was handling the chat, this also switches it to Me.",
+"77": "Accept their counter offer. I'll use that price from here.",
+"78": "Turn down their counter. The chat is marked dead.",
+"79": "Plan the drive for this pickup: which legs, which vehicle, and optional gas or rental, then start the journey.",
+"80": "Include this leg in the trip.",
+"81": "Which vehicle you're taking for this leg.",
+"82": "Distance for this leg.",
+"83": "Current gas price, so I can estimate fuel.",
+"84": "Rental cost for this trip, if you're using a rental.",
+"85": "Save this trip and start the mileage log.",
+"86": "Which budget this purchase comes out of.",
+"87": "Log that you have the item, deduct the price, and plant a new tree seed for it.",
+"88": "Close this without marking it picked up.",
+"89": "Pursue is the deck of new listings to go after.",
+"90": "Finalize is meetups that are ready for you to confirm.",
+"91": "Buy shows listings you're going after and meetups you're confirming as the buyer.",
+"92": "Sell shows items you've listed and sale meetups you're confirming as the seller.",
+"95": "Check right now for new deal cards or meetups.",
+"97": "Start a new search batch. This only works after you finish the current Pursue deck.",
+"98": "That's the listing photo. On a bundle, tap to flip through the items.",
+"99": "Tap to include or drop an item from this bundle before you pursue it.",
+"100": "Why I flagged this deal's risk. I'll show the reasons.",
+"101": "These are the reasons for the risk color. Tap to close it.",
+"102": "Set the exact offer I may send when you swipe right.",
+"103": "Open the listing in the browser.",
+"104": "A cash offer, or a question only if you haven't set a price.",
+"105": "Offer an item from your tree instead of cash.",
+"106": "Offer an item plus some cash.",
+"107": "Close this and go back to the card.",
+"108": "The times and places I'll offer on this deal. Tap Edit to change them for this card.",
+"109": "A default time or place I'll offer the seller.",
+"110": "Remove this time or place.",
+"111": "Add another time or place.",
+"112": "Skip this listing. I won't pursue it, and it leaves the deck.",
+"113": "Go after it at their asking price, no negotiation.",
+"114": "Pursue this listing. I'll use your Cash, Trade, or Hybrid offer when I message.",
+"115": "The exact cash offer I may send when you swipe right. Nothing else.",
+"116": "Save this amount as the offer for this card.",
+"117": "Don't name a price yet. The first message will just ask if it's available.",
+"118": "Pick the meetup time, or Other to type your own.",
+"119": "Pick the meetup place, or Other to type your own.",
+"120": "Type a time or place that wasn't in the list.",
+"121": "When this is on, I'll add this meetup to your Google Calendar after you Accept.",
+"122": "When this is on, the calendar event gets a reminder.",
+"123": "How far ahead of the meetup the reminder should fire.",
+"124": "Turn this meetup down. It leaves Finalize.",
+"125": "Confirm this meetup with the time and place you picked. Confirming always needs your tap.",
+"126": "Tap two places to add a driving leg. Add as many legs as you need.",
+"127": "Your (home) base, as a start or stop on this trip.",
+"128": "Distance for this leg. You can correct my estimate.",
+"129": "Which vehicle you're taking for this leg.",
+"130": "Delete this leg from the trip.",
+"131": "Turn this on and type the rental cost if you're using a rental for this trip.",
+"132": "Optional gas price, so I can estimate fuel.",
+"133": "Set a calendar reminder for this meetup, and how far ahead it should fire.",
+"134": "Save this trip plan and log the mileage.",
+"135": "Confirm the meetup without planning the drive right now.",
+"136": "This search is for garage, yard, and estate sales, or curb alerts when Free mode is on. Only listings that are active now.",
+"137": "Type a 5 digit ZIP to search around, or use current location instead.",
+"138": "Use your current location instead of typing a ZIP, then pick how far to search.",
+"139": "How far from that ZIP or your location to search, in miles. Stops are 5, 10, 15, and 20.",
+"140": "Search this ZIP, or your current location, for garage sales, or curb alerts when Free mode is on.",
+"141": "These are the active garage sales, or curb alerts when Free mode is on, for the area you searched.",
+"142": "Type a word or phrase to narrow the pins already on the map. I'll keep listings that match or are related, like onesies for baby clothes, and matches are approximate, not exact.",
+"143": "Filter the pins with that keyword. Clear the box to show every pin again.",
+"144": "Drag to move the map, and pinch with two fingers to zoom. Tap a pin for the summary, photos, and directions.",
+"145": "A sale or curb alert on the map. Tap it for the summary, photos, and directions.",
+"146": "How far this pin is, time left today, when a curb alert was posted, the source site, and the dates it runs. The map already shows where it is.",
+"147": "My summary of the original listing. Flick to scroll if it runs long.",
+"148": "Show the next photo in this listing. It loops back to the first one.",
+"149": "Open this photo full screen at its true size. The white X at the top left closes it.",
+"150": "Open the original listing on the site it came from.",
+"151": "Open directions. You'll pick Google Maps, Apple Maps, or Waze, then the map app takes the coordinates.",
+"152": "Open this pin in Google Maps.",
+"153": "Open this pin in Apple Maps.",
+"154": "Open this pin in Waze.",
+"155": "This is the photo at its true size. The white X at the top left closes it.",
+"156": "Close the full screen photo.",
+"157": "Your flip budget on hand. Tap to edit the amount and say why.",
+"158": "Take money out of the flip budget for yourself. It gets a record in your books.",
+"159": "Change the budget amount and record why: paying it back, new investment, or fixing a mistake.",
+"160": "Tap to switch between cash profit so far and growth as a percent of what you've invested.",
+"161": "What you've put into flipping so far, from your records.",
+"162": "Cash profit plus what your unsold inventory is estimated to be worth.",
+"163": "The estimated range of what you own on the tree. Tap to see it item by item, and it is not in your budget until you sell.",
+"164": "Items whose estimated value looks off compared with the rest. Tap to list them.",
+"165": "Tap to open this item on the tree and fix or check its value.",
+"166": "Your business expenses for tax records, and the average per month. Tap to open the full list.",
+"167": "A running log of budget edits, pay yourself, purchases, and sales.",
+"168": "Download your full money history as a spreadsheet file.",
+"169": "The new budget total.",
+"170": "Why you're changing the budget. I need a reason to save it.",
+"171": "Save the new budget and write the reason in Records.",
+"172": "How much to take out of the flip budget.",
+"173": "Fill in the whole remaining budget.",
+"174": "Pay yourself this amount and keep a record.",
+"175": "Go back to Money.",
+"176": "One entry in your books: what happened, when, and the amount.",
+"177": "Go back to Money.",
+"178": "Log a business expense, one time or recurring.",
+"179": "Mileage logged against this vehicle.",
+"180": "Download your expenses as a spreadsheet file.",
+"181": "Tap to open this expense and edit it, or log a payment.",
+"182": "The expense's name, amount, optional note or receipt link, and the dates it runs.",
+"183": "What kind of expense this is, for your records.",
+"184": "Turn this on if it repeats, then pick how often.",
+"185": "Record that you paid this, or change a payment you already logged.",
+"186": "Save this expense to your list.",
+"187": "Remove this expense from your list.",
+"188": "When you paid, how much, and an optional note or receipt.",
+"189": "Save this payment on the expense.",
+"190": "Change the 4 digit PIN that unlocks Paperflip on this profile.",
+"192": "The ZIP I search from. Type it here, or use current location.",
+"193": "Fill the ZIP from your current location.",
+"194": "How far from that ZIP I should search for deals, in miles.",
+"195": "A niche you flip in. Tap the X to stop focusing on it.",
+"196": "Type a niche you like to flip, then tap the plus.",
+"197": "Add this niche to your focus list.",
+"198": "Something you're hoping to score. Tap the X to take it off the list.",
+"199": "Type something you're looking for, then tap the plus.",
+"200": "Add this to your wishlist.",
+"201": "Ignore listings with these keywords.",
+"202": "A word I'll skip in listings. Tap the X to take it off.",
+"203": "Add this word to the exclude list.",
+"204": "Pick a flat dollar amount or a percent of your buying power.",
+"205": "I won't spend more than this on any one item.",
+"206": "Save this dollar cap so I can use it.",
+"207": "I won't spend more than this share of your buying power on any one item.",
+"208": "Ignore brand new listings younger than this.",
+"209": "The minimum age a listing must be before I'll show it.",
+"210": "Ignore listings older than this.",
+"211": "The maximum age I'll consider.",
+"212": "Only show listings at or above a condition you pick.",
+"213": "The lowest condition I'll include.",
+"214": "How many new Pursue cards I search for in one batch. I wait to start the next batch until you tap New batch.",
+"215": "When this is on, I skip items bigger than the size you pick.",
+"216": "The largest item size I'll search for, based on what fits your vehicle or storage.",
+"217": "Ignore the tighter limit this once, and use your actual cargo space instead.",
+"218": "A saved place. Tap Edit to change it, or X to remove it.",
+"219": "Open this place to change the nickname, address, or type.",
+"220": "Delete this saved place.",
+"221": "A short name for this place, and its address.",
+"222": "Check this if this place is your (home) base.",
+"223": "Check this if you store inventory here.",
+"224": "Check this if you meet buyers or sellers here.",
+"225": "The storage unit's height, width, and depth.",
+"226": "Remove this storage unit from the place.",
+"227": "Add another storage unit at this same place.",
+"228": "Save this place to your list.",
+"229": "Close without saving changes to this place.",
+"230": "The vehicle I'll use for fit and trip estimates, until you pick another.",
+"231": "A saved vehicle or trailer. Edit to change it, or X to remove it.",
+"232": "The name of this vehicle or trailer.",
+"233": "Cargo space limits me from chasing listings you don't have room to haul.",
+"234": "Turn this on if this is a trailer.",
+"235": "Save this vehicle to your list.",
+"236": "Turn this on to use your calendar or the hours below as your usual meetup times. I only suggest times inside these hours, and once they're filled in I won't ask again when you pursue. When it's off, you set times each time you pursue a deal.",
+"237": "Set your usual meeting days and hours yourself, without connecting a calendar.",
+"238": "Use Google Calendar, plus optional hours on top, so I don't suggest times that are already busy.",
+"239": "Connect or disconnect Google Calendar. I never ask for a marketplace password here.",
+"240": "The default reminder time for meetups I add to your calendar.",
+"241": "When this is on, I may suggest meetup times that are free on your calendar.",
+"242": "Padding I leave between meetups for drive time. Off means no extra padding.",
+"243": "Extra meeting hours on top of Google Calendar. I only suggest times that are free and inside these hours.",
+"244": "Days you can meet. Tap a day off to clear its hours, or on to add time blocks.",
+"245": "The start or end of this meeting window. Tap to pick a time.",
+"246": "Remove this meeting window, or cancel the change.",
+"247": "Keep this meeting window.",
+"248": "Add another meeting window on this day.",
+"249": "Spin to the hour, minutes, and AM or PM.",
+"250": "Use this time and close the wheel.",
+"251": "Connect another marketplace.",
+"252": "Whether I should look for deals on this site when I'm Active.",
+"253": "This slider sets how far I go, from just finding deals up to negotiating. I never finalize a meetup on my own.",
+"254": "When this is on, I learn from messages you send as Me, and I write drafts in your style.",
+"255": "Pause stops my work on this platform without disconnecting it. Resume starts it again, if I'm Active.",
+"256": "Ask me to sign in again or check that this account is still connected. You sign in on the site itself, never in Paperflip.",
+"258": "Remove this marketplace connection.",
+"259": "Use the light theme.",
+"260": "Use the dark theme.",
+"261": "Walk through setup again. Your existing answers stay until you change them.",
+"262": "Erase the data in this app for this profile and start setup over. Your person and PIN stay.",
+"263": "Tap outside to close this sheet.",
+"264": "Drag down to close this sheet.",
+"265": "Close this sheet.",
+"266": "Open this person's Paperflip profile. You'll need their PIN.",
+"267": "The first name for this new profile.",
+"268": "Go on and create a 4 digit PIN.",
+"269": "Go back to the list of people.",
+"270": "Type your 4 digit PIN to unlock Paperflip. This PIN only opens the app, never a marketplace account, and after five wrong tries I lock the pad for five minutes.",
+"271": "Go back and pick a different person on this phone.",
+"272": "Check for the Paperflip server again.",
+"274": "Enter a new 4 digit PIN, then type it again to confirm.",
+"275": "Leave without adding this platform.",
+"276": "Go back a step.",
+"277": "Go to the next step.",
+"278": "Save this marketplace on your profile.",
+"279": "The site to connect. I use your own account, at a human pace, and Paperflip never takes that password.",
+"280": "Type the site name if it isn't in the list.",
+"281": "I'll sign in on that site in my own browser. I will never ask for that password in Paperflip.",
+"282": "Optional. A name to show on the platform card, not a password.",
+"283": "Where I should search on this platform.",
+"284": "How far to search on this site.",
+"285": "What to watch for on this site.",
+"286": "When this is on, I may send a question only first message, if you've let me send openers.",
+"287": "When this is on, I cannot name a price until you tap it. Confirming a meetup or buying always needs your tap anyway."
+};
+  window.TIPS_HIS335 = HIS335;
   const H = {
-    // Tree (list #10-#64, chat corrections kept)
-    newinv: "Type the new item's name, then tap the plus to add its inventory icon to the tree.",
+    newinv: HIS335['18'],
+    recenter: HIS335['10'],
+    movecancel: HIS335['12'],
+    moveok: HIS335['13'],
+    bundlecancel: HIS335['15'],
+    bundleok: HIS335['16'],
+    nichelabel: HIS335['24'],
+    itemname: HIS335['31'],
+    fortradesale: HIS335['43'],
+    sametrade: HIS335['44'],
+    startprice: HIS335['45'],
+    obo: HIS335['46'],
+    pricedrop: HIS335['47'],
+    lockmeet: HIS335['48'],
+    lockchip: HIS335['49'],
+    pickupcost: HIS335['50'],
+    receipt: HIS335['51'],
+    saveitem: HIS335['53'],
+    delitem: HIS335['54'],
+    soldprice: HIS335['56'],
+    soldcost: HIS335['57'],
+    savesale: HIS335['58'],
+    cancelsale: HIS335['59'],
+    invstatus: HIS335['60'],
+    salecost: HIS335['61'],
+    paidfrom: HIS335['62'],
+    reinvest: HIS335['63'],
+    addinvgo: HIS335['64'],
+    finalrow: HIS335['72'],
+    chatback: HIS335['73'],
+    legon: HIS335['80'],
+    legveh: HIS335['81'],
+    legmiles: HIS335['82'],
+    jgas: HIS335['83'],
+    jrent: HIS335['84'],
+    jgo: HIS335['85'],
+    jpaid: HIS335['86'],
+    refresh: HIS335['95'],
+    newbatch: HIS335['97'],
+    cardphoto: HIS335['98'],
+    chooseitems: HIS335['99'],
+    risk: HIS335['100'],
+    riskpop: HIS335['101'],
+    setoffer: HIS335['102'],
+    openlisting: HIS335['103'],
+    cash: HIS335['104'],
+    trade: HIS335['105'],
+    hybrid: HIS335['106'],
+    reasondone: HIS335['107'],
+    cardtimes: HIS335['108'],
+    timeplace: HIS335['109'],
+    deltimeplace: HIS335['110'],
+    addtimeplace: HIS335['111'],
+    skip: HIS335['112'],
+    asis: HIS335['113'],
+    pursue: HIS335['114'],
+    offeramt: HIS335['115'],
+    useoffer: HIS335['116'],
+    askfirst: HIS335['117'],
+    fintime: HIS335['118'],
+    finplace: HIS335['119'],
+    finother: HIS335['120'],
+    addcal: HIS335['121'],
+    increm: HIS335['122'],
+    remlead: HIS335['123'],
+    decline: HIS335['124'],
+    accept: HIS335['125'],
+    tripbubble: HIS335['126'],
+    tripbase: HIS335['127'],
+    rmleg: HIS335['130'],
+    triprent: HIS335['131'],
+    tripgas: HIS335['132'],
+    triprem: HIS335['133'],
+    tripgo: HIS335['134'],
+    tripskip: HIS335['135'],
+    mapzip: HIS335['137'],
+    mapgeo: HIS335['138'],
+    mapradius: HIS335['139'],
+    mapgo: HIS335['140'],
+    pin: HIS335['145'],
+    nextphoto: HIS335['148'],
+    photoexpand: HIS335['149'],
+    poilisting: HIS335['150'],
+    navigate: HIS335['151'],
+    navgoogle: HIS335['152'],
+    navapple: HIS335['153'],
+    navwaze: HIS335['154'],
+    photox: HIS335['156'],
+    budget: HIS335['157'],
+    payself: HIS335['158'],
+    editbudget: HIS335['159'],
+    profit: HIS335['160'],
+    invest: HIS335['161'],
+    profitinv: HIS335['162'],
+    invvalue: HIS335['163'],
+    anomalies: HIS335['164'],
+    anomalyrow: HIS335['165'],
+    expenses: HIS335['166'],
+    records: HIS335['167'],
+    exportmoney: HIS335['168'],
+    bamt: HIS335['169'],
+    breason: HIS335['170'],
+    bsave: HIS335['171'],
+    pamt: HIS335['172'],
+    pall: HIS335['173'],
+    pgo: HIS335['174'],
+    moneyback: HIS335['175'],
+    recordrow: HIS335['176'],
+    addexp: HIS335['178'],
+    vehicon: HIS335['179'],
+    exportcsv: HIS335['180'],
+    exprow: HIS335['181'],
+    expfields: HIS335['182'],
+    expcat: HIS335['183'],
+    exprec: HIS335['184'],
+    logpay: HIS335['185'],
+    expsave: HIS335['186'],
+    expdel: HIS335['187'],
+    payfields: HIS335['188'],
+    paysave: HIS335['189'],
+    changepin: HIS335['190'],
+    zip: HIS335['192'],
+    usecur: HIS335['193'],
+    radius: HIS335['194'],
+    nichechip: HIS335['195'],
+    nichefield: HIS335['196'],
+    addniche: HIS335['197'],
+    seekchip: HIS335['198'],
+    seekfield: HIS335['199'],
+    addseek: HIS335['200'],
+    excludekw: HIS335['201'],
+    excludechip: HIS335['202'],
+    addexclude: HIS335['203'],
+    capswitch: HIS335['204'],
+    capusd: HIS335['205'],
+    capcheck: HIS335['206'],
+    cappct: HIS335['207'],
+    agemin: HIS335['208'],
+    ageminslider: HIS335['209'],
+    agemax: HIS335['210'],
+    agemaxslider: HIS335['211'],
+    condfilter: HIS335['212'],
+    condslider: HIS335['213'],
+    batch: HIS335['214'],
+    itemlimit: HIS335['215'],
+    sizelimit: HIS335['216'],
+    ignorelimit: HIS335['217'],
+    savedloc: HIS335['218'],
+    editloc: HIS335['219'],
+    delloc: HIS335['220'],
+    nickaddr: HIS335['221'],
+    locbase: HIS335['222'],
+    locstorage: HIS335['223'],
+    locmeet: HIS335['224'],
+    storsize: HIS335['225'],
+    rmstor: HIS335['226'],
+    addstor: HIS335['227'],
+    addloc: HIS335['228'],
+    cancelloc: HIS335['229'],
+    activeveh: HIS335['230'],
+    savedveh: HIS335['231'],
+    vehname: HIS335['232'],
+    cargo: HIS335['233'],
+    trailer: HIS335['234'],
+    addveh: HIS335['235'],
+    availset: HIS335['236'],
+    manual: HIS335['237'],
+    calendar: HIS335['238'],
+    gcal: HIS335['239'],
+    deflead: HIS335['240'],
+    calsuggest: HIS335['241'],
+    travelbuf: HIS335['242'],
+    limiters: HIS335['243'],
+    day: HIS335['244'],
+    blocktime: HIS335['245'],
+    rmblock: HIS335['246'],
+    okblock: HIS335['247'],
+    addblock: HIS335['248'],
+    wheel: HIS335['249'],
+    wset: HIS335['250'],
+    addplat: HIS335['251'],
+    market: HIS335['252'],
+    pause: HIS335['255'],
+    relogin: HIS335['256'],
+    disconnect: HIS335['258'],
+    light: HIS335['259'],
+    dark: HIS335['260'],
+    rerun: HIS335['261'],
+    reset: HIS335['262'],
+    scrim: HIS335['263'],
+    grab: HIS335['264'],
+    close: HIS335['265'],
+    msgfield: HIS335['75'],
+    markpicked: HIS335['87'],
+    title: HIS335['2'],
+    bots: HIS335['3'],
+    freestuff: HIS335['4'],
+    tab_tree: HIS335['5'],
+    tab_chats: HIS335['6'],
+    tab_deals: HIS335['7'],
+    tab_money: HIS335['8'],
+    tab_settings: HIS335['9'],
+    treemove: HIS335['11'],
+    groupitems: HIS335['14'],
+    appraise: HIS335['37'],
+    addbub: HIS335['18'],
+    node: HIS335['22'],
+    soldpill: HIS335['25'],
+    editbub: HIS335['28'],
+    openchat: HIS335['29'],
+    unbundle: HIS335['30'],
+    emoji: HIS335['32'],
+    notes: HIS335['33'],
+    itemcond: HIS335['34'],
+    condnotes: HIS335['35'],
+    valrange: HIS335['36'],
+    niche: HIS335['38'],
+    smallitem: HIS335['39'],
+    dimsopt: HIS335['40'],
+    dims: HIS335['41'],
+    notrade: HIS335['42'],
+    marksold: HIS335['52'],
+    ctab_pursue: HIS335['65'],
+    ctab_finalize: HIS335['66'],
+    chatbuy: HIS335['67'],
+    chatsell: HIS335['68'],
+    thread: HIS335['69'],
+    who: HIS335['70'],
+    archive: HIS335['71'],
+    send: HIS335['76'],
+    nacc: HIS335['77'],
+    ndec: HIS335['78'],
+    startjourney: HIS335['79'],
+    notyet: HIS335['88'],
+    deckp: HIS335['89'],
+    deckf: HIS335['90'],
+    dealbuy: HIS335['91'],
+    dealsell: HIS335['92'],
+    tripmiles: HIS335['128'],
+    tripveh: HIS335['129'],
+    searchlabel: HIS335['136'],
+    maptitle: HIS335['141'],
+    keyword: HIS335['142'],
+    keywordgo: HIS335['143'],
+    map: HIS335['144'],
+    facts: HIS335['146'],
+    summary: HIS335['147'],
+    fullphoto: HIS335['155'],
+    autonomy: HIS335['253'],
+    learn: HIS335['254'],
+    person: HIS335['266'],
+    firstname: HIS335['267'],
+    lkcontinue: HIS335['268'],
+    lkback: HIS335['269'],
+    pinpad: HIS335['270'],
+    someone: HIS335['271'],
+    tryagain: HIS335['272'],
+    pwcancel: HIS335['275'],
+    pwback: HIS335['276'],
+    pwcontinue: HIS335['277'],
+    pwconnect: HIS335['278'],
+    pwchip: HIS335['279'],
+    pwcustom: HIS335['280'],
+    pwsignin: HIS335['281'],
+    pwhandle: HIS335['282'],
+    pwarea: HIS335['283'],
+    pwrad: HIS335['284'],
+    pwcats: HIS335['285'],
+    pwq: HIS335['286'],
+    pwprice: HIS335['287'],
+    bundlepeek: 'See a list of other items in this bundle.',
     treeniche: 'Pick a niche to highlight its current inventory icons on the tree. Pick Niche again to clear the highlight.',
-    recenter: 'The recenter tool resets the view and zoom level so every inventory icon fits in the center of the viewing window. It does not move any icons.',
-    movecancel: 'Cancel Move. Puts every bubble you dragged back where it was.',
-    moveok: 'Keep this layout and leave Move mode.',
-    bundlecancel: 'Cancel bundling. Nothing is grouped.',
-    bundleok: 'Confirm this bundle. The items you picked will move together.',
-    nichelabel: "That's the niche these items are filed under, like Electronics or Furniture.",
-    itemname: "Type the item's name here.",
-    fortradesale: "For trade means I'll offer it in deals. For sale means you'll list it for cash.",
-    sametrade: "When this is on, I'll only offer this item against something that does the same job.",
-    startprice: "The cash price you'll start the listing at.",
-    obo: 'When this is on, buyers can make an offer under your starting price.',
-    pricedrop: "If the listing sits, I'll plan a price drop by this percent after it is this old.",
-    lockmeet: 'When this is on, meetups for this item stay at the location you pick.',
-    lockchip: 'The place this item has to be picked up or dropped off.',
-    pickupcost: 'Costs from picking this item up, so Money can keep a true profit.',
-    receipt: 'Attach a photo or file of the receipt. View opens it, and Remove takes it off.',
-    saveitem: 'Keep these changes and close the sheet.',
-    delitem: "Remove this item from the tree. This can't be undone.",
-    soldprice: 'What you actually sold it for, not the estimate.',
-    soldcost: 'What this item cost you, so I can figure profit.',
-    savesale: 'Record the sale and add the profit to Money.',
-    cancelsale: 'Close this without recording a sale.',
-    invstatus: "Inventory means you still have it. Sold or traded it logs that it's gone.",
-    salecost: 'What you sold it for, and what it cost you.',
-    paidfrom: 'Tell me whether this came from your flip budget or extra money, so the books stay straight.',
-    reinvest: 'How much of this sale goes back into flipping, and how much you take home.',
-    addinvgo: 'Save this item and put it on the tree.',
-    // Chats (#65-#88)
-    finalrow: "A meetup that's ready. Tap it to plan the trip or mark it picked up.",
-    chatback: 'Go back to your chat list.',
-    legon: 'Include this leg in the trip.',
-    legveh: "Which vehicle you're taking for this leg.",
-    legmiles: 'Distance for this leg. You can correct my estimate.',
-    jgas: 'Current gas price, so I can estimate fuel.',
-    jrent: "Rental cost for this trip, if you're using a rental.",
-    jgo: 'Save this trip and start the mileage log.',
-    jpaid: 'Which budget this purchase comes out of.',
-    // Deals (#89-#135)
-    refresh: 'Check right now for new deal cards or meetups.',
-    newbatch: 'Start a new search batch. This only works after you finish the current Pursue deck.',
-    cardphoto: "That's the listing photo. On a bundle, tap to flip through the items.",
-    chooseitems: 'Tap to include or drop an item from this bundle before you pursue it.',
-    risk: "Why I flagged this deal's risk. I'll show the reasons.",
-    riskpop: 'These are the reasons for the risk color. Tap to close it.',
-    setoffer: 'Set the exact offer I may send when you swipe right.',
-    openlisting: 'Open the listing in the browser.',
-    cash: "A cash offer, or a question only if you haven't set a price.",
-    trade: 'Offer an item from your tree instead of cash.',
-    hybrid: 'Offer an item plus some cash.',
-    reasondone: 'Close this and go back to the card.',
-    cardtimes: "The times and places I'll offer on this deal. Tap Edit to change them for this card.",
-    timeplace: "A default time or place I'll offer the seller.",
-    deltimeplace: 'Remove this time or place.',
-    addtimeplace: 'Add another time or place.',
-    skip: "Skip this listing. I won't pursue it, and it leaves the deck.",
-    asis: 'Go after it at their asking price, no negotiation.',
-    pursue: "Pursue this listing. I'll use your Cash, Trade, or Hybrid offer when I message.",
-    offeramt: 'The exact cash offer I may send when you swipe right. Nothing else.',
-    useoffer: 'Save this amount as the offer for this card.',
-    askfirst: "Don't name a price yet. The first message will just ask if it's available.",
-    fintime: 'Pick the meetup time, or Other to type your own.',
-    finplace: 'Pick the meetup place, or Other to type your own.',
-    finother: "Type a time or place that wasn't in the list.",
-    addcal: "When this is on, I'll add this meetup to your Google Calendar after you Accept.",
-    increm: 'When this is on, the calendar event gets a reminder.',
-    remlead: 'How far ahead of the meetup the reminder should fire.',
-    decline: 'Turn this meetup down. It leaves Finalize.',
-    accept: 'Confirm this meetup with the time and place you picked. Confirming always needs your tap.',
-    tripbubble: 'Tap two places to add a driving leg. Add as many legs as you need.',
-    tripbase: 'Your (home) base, as a start or stop on this trip.',
-    rmleg: 'Delete this leg from the trip.',
-    triprent: "Turn this on and type the rental cost if you're using a rental for this trip.",
-    tripgas: 'Optional gas price, so I can estimate fuel.',
-    triprem: 'Set a calendar reminder for this meetup, and how far ahead it should fire.',
-    tripgo: 'Save this trip plan and log the mileage.',
-    tripskip: 'Confirm the meetup without planning the drive right now.',
-    // Meetup availability popup on Pursue (new, his style; times reuse #245)
     maday: 'Pick the day for this meetup time: any day, a day of the week, or On a date for one specific date.',
     madate: 'The one date this meetup time is for.',
     matime: 'The start or end of this meeting window. Tap to pick a time.',
@@ -20392,134 +20864,12 @@ install33b();
     msrm: 'Remove this meetup location.',
     msadd: 'Add another meetup location.',
     mssave: 'When this is on, I save these meetup locations to your important locations in Settings.',
-    meetgo: "Pursue this listing with these meetup times and locations. I'll use them when I message, and I never confirm a meetup without your tap.",
+    meetgo: 'Pursue this listing and offer these meetup times and locations.',
     meetcancel: 'Close this without pursuing. The listing stays in your deck.',
-    // Map search (#136-#156)
-    mapzip: 'Type a 5 digit ZIP to search around, or use current location instead.',
-    mapgeo: 'Use your current location instead of typing a ZIP, then pick how far to search.',
-    mapradius: 'How far from that ZIP or your location to search, in miles. Stops are 5, 10, 15, and 20.',
-    mapgo: 'Search this ZIP, or your current location, for garage sales, or curb alerts when Free mode is on.',
-    pin: 'A sale or curb alert on the map. Tap it for the summary, photos, and directions.',
-    nextphoto: 'Show the next photo in this listing. It loops back to the first one.',
-    photoexpand: 'Open this photo full screen at its true size. The white X at the top left closes it.',
-    poilisting: 'Open the original listing on the site it came from.',
-    navigate: "Open directions. You'll pick Google Maps, Apple Maps, or Waze, then the map app takes the coordinates.",
-    navgoogle: 'Open this pin in Google Maps.',
-    navapple: 'Open this pin in Apple Maps.',
-    navwaze: 'Open this pin in Waze.',
-    photox: 'Close the full screen photo.',
-    // Money (#157-#189)
-    budget: 'Your flip budget on hand. Tap to edit the amount and say why.',
-    payself: 'Take money out of the flip budget for yourself. It gets a record in your books.',
-    editbudget: 'Change the budget amount and record why: paying it back, new investment, or fixing a mistake.',
-    profit: "Tap to switch between cash profit so far and growth as a percent of what you've invested.",
-    invest: "What you've put into flipping so far, from your records.",
-    profitinv: 'Cash profit plus what your unsold inventory is estimated to be worth.',
-    invvalue: 'The estimated range of what you own on the tree. Tap to see it item by item, and it is not in your budget until you sell.',
-    anomalies: 'Items whose estimated value looks off compared with the rest. Tap to list them.',
-    anomalyrow: 'Tap to open this item on the tree and fix or check its value.',
-    expenses: 'Your business expenses for tax records, and the average per month. Tap to open the full list.',
-    records: 'A running log of budget edits, pay yourself, purchases, and sales.',
-    exportmoney: 'Download your full money history as a spreadsheet file.',
-    bamt: 'The new budget total.',
-    breason: "Why you're changing the budget. I need a reason to save it.",
-    bsave: 'Save the new budget and write the reason in Records.',
-    pamt: 'How much to take out of the flip budget.',
-    pall: 'Fill in the whole remaining budget.',
-    pgo: 'Pay yourself this amount and keep a record.',
-    moneyback: 'Go back to Money.',
-    recordrow: 'One entry in your books: what happened, when, and the amount.',
-    addexp: 'Log a business expense, one time or recurring.',
-    vehicon: 'Mileage logged against this vehicle.',
-    exportcsv: 'Download your expenses as a spreadsheet file.',
-    exprow: 'Tap to open this expense and edit it, or log a payment.',
-    expfields: "The expense's name, amount, optional note or receipt link, and the dates it runs.",
-    expcat: 'What kind of expense this is, for your records.',
-    exprec: 'Turn this on if it repeats, then pick how often.',
-    logpay: 'Record that you paid this, or change a payment you already logged.',
-    expsave: 'Save this expense to your list.',
-    expdel: 'Remove this expense from your list.',
-    payfields: 'When you paid, how much, and an optional note or receipt.',
-    paysave: 'Save this payment on the expense.',
-    // Settings (#190-#262)
-    changepin: 'Change the 4 digit PIN that unlocks Paperflip on this profile.',
-    pinold: 'Type the 4 digit PIN you use now.',
-    pinnew: 'Type the new 4 digit PIN you want to use.',
-    pingo: 'Save the new PIN. You will use it to unlock Paperflip on this profile.',
-    zip: 'The ZIP I search from. Type it here, or use current location.',
-    usecur: 'Fill the ZIP from your current location.',
-    radius: 'How far from that ZIP I should search for deals, in miles.',
-    nichechip: "A niche you flip in. Tap the X to stop focusing on it.",
-    nichefield: 'Type a niche you like to flip, then tap the plus.',
-    addniche: 'Add this niche to your focus list.',
-    seekchip: "Something you're hoping to score. Tap the X to take it off the list.",
-    seekfield: "Type something you're looking for, then tap the plus.",
-    addseek: 'Add this to your wishlist.',
-    excludekw: 'Ignore listings with these keywords.',
-    excludechip: "A word I'll skip in listings. Tap the X to take it off.",
-    addexclude: 'Add this word to the exclude list.',
-    capswitch: 'Pick a flat dollar amount or a percent of your buying power.',
-    capusd: "I won't spend more than this on any one item.",
-    capcheck: 'Save this dollar cap so I can use it.',
-    cappct: "I won't spend more than this share of your buying power on any one item.",
-    agemin: 'Ignore brand new listings younger than this.',
-    ageminslider: "The minimum age a listing must be before I'll show it.",
-    agemax: 'Ignore listings older than this.',
-    agemaxslider: "The maximum age I'll consider.",
-    condfilter: 'Only show listings at or above a condition you pick.',
-    condslider: "The lowest condition I'll include.",
-    batch: 'How many new Pursue cards I search for in one batch. I wait to start the next batch until you tap New batch.',
-    itemlimit: 'When this is on, I skip items bigger than the size you pick.',
-    sizelimit: "The largest item size I'll search for, based on what fits your vehicle or storage.",
-    ignorelimit: 'Ignore the tighter limit this once, and use your actual cargo space instead.',
-    savedloc: 'A saved place. Tap Edit to change it, or X to remove it.',
-    editloc: 'Open this place to change the nickname, address, or type.',
-    delloc: 'Delete this saved place.',
-    nickaddr: 'A short name for this place, and its address.',
-    locbase: 'Check this if this place is your (home) base.',
-    locstorage: 'Check this if you store inventory here.',
-    locmeet: 'Check this if you meet buyers or sellers here.',
-    storsize: "The storage unit's height, width, and depth.",
-    rmstor: 'Remove this storage unit from the place.',
-    addstor: 'Add another storage unit at this same place.',
-    addloc: 'Save this place to your list.',
-    cancelloc: 'Close without saving changes to this place.',
-    activeveh: "The vehicle I'll use for fit and trip estimates, until you pick another.",
-    savedveh: 'A saved vehicle or trailer. Edit to change it, or X to remove it.',
-    vehname: 'The name of this vehicle or trailer.',
-    cargo: "Cargo space limits me from chasing listings you don't have room to haul.",
-    trailer: 'Turn this on if this is a trailer.',
-    addveh: 'Save this vehicle to your list.',
-    availset: 'Turn this on to set when you can usually meet. I only suggest times inside these hours.',
-    manual: 'Set your usual meeting days and hours yourself, without connecting a calendar.',
-    calendar: "Use Google Calendar, plus optional hours on top, so I don't suggest times that are already busy.",
-    gcal: 'Connect or disconnect Google Calendar. I never ask for a marketplace password here.',
-    deflead: 'The default reminder time for meetups I add to your calendar.',
-    calsuggest: 'When this is on, I may suggest meetup times that are free on your calendar.',
-    travelbuf: 'Padding I leave between meetups for drive time. Off means no extra padding.',
-    limiters: 'Extra meeting hours on top of Google Calendar. I only suggest times that are free and inside these hours.',
-    day: 'Days you can meet. Tap a day off to clear its hours, or on to add time blocks.',
-    blocktime: 'The start or end of this meeting window. Tap to pick a time.',
-    rmblock: 'Remove this meeting window, or cancel the change.',
-    okblock: 'Keep this meeting window.',
-    addblock: 'Add another meeting window on this day.',
-    wheel: 'Spin to the hour, minutes, and AM or PM.',
-    wset: 'Use this time and close the wheel.',
+    pinold: 'Enter your current 4 digit PIN.',
+    pinnew: 'Enter a new 4 digit PIN.',
+    pingo: 'Save your new PIN.',
     rmdateblock: 'Remove this date-specific meetup time.',
-    addplat: 'Connect another marketplace.',
-    market: "Whether I should look for deals on this site when I'm Active.",
-    pause: "Pause stops my work on this platform without disconnecting it. Resume starts it again, if I'm Active.",
-    relogin: "Ask me to sign in again or check that this account is still connected. You sign in on the site itself, never in Paperflip.",
-    disconnect: 'Remove this marketplace connection.',
-    light: 'Use the light theme.',
-    dark: 'Use the dark theme.',
-    rerun: 'Walk through setup again. Your existing answers stay until you change them.',
-    reset: 'Erase the data in this app for this profile and start setup over. Your person and PIN stay.',
-    scrim: 'Tap outside to close this sheet.',
-    grab: 'Drag down to close this sheet.',
-    close: 'Close this sheet.',
-    msgfield: 'Type your message or note here, then tap Send. If Bird is on, typing takes over as Me.',
-    markpicked: 'Log that you have the item, deduct the price, and plant a new tree seed for it.',
     qcgo: 'Continue confirming this meetup. Check these things when you meet.',
     qcskip: 'Skip the checklist for now and keep confirming this meetup.'
   };
@@ -20527,12 +20877,145 @@ install33b();
   function lab335(el) { return ((el.getAttribute && (el.getAttribute('aria-label') || '')) + ' ' + (el.textContent || '')).replace(/\s+/g, ' ').trim(); }
   function tipOverride335(el, raw) {
     if (!el || !el.getAttribute) return '';
+    // A switch drawn inside a labeled row answers for the row.
+    if (el.tagName === 'SPAN' && !el.getAttribute('data-act') && el.parentElement && el.parentElement.closest('button[data-pw], button[data-act], [role=switch]')) el = el.parentElement.closest('button[data-pw], button[data-act], [role=switch]');
     const act = el.getAttribute('data-act') || '';
     const v = el.getAttribute('data-v') || '';
     const id = el.id || '';
     const cl = el.classList;
     const L = lab335(el);
     const inn = (sel) => !!(el.closest && el.closest(sel));
+    const pw = el.getAttribute('data-pw') || '';
+    const lk = el.getAttribute('data-lk') || '';
+    const onTab = (t) => typeof S !== 'undefined' && S.tab === t;
+    // Header and tabs
+    if (id === 'hdr-title' || (cl && cl.contains('w') && inn('.hdr, #hdr, header'))) return H.title;
+    if (act === 'bots' || inn('[data-act="bots"]')) return H.bots;
+    if (act === 'freestuff' || inn('[data-act="freestuff"]')) return H.freestuff;
+    if (act === 'tab' && H['tab_' + v]) return H['tab_' + v];
+    // Tree
+    if (act === 'treemove') return H.treemove;
+    if (act === 'groupitems') return H.groupitems;
+    if (act === 'treeappraise' || act === 'appraise' || act === 'appraise-keep' || act === 'appraise-revert' || act === 'tree-appr-keep' || act === 'tree-appr-revert' || id === 'ab-appraise') return H.appraise;
+    if (act === 'addbub') return H.addbub;
+    if (inn('.vein-pill')) return H.soldpill;
+    if (inn('.node') && !inn('#tpop')) return H.node;
+    if (act === 'editbub') return H.editbub;
+    if (act === 'openchat') return H.openchat;
+    if (act === 'unbundle') return H.unbundle;
+    if (act === 'bundlepeek') return H.bundlepeek;
+    // Item sheets (his t963u corrections)
+    if (/^(eb|ab)-em$/.test(id)) return H.emoji;
+    if (/^(eb|ab)-notes$/.test(id)) return H.notes;
+    if (/^(eb|ab)-cond$/.test(id) || (inn('#overlay') && inn('.cond-slider, .cond-stops'))) return H.itemcond;
+    if (/condnotes/.test(id)) return H.condnotes;
+    if (/^(eb|ab)-(lo|hi)$/.test(id)) return H.valrange;
+    if (/^(eb|ab)-niche$/.test(id)) return H.niche;
+    if (inn('#overlay') && (el.getAttribute('data-v') === 'small' || /^Small item$/i.test(L)) && inn('label, [data-v="small"]')) return H.smallitem;
+    if (inn('#overlay') && (el.getAttribute('data-v') === 'dims' || /^Depth, width, and height/i.test(L))) return H.dimsopt;
+    if (/^(eb|ab)-(sd|sw|sh|swb)$/.test(id)) return H.dims;
+    if (/^(eb|ab)-notrade$/.test(id)) return H.notrade;
+    if (id === 'eb-marksold' || act === 'marksold') return H.marksold;
+    // Chats
+    if (act === 'ctab') return v === 'finalize' ? H.ctab_finalize : H.ctab_pursue;
+    if (act === 'dealrole') { const chats = onTab('chats'); return v === 'seller' ? (chats ? H.chatsell : H.dealsell) : (chats ? H.chatbuy : H.dealbuy); }
+    if (act === 'archive') return H.archive;
+    if (act === 'final' && inn('#view')) return H.finalrow;
+    if (act === 'thread' || (cl && cl.contains('thread') && inn('#view'))) return H.thread;
+    if (act === 'who' || el.getAttribute('data-tact') === 'mode' || inn('.who')) return H.who;
+    if (act === 'nacc') return H.nacc;
+    if (act === 'ndec') return H.ndec;
+    if (inn('#page') && el.tagName === 'BUTTON' && /^Send$/i.test(L)) return H.send;
+    if (act === 'startjourney' || inn('[data-act="startjourney"]')) return H.startjourney;
+    if (act === 'notyet') return H.notyet;
+    // Deals deck bar
+    if (act === 'deck') return v === 'finalize' ? H.deckf : H.deckp;
+    // Map
+    if (id === 'ms-kw' || (cl && cl.contains('map-kw-input'))) return H.keyword;
+    if (act === 'mfilter') return H.keywordgo;
+    if (inn('.sale-bar')) return H.maptitle;
+    // Automation (his #253 / #254)
+    if (id === 'auto-level' || (cl && cl.contains('auto-level')) || act === 'setautonomy') return H.autonomy;
+    if (act === 'learnstyle335' || act === 'learnstyle' || act === 'matchstyle') return H.learn;
+    // PIN lock
+    if (lk === 'pick') return H.person;
+    if (lk === 'name') return H.lkcontinue;
+    if (id === 'lk-name') return H.firstname;
+    if (lk === 'key') return H.pinpad;
+    if (lk === 'cancel') return /^Back$/i.test(L) ? H.lkback : H.someone;
+    if (lk === 'retry') return H.tryagain;
+    // Add a platform wizard
+    if (pw === 'agk' || pw === 'agsug') return 'Pick which agent works this platform: your main agent or a platform agent.';
+    if (lk === 'sample') return 'Use sample data on this phone when the Paperflip server can\'t be reached.';
+    if (pw === 'cancel') return H.pwcancel;
+    if (pw === 'back') return H.pwback;
+    if (pw === 'next') return /connect/i.test(L) ? H.pwconnect : H.pwcontinue;
+    if (pw === 'pick') return H.pwchip;
+    if (id === 'pw-custom') return H.pwcustom;
+    if (pw === 'signin') return H.pwsignin;
+    if (id === 'pw-handle') return H.pwhandle;
+    if (id === 'pw-area') return H.pwarea;
+    if (id === 'pw-rad') return H.pwrad;
+    if (pw === 'cat') return H.pwcats;
+    if (pw === 'qo') return H.pwq;
+    if (pw === 'price') return H.pwprice;
+    // Journey and pickup (#79-#88)
+    if (el.getAttribute('data-leg') != null) return H.legon;
+    if (el.getAttribute('data-lv') != null) return H.legveh;
+    if (el.getAttribute('data-lm') != null) return H.legmiles;
+    if (el.getAttribute('data-from') != null && document.getElementById('pku')) return H.jpaid;
+    if (id === 'pku') return H.markpicked;
+    if (act === 'closeov' && /^Not yet$/i.test(L)) return H.notyet;
+    // Trip planner (#126-#135)
+    if (el.getAttribute('data-tripbub') != null) return /^(home|base)$/i.test(el.getAttribute('data-tripbub')) || /\(home\)|^base$|^home$/i.test(L) ? H.tripbase : H.tripbubble;
+    if (el.getAttribute('data-legmi') != null) return H.tripmiles;
+    if (el.getAttribute('data-legveh') != null) return H.tripveh;
+    if (el.getAttribute('data-legdel') != null) return H.rmleg;
+    // Deal card (#98-#99)
+    if (act === 'flip') return H.cardphoto;
+    if (act === 'incl') return H.chooseitems;
+    // Money stats with no action (#161-#162)
+    if (cl && cl.contains('stat') && !act) { const k = (el.querySelector('.k') || el).textContent || ''; if (/Investment so far/i.test(k)) return H.invest; if (/Profit incl/i.test(k)) return H.profitinv; }
+    if (inn('.stat') && !inn('[data-act]')) { const st = el.closest('.stat'); const k = (st.querySelector('.k') || st).textContent || ''; if (/Investment so far/i.test(k)) return H.invest; if (/Profit incl/i.test(k)) return H.profitinv; }
+    // Map (#136, #144, #146, #147, #155)
+    if (inn('.ms-label')) return H.searchlabel;
+    if (inn('.poi-facts, .sale-facts, .facts')) return H.facts;
+    if (inn('.poi-sum, .sale-sum, .summary')) return H.summary;
+    if (inn('#photo-fs') && act !== 'photox') return H.fullphoto;
+    if (inn('#sale-map') && !inn('.sale-pop, [data-act], .pin, button, a, input')) return H.map;
+    // Settings rows
+    if (el.getAttribute('data-rng') === 'maxcashpct') return H.cappct;
+    if (/^unit[HWD]$/.test(el.getAttribute('data-storf') || '')) return H.storsize;
+    if (act === 'delstor') return H.rmstor;
+    if (id === 'stor-new-name' || act === 'addstor') return H.addstor;
+    if (el.getAttribute('data-storf') === 'name') return 'The name of this storage unit.';
+    if (act === 'activeveh') return H.activeveh;
+    if (act === 'editveh' && el.tagName === 'BUTTON') return 'Open this vehicle to change its name or cargo space.';
+    if (act === 'editveh' || (inn('.veh-saved') && !inn('button.x, [data-act="delveh"]'))) return H.savedveh;
+    if (inn('.veh-card') && el.getAttribute('data-vehf') === 'mpg') return 'Average miles per gallon for this vehicle, so I can estimate fuel.';
+    if (inn('.veh-card') && el.getAttribute('data-vehf') === 'name') return H.vehname;
+    if (inn('.veh-card') && /^cargo|^[hwd]$/i.test(el.getAttribute('data-vehf') || '')) return H.cargo;
+    if (act === 'bundlepeek-close') return 'Close this list.';
+    if (act === 'nopen') return 'Open this meetup in Finalize.';
+    if (act === 'delveh') return 'Delete this saved vehicle.';
+    if (el.getAttribute('data-in') === 'tOther' || el.getAttribute('data-in') === 'pOther') return H.finother;
+    if (el.getAttribute('data-mt') != null || el.getAttribute('data-ms') != null || el.getAttribute('data-msd') != null) return H.timeplace;
+    if (el.getAttribute('data-mtdel') != null || el.getAttribute('data-msdel') != null) return H.deltimeplace;
+    if (act === 'closeov' && inn('.offer-pop')) return H.reasondone;
+    if (inn('#overlay .sh-t, #overlay .sh-s') && document.getElementById('jgo')) return H.startjourney;
+    if (el.getAttribute('data-lockloc') != null) return H.lockchip;
+    const cf = el.getAttribute('data-cf') || '';
+    if (cf === 'cat') return H.expcat;
+    if (cf === 'freq') return H.exprec;
+    if (cf === 'pay' || cf === 'paynew') return H.logpay;
+    if (inn('#overlay') && inn('.hist .hr') && document.getElementById('c-name')) return H.logpay;
+    if (inn('.costs-page')) {
+      if (inn('.cost-row')) return H.exprow;
+      if (inn('.mrow') && act !== 'vehname') return 'A trip you logged: miles, gas, and the vehicle you took.';
+      if (inn('.stat')) return 'What you have paid in expenses for this period, and what was expected.';
+      if (inn('.cardbox .hist .hr')) return 'Your expenses by tax category this year.';
+      if (inn('.hist .hr')) return 'One logged expense: what it was, when, and the amount.';
+    }
     const dc = el.getAttribute('data-cost') || '';
     if (dc === 'back') return H.moneyback;
     if (dc === 'add') return H.addexp;
@@ -20582,7 +21065,7 @@ install33b();
     if ((inn('#overlay') && el.tagName === 'BUTTON' && /^(Flip budget|Extra money|Outside money|Budget)$/i.test(L))) return H.paidfrom;
     if (/-made$/.test(id)) return H.soldprice;
     if (el.getAttribute('data-split') || (inn('[data-splitbox]') && el.type === 'range')) return H.reinvest;
-    if (inn('.records-page .hr, .hist .hr')) return H.recordrow;
+    if (inn('.records-page .hr')) return H.recordrow;
     if (id === 'ab-go') return H.addinvgo;
     // Chats
     if (act === 'final' && inn('#view')) return H.finalrow;
@@ -20744,7 +21227,8 @@ install33b();
     if (act === 'rmblock') return H.rmblock;
     if (act === 'okblock') return H.okblock;
     if (act === 'addblock') return H.addblock;
-    if (id === 'wh-h' || id === 'wh-m' || id === 'wh-ap' || id === 'tw') return H.wheel;
+    if (id === 'wh-go') return H.wset;
+    if (inn('#wh-h, #wh-m, #wh-ap, .wheel, .wheels') || id === 'tw') return H.wheel;
     if (act === 'wset' || id === 'wh-go') return H.wset;
     if (act === 'rmdateblock335') return H.rmdateblock;
     if (act === 'addplat') return H.addplat;
@@ -20765,8 +21249,9 @@ install33b();
   function syncTipTables335() {
     if (typeof CLIPPY_TIPS_33 !== 'undefined') {
       const t = CLIPPY_TIPS_33;
-      t.recenter = H.recenter;
-      if (t.treemove) t.treemove = t.treemove.replace(/\s*Drag one to the left or right side of the viewing window[^.]*\.\s*/, ' ').replace(/\s*Inventory icons cannot be dragged[^.]*\.\s*/, ' ').replace(/\s+/g, ' ').trim();
+      t.recenter = H.recenter; t.treemove = H.treemove; t.autonomy = H.autonomy; t.marksold = H.marksold; t.niche = H.niche; t.title = H.title; t.bots = H.bots;
+      Object.keys(H).forEach((k) => { if (k in t && H[k]) t[k] = H[k]; });
+      if (H.tab_tree) ['tab_tree', 'tab_chats', 'tab_deals', 'tab_money', 'tab_settings', 'soldpill', 'freestuff', 'groupitems'].forEach((k) => { if (H[k]) t[k] = H[k]; });
       delete t.addpage; delete t.renamepage; delete t.pagedot;
     }
     const T4 = window.CLIPPY_TIPS_34;
