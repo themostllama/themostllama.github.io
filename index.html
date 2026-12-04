@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
 <title>Paperflip</title>
-<!-- playtest build 33.3 -->
+<!-- playtest build 33.4 -->
 <meta name="theme-color" content="#F4F5F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1452,6 +1452,60 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 #overlay > .sheet.tall333 > .sheet-close { top: calc(var(--stack-b) + 6px); }
 /* Tree: items panned upward pass under the bubble and header instead of being cut off below them. */
 #view > .tree-wrap { overflow: visible !important; clip-path: inset(calc(-1 * var(--stack-v)) 0 0 0); }
+
+/* ===== Build 33.4 ===== */
+/* Tree: one canvas. No page name, no page dots, no item-to-item lines, no trade knots. */
+#tw .ptitle, #tw .page-banner { visibility: hidden !important; pointer-events: none !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; top: auto !important; bottom: 0 !important; position: absolute !important; overflow: hidden !important; }
+#tw .pdots { display: none !important; }
+#tw .node.trade.join { display: none !important; }
+.niche-row-335 { margin-top: 6px; }
+.niche-row-335 .plus-gap { visibility: hidden; pointer-events: none; }
+.niche-row-335 select { width: 100%; min-height: 40px; height: 40px; padding-left: 44px !important; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; -webkit-appearance: none; appearance: none; padding-right: 22px; background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%); background-position: calc(100% - 9px) 50%, calc(100% - 4px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+#tw.niche-on-335 .node.niche-dim { opacity: .28; filter: grayscale(.6); }
+#tw .node.niche-hi .bub { box-shadow: 0 0 0 3px var(--gain, #1f9d55), 0 0 14px 3px rgba(31,157,85,.45); }
+#tw .niche.root.niche-hi { background: var(--gain, #1f9d55); color: #fff; border-color: transparent; }
+
+/* Settings: evenly spaced snaps, labels centered under each one */
+.even-335 { position: relative; }
+.search-extra.even-335.cond-stops { display: block; }
+.even-335.cond-335 { padding: 0 22px; }
+.even-335 .ticks335 { position: relative; height: 8px; margin-top: -6px; pointer-events: none; }
+.even-335 .ticks335 i { position: absolute; top: 0; width: 2px; height: 7px; border-radius: 1px; background: var(--dim); opacity: .55; transform: translateX(-50%); }
+.even-335 .stops { position: relative; display: block !important; height: 16px; margin-top: 3px; }
+.even-335.cond-335 .stops { height: 28px; }
+.even-335 .stops span { position: absolute !important; top: 0; flex: none !important; transform: translateX(-50%); text-align: center !important; white-space: nowrap; line-height: 1.15; }
+.even-335.cond-335 .stops span { white-space: normal; width: 46px; font-size: 10px; }
+.even3 .ticks335 i:nth-child(1), .even3 .stops span:nth-child(1) { left: 13px; }
+.even3 .ticks335 i:nth-child(2), .even3 .stops span:nth-child(2) { left: 50%; }
+.even3 .ticks335 i:nth-child(3), .even3 .stops span:nth-child(3) { left: calc(100% - 13px); }
+.even4 .ticks335 i:nth-child(1), .even4 .stops span:nth-child(1) { left: 13px; }
+.even4 .ticks335 i:nth-child(2), .even4 .stops span:nth-child(2) { left: calc(13px + (100% - 26px) / 3); }
+.even4 .ticks335 i:nth-child(3), .even4 .stops span:nth-child(3) { left: calc(13px + (100% - 26px) * 2 / 3); }
+.even4 .ticks335 i:nth-child(4), .even4 .stops span:nth-child(4) { left: calc(100% - 13px); }
+.even5 .ticks335 i:nth-child(1), .even5 .stops span:nth-child(1) { left: 13px; }
+.even5 .ticks335 i:nth-child(2), .even5 .stops span:nth-child(2) { left: calc(13px + (100% - 26px) / 4); }
+.even5 .ticks335 i:nth-child(3), .even5 .stops span:nth-child(3) { left: 50%; }
+.even5 .ticks335 i:nth-child(4), .even5 .stops span:nth-child(4) { left: calc(13px + (100% - 26px) * 3 / 4); }
+.even5 .ticks335 i:nth-child(5), .even5 .stops span:nth-child(5) { left: calc(100% - 13px); }
+#automation-sec .auto-stops { font-size: 11px; color: var(--dim); font-weight: 600; }
+#automation-sec .auto-stops span.hi { color: var(--text); font-weight: 700; }
+#security-settings[hidden] { display: none !important; }
+.date-block-335 { gap: 8px; }
+.date-block-335 span { font-size: 13px; }
+
+/* Meetup availability popup on pursue */
+.meet-pop-335 .ma-row { border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.meet-pop-335 .ma-when { display: flex; gap: 6px; }
+.meet-pop-335 .ma-when select, .meet-pop-335 .ma-when input { flex: 1; min-width: 0; }
+.meet-pop-335 .ma-times { display: flex; align-items: center; gap: 6px; }
+.meet-pop-335 .ma-times input { flex: 1; min-width: 0; }
+.meet-pop-335 input[type="time"], .meet-pop-335 input[type="date"] { min-height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; background: var(--card, #fff); color: var(--text); font: inherit; font-size: 15px; }
+.meet-pop-335 .ma-dash { font-size: 12px; color: var(--dim); }
+.meet-pop-335 .ms-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.meet-pop-335 .ms-row .field { flex: 1; min-width: 0; }
+.meet-pop-335 .x-black.sm, .date-block-335 .x-black.sm { width: 32px; height: 32px; min-width: 32px; padding: 0; border-radius: 10px; font-size: 14px; }
+.meet-pop-335 .lh { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.meet-pop-335 .lh .k { font-weight: 650; }
 </style>
 </head>
 <body>
@@ -3390,7 +3444,7 @@ if (typeof S !== 'undefined') { migrateState(); if (typeof promoteToRealApp === 
    Nothing here contacts a marketplace. Real-mode taps are queued on the
    Paperflip server for the signed-in person's agent. */
 
-const BUILD = '33.3';
+const BUILD = '33.4';
 const SESSION_KEY = (u) => 'paperflip.session:' + u;
 const ACT_LABEL = { local: 'Saved on this phone · queues when online', pending: 'Queued for your agent', approved: 'Your agent is on it', done: 'Sent', failed: 'Failed' };
 const PLATFORM_SUGGEST = { // only offered to Thomas; never defaults for anyone else
@@ -4217,7 +4271,7 @@ function dealsView() {
 /* ---------- swipe gesture ---------- */
 const NOSWIPE = 'button, input, select, textarea, .riskpop, [data-act]';
 function bindCard() {
-  const el = $('#topcard'); if (!el || (!S.botsActive && !isReal() && !isDeckDemo())) return;
+  const el = $('#topcard'); if (!el) return; // 33.4: deck cards stay swipeable while Inactive
   let sx = 0, sy = 0, dx = 0, dy = 0, active = false, dragging = false, pid = null;
   const st = { l: $('.stamp.l', el), r: $('.stamp.r', el), u: $('.stamp.u', el) };
   el.addEventListener('pointerdown', (e) => {
@@ -12224,7 +12278,7 @@ function searchParamsHTML() {
     </div>
     <div class="search-section">
       <div class="lab">Keywords to exclude</div>
-      <div class="field"><input id="exclude-kw" data-act="excludekw" placeholder="Words listings shouldn't include" value="${esc(kw)}"></div>
+      <div class="field"><input id="exclude-kw" data-act="excludekw" placeholder="Ignore listings with these keywords" value="${esc(kw)}"></div>
     </div>
     </div>
   </div>`;
@@ -14277,7 +14331,7 @@ searchParamsHTML = function searchParamsHTML29() {
     </div>
     <div class="search-section">
       <div class="lab">Keywords to exclude</div>
-      <div class="field"><input id="exclude-kw" data-act="excludekw" placeholder="Words listings shouldn't include" value="${esc(s.excludeKeywords || '')}"></div>
+      <div class="field"><input id="exclude-kw" data-act="excludekw" placeholder="Ignore listings with these keywords" value="${esc(s.excludeKeywords || '')}"></div>
     </div>
     </div>
   </div>`;
@@ -18068,7 +18122,8 @@ install33b();
   }
   function clampPan34() {
     if (typeof TV === 'undefined' || typeof WW === 'undefined' || typeof WH === 'undefined') return;
-    if (!(TV.z > ZOOM_PAN)) { TV.px = 0; TV.py = 0; return; }
+    // 33.4: Recenter may pan at any zoom to center the items already laid out.
+    if (!(TV.z > ZOOM_PAN) && !TV.free335) { TV.px = 0; TV.py = 0; return; }
     const { W, H } = stageSize34();
     const bs = (TV.geo && TV.geo.bs) ? TV.geo.bs : Math.min(W / WW, (H - 40) / WH);
     const s = bs * TV.z;
@@ -18673,7 +18728,7 @@ install33b();
    Bots are not switched on here. Credits are not built here. */
 (function () {
   'use strict';
-  const BUILD_333 = '33.3';
+  const BUILD_333 = '33.4';
   const TIP_ON_333 = 'Tip Tap Mode is on. Tap anything to see what it does. Tap me again to turn it off.';
   const $1 = (s, r) => (r || document).querySelector(s);
 
@@ -19087,6 +19142,10 @@ install33b();
     let el = raw.closest('button, .tab, .chip, .pillb, .btn, a, input, textarea, select, label, .node, .vein-pill, .pdot, .ptitle-btn, .toggle, [data-act], [data-tact], [data-tip], [role="button"], .appr-btn, .photo-box, .msg, .sysmsg, .thread, .pghdr .tt, .pghdr .av, .scrim, .grab, #hdr-title, .pin') || raw;
     if (el.classList && (el.classList.contains('toggle') || el.classList.contains('pwr-lab')) && el.parentElement && el.parentElement.closest('button[data-act], [role=switch]')) el = el.parentElement.closest('button[data-act], [role=switch]');
     el = labelFor333(el);
+    // 33.4: Thomas's own tip wording and the new controls resolve first.
+    if (typeof window.tipOverride335 === 'function') {
+      try { const o = window.tipOverride335(el, raw); if (o) return { text: o, el: el }; } catch (e) {}
+    }
     // A control's own text is shown inside a label: use the input it wraps.
     let t = fixedTip333(el);
     if (!t && typeof tipTextFor33 === 'function') { try { t = tipTextFor33(el); } catch (e) { t = ''; } }
@@ -19323,7 +19382,8 @@ install33b();
 
   /* ---------- Deals while Inactive ---------- */
   function dealsInactive333() {
-    return !S.botsActive && !(typeof isDeckDemo === 'function' && isDeckDemo());
+    // 33.4 (t1023u): Inactive no longer locks the deck. Deals already in it can still be swiped.
+    return false;
   }
   function paintDealsInactive333() {
     if (S.tab !== 'deals') return;
@@ -19433,10 +19493,7 @@ install33b();
       if (app) app.classList.toggle('tip-tap', !!(S.ui && S.ui.tipTap));
       const b = document.getElementById('clippy-bubble');
       if (b && !(S.ui && S.ui.tipTap)) b.classList.remove('on');
-      if (S.tab === 'tree') {
-        settleAddTarget333();
-        requestAnimationFrame(bindEdgeMove333);
-      }
+      // 33.4: one tree canvas. No page targets and no move-to-edge connect.
       paintDealsInactive333();
       syncStack333();
       queueSync333();
@@ -19506,7 +19563,6 @@ install33b();
     if (typeof maybeSurfaceTour === 'function') maybeSurfaceTour = function () { if (typeof hideSurfaceTour === 'function') hideSurfaceTour(); };
     if (typeof showSurfaceTour === 'function') showSurfaceTour = function () { if (typeof hideSurfaceTour === 'function') hideSurfaceTour(); };
     bindTipTap333();
-    bindDealGuard333();
     wrapToast333();
     wrapAct333();
     wrapAddSheet333();
@@ -19526,6 +19582,1213 @@ install33b();
   window.tipFor333 = tipFor333;
   window.syncStack333 = syncStack333;
   window.TIPS_333 = T;
+})();
+</script>
+<script>/* Build 33.4: one tree canvas with niche highlight, Settings order (Automation first),
+   condition / batch stops on their ticks, Meetup availability on pursue, Inactive keeps the deck usable,
+   and Thomas's exact Tip Tap Mode wording. Bots stay off; nothing here turns Active on. */
+(function () {
+  'use strict';
+  const E = (s) => (typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+  const AUTO_STOPS = (typeof AUTO_STOPS_33 !== 'undefined' && AUTO_STOPS_33) || ['Search', 'Draft', 'Full'];
+  const DAYS3 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const ui = () => { S.ui = S.ui || {}; return S.ui; };
+  const persist = () => { if (typeof save === 'function') save(); };
+
+  /* =====================================================================
+     TREE: one canvas, no pages, no connecting lines, niche highlight
+     ===================================================================== */
+  function curInv(n) { return n && n.st !== 'sold' && n.st !== 'trade' && n.st !== 'moved'; }
+  function flattenTree335() {
+    if (!S.tree) return false;
+    if (!Array.isArray(S.tree.pages) || !S.tree.pages.length) { S.tree.pages = [{ name: 'Tree', nodes: [], edges: [] }]; S.tree.page = 0; return true; }
+    const P = S.tree.pages;
+    const base = P[0];
+    base.nodes = base.nodes || []; base.edges = base.edges || [];
+    let changed = false;
+    const before = base.nodes.length;
+    base.nodes = base.nodes.filter((n) => n.st !== 'moved');
+    if (base.nodes.length !== before) changed = true;
+    if (P.length > 1) {
+      const seen = new Set(base.nodes.map((n) => n.id));
+      for (let i = 1; i < P.length; i++) {
+        const p = P[i] || {};
+        (p.nodes || []).forEach((n) => {
+          if (!n || n.st === 'moved' || seen.has(n.id)) return;
+          seen.add(n.id);
+          // Keep its position. Only nudge an item that would sit right on top of another one.
+          const hit = base.nodes.find((o) => Math.abs(o.x - n.x) < 30 && Math.abs(o.y - n.y) < 30);
+          if (hit && typeof placeFree === 'function') placeFree(base, n);
+          base.nodes.push(n);
+        });
+        (p.edges || []).forEach((e) => { if (!base.edges.some((x) => x[0] === e[0] && x[1] === e[1])) base.edges.push([e[0], e[1]]); });
+      }
+      S.tree.pages = [base];
+      changed = true;
+    }
+    if (S.tree.page !== 0) { S.tree.page = 0; changed = true; }
+    return changed;
+  }
+  function treeNiches335() {
+    const p = S.tree && S.tree.pages && S.tree.pages[0];
+    const set = new Set();
+    ((p && p.nodes) || []).forEach((n) => { if (curInv(n)) set.add(n.niche || 'Other'); });
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }
+  function nicheRowHTML335() {
+    const list = treeNiches335();
+    let cur = ui().treeNiche || '';
+    if (cur && list.indexOf(cur) < 0) { cur = ''; ui().treeNiche = ''; }
+    return '<div class="plus-row niche-row-335"><span class="plus-btn plus-gap" aria-hidden="true">+</span>' +
+      '<div class="field"><select id="tree-niche" data-tip="treeniche" aria-label="Niche">' +
+      '<option value=""' + (cur ? '' : ' selected') + '>Niche</option>' +
+      list.map((k) => '<option value="' + E(k) + '"' + (k === cur ? ' selected' : '') + '>' + E(k) + '</option>').join('') +
+      '</select></div></div>';
+  }
+  function wrapToolbar335() {
+    const cur = (typeof treeToolbarHTML32 === 'function') ? treeToolbarHTML32 : (typeof treeToolbarHTML33 === 'function' ? treeToolbarHTML33 : null);
+    if (!cur || cur._b335) return;
+    const fn = function treeToolbarHTML335() {
+      let html = cur.apply(this, arguments);
+      // Drop the New page field and its plus. The niche dropdown takes that row, lined up under New inventory.
+      html = html.replace(/<div class="plus-row"><button type="button" class="plus-btn" data-act="addpage"[\s\S]*?<\/div><\/div>/, nicheRowHTML335());
+      html = html.replace(/<div class="field"><input id="new-page"[^>]*><\/div>\s*<button type="button" class="plus-btn" data-act="addpage"[^>]*>\+<\/button>/, '');
+      return html;
+    };
+    fn._b335 = true;
+    if (typeof treeToolbarHTML32 === 'function') treeToolbarHTML32 = fn;
+    if (typeof treeToolbarHTML33 === 'function') treeToolbarHTML33 = fn;
+  }
+  function paintNiche335() {
+    const tw = document.getElementById('tw');
+    if (!tw) return;
+    const k = ui().treeNiche || '';
+    const p = S.tree && S.tree.pages && S.tree.pages[0];
+    const by = {};
+    ((p && p.nodes) || []).forEach((n) => { by[n.id] = n; });
+    tw.classList.toggle('niche-on-335', !!k);
+    tw.querySelectorAll('.tpage.cur .node').forEach((el) => {
+      const n = by[el.getAttribute('data-node')];
+      const hit = !!(k && n && curInv(n) && (n.niche || 'Other') === k);
+      el.classList.toggle('niche-hi', hit);
+      el.classList.toggle('niche-dim', !!k && !hit);
+    });
+    const sel = document.getElementById('tree-niche');
+    if (sel && !sel._b335) {
+      sel._b335 = true;
+      sel.addEventListener('change', () => {
+        if (S.ui && S.ui.tipTap) return;
+        ui().treeNiche = sel.value || '';
+        paintNiche335();
+      });
+    }
+  }
+  function recenter335() {
+    const st = document.getElementById('ttrack') || document.getElementById('tw');
+    if (!st || typeof TV === 'undefined') return;
+    const W = st.clientWidth || 390, H = st.clientHeight || 500;
+    const bs = Math.min(W / WW, (H - 40) / WH) || 1;
+    const p = S.tree && S.tree.pages && S.tree.pages[0];
+    const nodes = ((p && p.nodes) || []).filter((n) => n.st !== 'moved' && n.st !== 'trade' && Number.isFinite(n.x) && Number.isFinite(n.y));
+    TV.free335 = true;
+    TV.pop = null;
+    if (!nodes.length) { TV.z = 1; TV.px = 0; TV.py = 0; if (typeof layoutTree === 'function') layoutTree(); return; }
+    const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    // A bubble draws from about 30 above its point to 34 below it (label), and about 34 to each side.
+    const bw = (maxX - minX) + 90, bh = (maxY - minY) + 110;
+    const zmin = (typeof TREE_Z !== 'undefined' && TREE_Z.min) || 0.8;
+    let z = Math.min((W * 0.9) / (bw * bs), ((H - 30) * 0.88) / (bh * bs));
+    z = Math.max(zmin, Math.min(1.6, z));
+    const s = bs * z;
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2 + 2;
+    TV.z = z;
+    TV.px = (WW / 2 - cx) * s;
+    TV.py = (WH / 2 - cy) * s;
+    if (typeof layoutTree === 'function') layoutTree();
+  }
+  function stripVeins335() {
+    if (typeof pageEdgesHTML !== 'function' || pageEdgesHTML._b335) return;
+    const prev = pageEdgesHTML;
+    pageEdgesHTML = function pageEdgesHTML335(p) {
+      // No item-to-item lines. Sold cash pills and niche labels stay.
+      return prev(Object.assign({}, p, { edges: [], nodes: (p.nodes || []).filter((n) => n.st !== 'moved') }));
+    };
+    pageEdgesHTML._b335 = true;
+  }
+  function wrapLayout335() {
+    if (typeof layoutTree !== 'function' || layoutTree._b335) return;
+    const prev = layoutTree;
+    layoutTree = function layoutTree335() {
+      if (flattenTree335()) persist();
+      const out = prev.apply(this, arguments);
+      const pt = document.getElementById('ptitle'); if (pt) pt.innerHTML = '';
+      const pd = document.getElementById('pdots'); if (pd) pd.innerHTML = '';
+      paintNiche335();
+      return out;
+    };
+    layoutTree._b335 = true;
+  }
+  function installTree335() {
+    stripVeins335();
+    wrapToolbar335();
+    wrapLayout335();
+    if (typeof TV !== 'undefined') TV.free335 = true;
+    recenterTree32 = recenter335;
+    if (typeof askMoveNodeToPage === 'function') askMoveNodeToPage = function () {};
+    if (typeof yLimits === 'function') {
+      // No connections means no "can't go below its predecessor" rule. Stay on the canvas.
+      yLimits = function yLimits335() {
+        const maxY = Math.min(WH - 50, (typeof TREE_SEED_MAX_Y_32 !== 'undefined' ? TREE_SEED_MAX_Y_32 : WH - 50));
+        return { minY: 80, maxY };
+      };
+    }
+    if (typeof placeNewSeedNode === 'function') {
+      placeNewSeedNode = function placeNewSeedNode335(nd) {
+        flattenTree335();
+        const p = S.tree.pages[0];
+        nd.paid = nd.paid || 'Added by you';
+        const slot = (typeof seedSlot === 'function') ? seedSlot(p) : { x: 195, y: 500 };
+        nd.x = slot.x; nd.y = slot.y;
+        if (typeof clampNodeY === 'function') nd.y = clampNodeY(p, nd, nd.y);
+        if (typeof placeFree === 'function') placeFree(p, nd);
+        p.nodes.push(nd);
+        S.tree.page = 0;
+      };
+    }
+    if (flattenTree335()) persist();
+  }
+  // Add / Edit item and the trade picker: no page picker, no "came from" connect chips.
+  function cleanSheets335() {
+    const ov = document.getElementById('overlay');
+    if (!ov) return;
+    const pg = ov.querySelector('#ab-page');
+    if (pg) {
+      const f = pg.closest('.field') || pg;
+      const lab = f.previousElementSibling;
+      if (lab && lab.classList && lab.classList.contains('lab') && /^page$/i.test((lab.textContent || '').trim())) lab.remove();
+      f.remove();
+    }
+    const pk = ov.querySelector('#pk-page');
+    if (pk) {
+      const lab = pk.previousElementSibling;
+      if (lab && /tree page/i.test(lab.textContent || '')) lab.remove();
+      pk.remove();
+      ov.querySelectorAll('.lab').forEach((l) => { if (/owned items on this page/i.test(l.textContent || '')) l.textContent = 'Owned items'; });
+    }
+    ov.querySelectorAll('[data-from]').forEach((b) => {
+      const box = b.closest('.chips');
+      if (box) box.remove(); else b.remove();
+    });
+    ov.querySelectorAll('.sh-s, .small, .lab').forEach((el) => {
+      if (/pick 2\+ to join branches|new seed tree on its own page/i.test(el.textContent || '')) el.remove();
+    });
+  }
+
+  /* =====================================================================
+     SETTINGS
+     ===================================================================== */
+  function learnOn335() { const s = S.settings || {}; return !!(s.matchTextingStyle || s.learnTextingStyle); }
+  function setLearn335(on) {
+    S.settings.matchTextingStyle = !!on;
+    S.settings.learnTextingStyle = !!on;
+    if (typeof markSetting === 'function') { markSetting('matchTextingStyle'); markSetting('learnTextingStyle'); }
+    if (typeof api === 'function') api('/api/automation', { method: 'POST', body: { learnTextingStyle: !!on } }).catch(() => {});
+    persist();
+  }
+  function automationHTML335() {
+    const cur = (S.settings && S.settings.automationLevel) || 'Search';
+    const idx = Math.max(0, AUTO_STOPS.indexOf(cur));
+    const on = learnOn335();
+    return '<div class="sblock" id="automation-sec"><div class="lh"><span class="k">Automation</span></div>' +
+      '<div id="automation-level"><div class="lab mt8">Automation level</div>' +
+      '<div class="even-335 even3">' +
+      '<input type="range" class="rng auto-level" id="auto-level" min="0" max="2" step="1" value="' + idx + '" style="--p:' + (idx * 50) + '%" aria-label="Automation level">' +
+      '<div class="ticks335">' + AUTO_STOPS.map(() => '<i></i>').join('') + '</div>' +
+      '<div class="auto-stops stops">' + AUTO_STOPS.map((s, i) => '<span class="' + (i === idx ? 'hi' : '') + '">' + s + '</span>').join('') + '</div></div></div>' +
+      '<div class="lh mt12" id="learn-style-row"><span class="k">Learn my texting style</span>' +
+      '<button type="button" class="toggle sm ' + (on ? 'on' : '') + '" data-act="learnstyle335" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="Learn my texting style"><i></i></button></div>' +
+      '</div>';
+  }
+  function bindAutomation335(block) {
+    const sl = block.querySelector('#auto-level');
+    if (sl && !sl._b335) {
+      sl._b335 = true;
+      sl.addEventListener('input', () => {
+        const i = Math.max(0, Math.min(2, Number(sl.value) || 0));
+        S.settings.automationLevel = AUTO_STOPS[i];
+        sl.style.setProperty('--p', (i * 50) + '%');
+        block.querySelectorAll('.auto-stops span').forEach((s, j) => s.classList.toggle('hi', j === i));
+        if (typeof markSetting === 'function') markSetting('automationLevel');
+        if (typeof api === 'function') api('/api/automation', { method: 'POST', body: { level: AUTO_STOPS[i], learnTextingStyle: learnOn335() } }).catch(() => {});
+        persist();
+      });
+    }
+  }
+  function ticksFor335(input, n, cls) {
+    const wrap = input && input.parentElement;
+    if (!wrap) return;
+    wrap.classList.add('even-335', 'even' + n);
+    if (cls) wrap.classList.add(cls);
+    if (!wrap.querySelector('.ticks335')) {
+      const t = document.createElement('div');
+      t.className = 'ticks335';
+      t.setAttribute('aria-hidden', 'true');
+      t.innerHTML = new Array(n).fill('<i></i>').join('');
+      input.insertAdjacentElement('afterend', t);
+    }
+  }
+  function removeCapon335(root) {
+    root.querySelectorAll('[data-act="capon"]').forEach((t) => {
+      const row = t.closest('.search-row, .lh') || t;
+      const nxt = row.nextElementSibling;
+      if (nxt && nxt.classList && nxt.classList.contains('search-extra') && nxt.querySelector('[data-rng="itemcapusd"], #v-cap')) nxt.remove();
+      row.remove();
+    });
+    root.querySelectorAll('#search-params .search-section, #search-params-pack .search-section').forEach((sec) => {
+      if (!(sec.textContent || '').trim() && !sec.querySelector('input, button, select')) sec.remove();
+    });
+  }
+  function dateBlocks335() {
+    const today = todayISO335();
+    const arr = (S.settings && Array.isArray(S.settings.dateBlocks)) ? S.settings.dateBlocks : [];
+    return arr.filter((b) => b && b.date && b.date >= today && b.start && b.end);
+  }
+  function todayISO335() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function dateLabel335(iso) {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    const dt = new Date(y, (m || 1) - 1, d || 1);
+    return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+  function clock335(hhmm) { return (typeof clockLabel29 === 'function') ? clockLabel29(hhmm) : hhmm; }
+  function dateBlocksHTML335() {
+    const list = dateBlocks335();
+    if (!list.length) return '';
+    return '<div id="date-blocks-335"><div class="lab mt12">Date-specific times</div>' +
+      list.map((b) => '<div class="trow date-block-335"><span>' + E(dateLabel335(b.date) + ' · ' + clock335(b.start) + '–' + clock335(b.end)) + '</span>' +
+        '<button type="button" class="x-black sm" data-act="rmdateblock335" data-k="' + E(b.date + '|' + b.start + '|' + b.end) + '" aria-label="Remove this date-specific time">\u2715</button></div>').join('') + '</div>';
+  }
+  function restructureSettings335() {
+    if (S.tab !== 'settings') return;
+    const view = document.getElementById('view');
+    const box = view && view.querySelector('.settings');
+    if (!box) return;
+    // Phone number option is gone (t1019u). Saved data on disk is left alone.
+    box.querySelectorAll('[data-set="phone"]').forEach((inp) => {
+      const f = inp.closest('.field') || inp;
+      const lab = f.previousElementSibling;
+      if (lab && /phone number/i.test(lab.textContent || '')) lab.remove();
+      f.remove();
+    });
+    // Change PIN goes with the bottom options.
+    const end = box.querySelector('#settings-end');
+    const pin = box.querySelector('#security-settings [data-act="changepin"]');
+    if (end && pin) {
+      const rerun = end.querySelector('[data-act="rerunsetup"]');
+      if (rerun) rerun.insertAdjacentElement('afterend', pin); else end.appendChild(pin);
+    }
+    const prof = box.querySelector('#security-settings');
+    if (prof) {
+      const left = [...prof.children].filter((c) => !c.classList.contains('lh'));
+      prof.hidden = left.length === 0; // only the "Profile" heading would be left
+    }
+    // Old texting style controls and the Automation level that lived in Connected platforms.
+    box.querySelectorAll('#style-settings, #markets #automation-level, #learn-style').forEach((el) => el.remove());
+    let auto = box.querySelector('#automation-sec');
+    if (!auto) {
+      box.insertAdjacentHTML('afterbegin', automationHTML335());
+      auto = box.querySelector('#automation-sec');
+    }
+    bindAutomation335(auto);
+    removeCapon335(box);
+    // Condition filter and batch volume: labels under each evenly spaced snap.
+    const cond = box.querySelector('[data-rng="condmin"]');
+    if (cond) ticksFor335(cond, 5, 'cond-335');
+    const batch = box.querySelector('[data-rng="batchvol"]');
+    if (batch) ticksFor335(batch, 4, 'batch-335');
+    const kw = box.querySelector('#exclude-kw');
+    if (kw) kw.setAttribute('placeholder', 'Ignore listings with these keywords');
+    // Date-specific saved meetup times (saved from the pursue popup).
+    const av = box.querySelector('#avail-settings');
+    if (av) {
+      const old = av.querySelector('#date-blocks-335'); if (old) old.remove();
+      if (S.settings.availabilitySet && S.settings.availabilitySource !== 'calendar') av.insertAdjacentHTML('beforeend', dateBlocksHTML335());
+    }
+    // Order. Top: Automation, (Profile), Search parameters, Default meetup availability, Calendar and reminders.
+    // End: Important locations, Vehicles & transportation, Connected platforms, Appearance, Setup and profile.
+    const pick = (id) => box.querySelector(':scope > #' + id);
+    const top = ['automation-sec', 'security-settings', 'search-params-pack', 'avail-settings', 'calendar-settings'].map(pick).filter(Boolean);
+    const tail = ['settings-locations', 'vehicles-settings', 'markets', 'appearance-settings', 'settings-end'].map(pick).filter(Boolean);
+    const fixed = new Set(top.concat(tail));
+    const kids = [...box.children];
+    const middle = kids.filter((c) => !fixed.has(c) && c.classList.contains('sblock'));
+    const after = kids.filter((c) => !fixed.has(c) && !c.classList.contains('sblock'));
+    const want = top.concat(middle, tail, after);
+    let same = want.length === kids.length && want.every((el, i) => kids[i] === el);
+    if (!same) want.forEach((el) => box.appendChild(el));
+  }
+
+  /* =====================================================================
+     MEETUP AVAILABILITY on pursue (swipe right)
+     ===================================================================== */
+  function calendarConnected335() {
+    try { if (typeof calendarServer === 'function' && calendarServer().connected) return true; } catch (e) {}
+    const g = S.settings && S.settings.calendar && S.settings.calendar.google;
+    return !!(g && g.connected);
+  }
+  function manualPopulated335() {
+    const s = S.settings || {};
+    for (let i = 0; i < 7; i++) {
+      if (s.days && s.days[i] && typeof dayBlocks29 === 'function' && dayBlocks29(i).length) return true;
+    }
+    return dateBlocks335().length > 0;
+  }
+  function availPopulated335() {
+    const s = S.settings || {};
+    if (s.availabilitySource === 'calendar') return calendarConnected335();
+    return manualPopulated335();
+  }
+  function preferredSpots335() {
+    return ((S.settings && S.settings.locations) || []).filter((l) => {
+      if (!l) return false;
+      if (l.isMeetup != null) return !!l.isMeetup;
+      return (typeof placeTypeOf === 'function') && placeTypeOf(l) === 'meetup';
+    });
+  }
+  function automationAsks335() {
+    const lvl = (S.settings && S.settings.automationLevel) || 'Search';
+    return lvl === 'Draft' || lvl === 'Full';
+  }
+  function meetNeeds335() {
+    if (!automationAsks335()) return { times: false, spots: false };
+    const s = S.settings || {};
+    return { times: !s.availabilitySet || !availPopulated335(), spots: preferredSpots335().length === 0 };
+  }
+  function savedRows335() {
+    const rows = [];
+    const s = S.settings || {};
+    if (typeof dayBlocks29 === 'function') {
+      const per = [];
+      for (let i = 0; i < 7; i++) per.push(s.days && s.days[i] ? dayBlocks29(i) : []);
+      const key = (arr) => arr.map((b) => b.start + '-' + b.end).join(',');
+      if (per.every((a) => a.length) && per.every((a) => key(a) === key(per[0]))) {
+        per[0].forEach((b) => rows.push({ day: 'any', start: b.start, end: b.end }));
+      } else {
+        per.forEach((arr, i) => arr.forEach((b) => rows.push({ day: String(i), start: b.start, end: b.end })));
+      }
+    }
+    dateBlocks335().forEach((b) => rows.push({ day: 'date', date: b.date, start: b.start, end: b.end }));
+    return rows;
+  }
+  function rowLabel335(r) {
+    const when = r.day === 'any' ? 'Any day' : r.day === 'date' ? dateLabel335(r.date) : DAYS3[Number(r.day)] || 'Any day';
+    return when + ' · ' + clock335(r.start) + '–' + clock335(r.end);
+  }
+  function timeRowHTML335(r, i) {
+    const opt = (v, l) => '<option value="' + v + '"' + (r.day === v ? ' selected' : '') + '>' + l + '</option>';
+    return '<div class="ma-row" data-i="' + i + '">' +
+      '<div class="ma-when"><select class="vsel ma-day" aria-label="Day">' + opt('any', 'Any day') + DAYS3.map((d, k) => opt(String(k), d)).join('') + opt('date', 'On a date') + '</select>' +
+      '<input type="date" class="ma-date" min="' + todayISO335() + '" value="' + E(r.date || '') + '" aria-label="Date"' + (r.day === 'date' ? '' : ' hidden') + '></div>' +
+      '<div class="ma-times"><input type="time" class="ma-start" value="' + E(r.start || '') + '" aria-label="From">' +
+      '<span class="ma-dash">to</span><input type="time" class="ma-end" value="' + E(r.end || '') + '" aria-label="Until">' +
+      '<button type="button" class="x-black sm ma-rm" aria-label="Remove this time">\u2715</button></div></div>';
+  }
+  function spotRowHTML335(r, i) {
+    return '<div class="ms-row" data-i="' + i + '"><div class="field"><input class="ms-nick" placeholder="Nickname" value="' + E(r.nickname || '') + '" aria-label="Nickname"></div>' +
+      '<div class="field"><input class="ms-addr" placeholder="Address" value="' + E(r.address || '') + '" aria-label="Address"></div>' +
+      '<button type="button" class="x-black sm ms-rm" aria-label="Remove this location">\u2715</button></div>';
+  }
+  function meetupPopup335(c, need, go) {
+    const st = {
+      times: need.times ? (savedRows335().length ? savedRows335() : [{ day: 'any', start: '', end: '' }]) : [],
+      spots: need.spots ? [{ nickname: '', address: '' }] : [],
+      saveTimes: false, saveSpots: false,
+    };
+    const read = () => {
+      const root = document.querySelector('#overlay .meet-pop-335');
+      if (!root) return;
+      root.querySelectorAll('.ma-row').forEach((row) => {
+        const r = st.times[Number(row.dataset.i)]; if (!r) return;
+        r.day = row.querySelector('.ma-day').value;
+        r.date = row.querySelector('.ma-date').value;
+        r.start = row.querySelector('.ma-start').value;
+        r.end = row.querySelector('.ma-end').value;
+      });
+      root.querySelectorAll('.ms-row').forEach((row) => {
+        const r = st.spots[Number(row.dataset.i)]; if (!r) return;
+        r.nickname = row.querySelector('.ms-nick').value.trim();
+        r.address = row.querySelector('.ms-addr').value.trim();
+      });
+    };
+    const draw = () => {
+      const html = '<div class="meet-pop-335"><div class="sh-t">Meetup availability</div>' +
+        '<div class="sh-s">For ' + E(c.name || 'this deal') + '. I offer only what you set here, and I never confirm a meetup without your tap.</div>' +
+        (need.times ? '<div class="lab mt12">When can you meet in the next couple of days?</div>' +
+          '<div class="ma-list">' + st.times.map(timeRowHTML335).join('') + '</div>' +
+          '<div class="plus-row mt8"><button type="button" class="plus-btn" id="ma-add" aria-label="Add a meetup time">+</button><span class="small muted">Add a meetup time</span></div>' +
+          '<div class="lh mt12"><span class="k">Save these meetup times</span><button type="button" class="toggle sm ' + (st.saveTimes ? 'on' : '') + '" id="ma-save" role="switch" aria-checked="' + st.saveTimes + '" aria-label="Save these meetup times"><i></i></button></div>' : '') +
+        (need.spots ? '<div class="lab mt12">Preferred meetup locations</div>' +
+          '<div class="ms-list">' + st.spots.map(spotRowHTML335).join('') + '</div>' +
+          '<div class="plus-row mt8"><button type="button" class="plus-btn" id="ms-add" aria-label="Add a meetup location">+</button><span class="small muted">Add a meetup location</span></div>' +
+          '<div class="lh mt12"><span class="k">Save these meetup locations</span><button type="button" class="toggle sm ' + (st.saveSpots ? 'on' : '') + '" id="ms-save" role="switch" aria-checked="' + st.saveSpots + '" aria-label="Save these meetup locations"><i></i></button></div>' : '') +
+        '<button type="button" class="btn mt12" id="meet-go">Pursue</button>' +
+        '<button type="button" class="btn sec mt8" id="meet-cancel">Cancel</button></div>';
+      if (document.querySelector('#overlay .meet-pop-335') && typeof updateSheetHTML === 'function') updateSheetHTML(html);
+      else openSheet(html, { cls: 'meet-sheet-335' });
+      bind();
+    };
+    const bind = () => {
+      const root = document.querySelector('#overlay .meet-pop-335');
+      if (!root) return;
+      root.querySelectorAll('.ma-day').forEach((sel) => sel.addEventListener('change', () => { read(); draw(); }));
+      root.querySelectorAll('.ma-rm').forEach((b) => b.onclick = () => { read(); const i = Number(b.closest('.ma-row').dataset.i); st.times.splice(i, 1); if (!st.times.length) st.times.push({ day: 'any', start: '', end: '' }); draw(); });
+      root.querySelectorAll('.ms-rm').forEach((b) => b.onclick = () => { read(); const i = Number(b.closest('.ms-row').dataset.i); st.spots.splice(i, 1); if (!st.spots.length) st.spots.push({ nickname: '', address: '' }); draw(); });
+      const ma = root.querySelector('#ma-add'); if (ma) ma.onclick = () => { read(); st.times.push({ day: 'any', start: '', end: '' }); draw(); };
+      const msa = root.querySelector('#ms-add'); if (msa) msa.onclick = () => { read(); st.spots.push({ nickname: '', address: '' }); draw(); };
+      const sv = root.querySelector('#ma-save'); if (sv) sv.onclick = () => { read(); st.saveTimes = !st.saveTimes; draw(); };
+      const ss = root.querySelector('#ms-save'); if (ss) ss.onclick = () => { read(); st.saveSpots = !st.saveSpots; draw(); };
+      root.querySelector('#meet-cancel').onclick = () => { if (typeof closeOverlay === 'function') closeOverlay(true); };
+      root.querySelector('#meet-go').onclick = () => {
+        read();
+        const say = (m) => { if (typeof toast === 'function') toast(m); };
+        let times = [];
+        if (need.times) {
+          times = st.times.filter((r) => r.start || r.end || r.day === 'date');
+          if (!times.length) return say('Add at least one meetup time');
+          for (const r of times) {
+            if (!r.start || !r.end) return say('Pick a start and an end time');
+            if (r.end <= r.start) return say('The end time has to be after the start time');
+            if (r.day === 'date' && (!r.date || r.date < todayISO335())) return say('Pick a date from today on');
+          }
+        }
+        let spots = [];
+        if (need.spots) {
+          spots = st.spots.filter((r) => r.nickname || r.address);
+          if (!spots.length) return say('Add at least one meetup location');
+          for (const r of spots) if (!r.address && !r.nickname) return say('Give each location a nickname or address');
+        }
+        if (need.times && st.saveTimes) saveTimes335(times);
+        if (need.spots && st.saveSpots) saveSpots335(spots);
+        if (typeof closeOverlay === 'function') closeOverlay(true);
+        go({ times, spots });
+      };
+    };
+    draw();
+  }
+  function saveTimes335(rows) {
+    const s = S.settings;
+    if (typeof ensureDayHours === 'function') ensureDayHours();
+    s.days = Array.isArray(s.days) ? s.days.slice() : [false, false, false, false, false, false, false];
+    while (s.days.length < 7) s.days.push(false);
+    const add = {};
+    const dated = [];
+    rows.forEach((r) => {
+      const b = { start: r.start, end: r.end };
+      if (r.day === 'date') dated.push({ date: r.date, start: r.start, end: r.end });
+      else if (r.day === 'any') { for (let i = 0; i < 7; i++) (add[i] = add[i] || []).push(b); }
+      else (add[Number(r.day)] = add[Number(r.day)] || []).push(b);
+    });
+    Object.keys(add).forEach((k) => {
+      const i = Number(k);
+      const have = (typeof dayBlocks29 === 'function') ? dayBlocks29(i) : [];
+      const merged = have.slice();
+      add[k].forEach((b) => { if (!merged.some((m) => m.start === b.start && m.end === b.end)) merged.push(b); });
+      merged.sort((a, b) => a.start.localeCompare(b.start));
+      s.days[i] = true;
+      if (typeof setDayBlocks29 === 'function') setDayBlocks29(i, merged);
+    });
+    if (dated.length) {
+      const cur = dateBlocks335();
+      dated.forEach((d) => { if (!cur.some((x) => x.date === d.date && x.start === d.start && x.end === d.end)) cur.push(d); });
+      cur.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+      s.dateBlocks = cur;
+      if (typeof markSetting === 'function') markSetting('dateBlocks');
+    }
+    if (typeof markSetting === 'function') { markSetting('days'); markSetting('dayHours'); }
+    persist();
+  }
+  function saveSpots335(rows) {
+    if (typeof ensureImportantLocations === 'function') ensureImportantLocations();
+    S.settings.locations = Array.isArray(S.settings.locations) ? S.settings.locations : [];
+    rows.forEach((r) => {
+      const id = (typeof uid === 'function') ? uid() : ('loc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+      S.settings.locations.push({ id, nickname: r.nickname || r.address, name: r.nickname || r.address, address: r.address || '', isHome: false, isStorage: false, isMeetup: true, type: 'meetup', source: 'user' });
+    });
+    if (typeof markSetting === 'function') markSetting('locations');
+    persist();
+  }
+  function applyMeetToCard335(c, res) {
+    if (!c) return;
+    if (typeof ensureCardMeetups === 'function') ensureCardMeetups(c);
+    if (res.times && res.times.length) c.meetTimes = res.times.map((r) => ({ id: (typeof uid === 'function' ? uid() : String(Math.random())), label: rowLabel335(r), day: r.day, date: r.date || '', start: r.start, end: r.end }));
+    if (res.spots && res.spots.length) c.meetSpots = res.spots.map((r) => ({ id: (typeof uid === 'function' ? uid() : String(Math.random())), label: r.nickname || r.address, detail: r.address || '' }));
+    const rows = (res.times && res.times.length) ? res.times
+      : (S.settings.availabilitySet && S.settings.availabilitySource !== 'calendar' ? savedRows335() : []);
+    if (rows.length && !(c.meetTimes || []).length) c.meetTimes = rows.map((r) => ({ id: (typeof uid === 'function' ? uid() : String(Math.random())), label: rowLabel335(r) }));
+    const spots = (res.spots && res.spots.length) ? res.spots.map((r) => ({ label: r.nickname || r.address, detail: r.address || '' }))
+      : (c.meetSpots || []).map((x) => ({ label: x.label, detail: x.detail || '' }));
+    S._pendingMeet335 = {
+      key: String(c.dealId || c.id || c.name || ''), name: c.name || '', rows, spots,
+      meetup: {
+        times: (c.meetTimes || []).map((t) => t.label),
+        spots: (c.meetSpots || []).map((s) => (s.label || '') + (s.detail ? ' · ' + s.detail : '')),
+        askedOnPursue: true, defaultAvailabilityOn: !!S.settings.availabilitySet,
+      },
+    };
+  }
+  function topPursue335() {
+    const list = (typeof activePursue === 'function') ? activePursue() : (S.pursue || []);
+    return list && list[0];
+  }
+  function resetTopCard335() {
+    const el = document.getElementById('topcard');
+    if (!el) return;
+    el.classList.add('anim'); el.style.transform = ''; el.style.opacity = '';
+    el.querySelectorAll('.stamp').forEach((s) => { s.style.opacity = 0; });
+  }
+  function wrapPursue335() {
+    if (typeof flyOut !== 'function' || flyOut._b335) return;
+    const prev = flyOut;
+    flyOut = function flyOut335(dir) {
+      if (dir === 'right' && S.deck === 'pursue' && !S._meetBypass335) {
+        const c = topPursue335();
+        const need = meetNeeds335();
+        if (c && (need.times || need.spots)) {
+          resetTopCard335();
+          meetupPopup335(c, need, (res) => {
+            applyMeetToCard335(c, res);
+            persist();
+            S._meetBypass335 = true;
+            try { prev.call(this, 'right'); } finally { S._meetBypass335 = false; }
+          });
+          return;
+        }
+        if (c) applyMeetToCard335(c, {});
+      }
+      return prev.apply(this, arguments);
+    };
+    flyOut._b335 = true;
+    // The old per-deal "today only" chips are replaced by the pursue popup.
+    if (typeof availPrompt === 'function' && !availPrompt._b335) {
+      const ap = availPrompt;
+      availPrompt = function availPrompt335(itemName) { if (itemName) return; return ap.apply(this, arguments); };
+      availPrompt._b335 = true;
+    }
+    if (typeof queueAction === 'function' && !queueAction._b335) {
+      const qa = queueAction;
+      queueAction = function queueAction335(type, payload, opts) {
+        const pm = S._pendingMeet335;
+        if (pm && (type === 'pursue' || type === 'super_like') && payload) {
+          const k = String(payload.dealId || (payload.deal && (payload.deal.id || payload.deal.item)) || '');
+          if (!k || k === pm.key || (payload.deal && payload.deal.item === pm.name)) {
+            payload = Object.assign({}, payload, { meetup: pm.meetup });
+            S._pendingMeet335 = null;
+          }
+        }
+        return qa.call(this, type, payload, opts);
+      };
+      queueAction._b335 = true;
+    }
+    // Playtest pursue: the thread carries the times and spots, and a seller's yes uses them.
+    if (typeof negotiate === 'function' && !negotiate._b335) {
+      const ng = negotiate;
+      negotiate = function negotiate335(c, full) {
+        const pm = S._pendingMeet335;
+        const out = ng.apply(this, arguments);
+        const t = (S.threads || [])[0];
+        if (pm && t && c && t.name === c.name) {
+          t.meetRows = pm.rows || []; t.meetSpots = pm.spots || [];
+          if (pm.meetup.times.length || pm.meetup.spots.length) {
+            t.msgs.push({ f: 'sys', t: 'Meetup times I can offer: ' + (pm.meetup.times.join('; ') || 'not set') + (pm.meetup.spots.length ? '. Spots: ' + pm.meetup.spots.join('; ') : '') + '. I never confirm a meetup without your tap.' });
+          }
+          S._pendingMeet335 = null;
+        }
+        return out;
+      };
+      negotiate._b335 = true;
+    }
+    if (typeof agree === 'function' && !agree._b335) {
+      const ag = agree;
+      const mins = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+      agree = function agree335(t) {
+        const rows = (t && t.meetRows) || [];
+        if (!rows.length && !((t && t.meetSpots) || []).length) return ag.apply(this, arguments);
+        t.status = 'Meetup pending'; t.time = Date.now();
+        const price = Math.round(t.offer || t.ask || 30);
+        const res = t.resale || [price * 1.6, price * 2.1];
+        const f = mkFinal(t.name, t.emoji, price, [Math.round(res[0]), Math.round(res[1])]); f.threadId = t.id;
+        if (rows.length) f.times = rows.slice(0, 3).map((r) => ({ t: clock335(r.start) + '–' + clock335(r.end), d: r.day === 'any' ? 'Any day' : r.day === 'date' ? dateLabel335(r.date) : DAYS3[Number(r.day)], range: [mins(r.start), mins(r.end)] }));
+        if ((t.meetSpots || []).length) f.places = t.meetSpots.slice(0, 3).map((x) => ({ t: x.label, d: x.detail || '' }));
+        t.msgs.push({ f: 'them', t: 'Deal at ' + money(price) + '. ' + f.times.map((x) => x.d + ' ' + x.t).join(' or ') + ' works for me. ' + (f.places[0] ? f.places[0].t + ' works.' : '') });
+        t.msgs.push({ f: 'bot', t: 'Great, let me confirm with you shortly.' });
+        S.finalize.push(f);
+        if (typeof showNotif === 'function') showNotif(f);
+      };
+      agree._b335 = true;
+    }
+    if (typeof defaultMeetTimes === 'function' && !defaultMeetTimes._b335) {
+      const dm = defaultMeetTimes;
+      defaultMeetTimes = function defaultMeetTimes335() {
+        const out = dm.apply(this, arguments) || [];
+        if (S.settings && S.settings.availabilitySet === false) return out;
+        dateBlocks335().forEach((b, i) => out.push({ id: 'd' + i + b.date, label: dateLabel335(b.date) + ' · ' + clock335(b.start) + '–' + clock335(b.end) }));
+        return out;
+      };
+      defaultMeetTimes._b335 = true;
+    }
+  }
+
+  /* =====================================================================
+     ACTS + RENDER
+     ===================================================================== */
+  function wrapAct335() {
+    if (typeof handleAct !== 'function' || handleAct._b335) return;
+    const prev = handleAct;
+    handleAct = function handleAct335(act, el) {
+      if (act === 'addpage' || act === 'renamepage' || act === 'treepage') return; // one canvas
+      if (act === 'learnstyle335' || act === 'matchstyle' || act === 'learnstyle') {
+        setLearn335(!learnOn335());
+        if (typeof renderKeepingScroll === 'function') renderKeepingScroll(); else render();
+        return;
+      }
+      if (act === 'rmdateblock335') {
+        const k = (el && el.getAttribute('data-k')) || '';
+        S.settings.dateBlocks = dateBlocks335().filter((b) => (b.date + '|' + b.start + '|' + b.end) !== k);
+        if (typeof markSetting === 'function') markSetting('dateBlocks');
+        persist();
+        if (typeof renderKeepingScroll === 'function') renderKeepingScroll(); else render();
+        return;
+      }
+      return prev.apply(this, arguments);
+    };
+    handleAct._b335 = true;
+  }
+  function wrapRender335() {
+    if (typeof render !== 'function' || render._b335) return;
+    const prev = render;
+    render = function render335() {
+      if (S && S.tree && flattenTree335()) persist();
+      const out = prev.apply(this, arguments);
+      try { restructureSettings335(); } catch (e) { console.warn('b335 settings', e); }
+      try { if (S.tab === 'tree') paintNiche335(); } catch (e) {}
+      return out;
+    };
+    render._b335 = true;
+  }
+  function install335() {
+    try { syncTipTables335(); } catch (e) {}
+    // Condition filter runs Poor / for parts (left) to New (right). Saved ids keep their meaning.
+    if (typeof CONDITION_SCALE29 !== 'undefined' && CONDITION_SCALE29[0] && CONDITION_SCALE29[0].id === 'new') CONDITION_SCALE29.reverse();
+    if (S && S.settings) {
+      if (S.settings.conditionFilterOn && !S.settings.conditionMin) S.settings.conditionMin = 'poor';
+      if (S.settings.matchTextingStyle || S.settings.learnTextingStyle) { S.settings.matchTextingStyle = true; S.settings.learnTextingStyle = true; }
+    }
+    if (typeof SETTING_KEYS !== 'undefined' && Array.isArray(SETTING_KEYS)) ['dateBlocks', 'learnTextingStyle'].forEach((k) => { if (SETTING_KEYS.indexOf(k) < 0) SETTING_KEYS.push(k); });
+    installTree335();
+    wrapPursue335();
+    wrapAct335();
+    wrapRender335();
+    const ov = document.getElementById('overlay');
+    if (ov && typeof MutationObserver === 'function' && !ov._b335mo) {
+      ov._b335mo = new MutationObserver(() => { try { cleanSheets335(); } catch (e) {} });
+      ov._b335mo.observe(ov, { childList: true, subtree: true });
+    }
+    if (S && S.setupDone && typeof render === 'function') render();
+  }
+
+  /* ---------- 33.4 Tip Tap Mode: his wording first, then new tips in his style ---------- */
+  // Sources, in order: his chat corrections (already in CLIPPY_TIPS_33), pending/tip-list-b33.md, then new tips.
+  const H = {
+    // Tree (list #10-#64, chat corrections kept)
+    newinv: "Type the new item's name, then tap the plus to add its inventory icon to the tree.",
+    treeniche: 'Pick a niche to highlight its current inventory icons on the tree. Pick Niche again to clear the highlight.',
+    recenter: 'The recenter tool resets the view and zoom level so every inventory icon fits in the center of the viewing window. It does not move any icons.',
+    movecancel: 'Cancel Move. Puts every bubble you dragged back where it was.',
+    moveok: 'Keep this layout and leave Move mode.',
+    bundlecancel: 'Cancel bundling. Nothing is grouped.',
+    bundleok: 'Confirm this bundle. The items you picked will move together.',
+    nichelabel: "That's the niche these items are filed under, like Electronics or Furniture.",
+    itemname: "Type the item's name here.",
+    fortradesale: "For trade means I'll offer it in deals. For sale means you'll list it for cash.",
+    sametrade: "When this is on, I'll only offer this item against something that does the same job.",
+    startprice: "The cash price you'll start the listing at.",
+    obo: 'When this is on, buyers can make an offer under your starting price.',
+    pricedrop: "If the listing sits, I'll plan a price drop by this percent after it is this old.",
+    lockmeet: 'When this is on, meetups for this item stay at the location you pick.',
+    lockchip: 'The place this item has to be picked up or dropped off.',
+    pickupcost: 'Costs from picking this item up, so Money can keep a true profit.',
+    receipt: 'Attach a photo or file of the receipt. View opens it, and Remove takes it off.',
+    saveitem: 'Keep these changes and close the sheet.',
+    delitem: "Remove this item from the tree. This can't be undone.",
+    soldprice: 'What you actually sold it for, not the estimate.',
+    soldcost: 'What this item cost you, so I can figure profit.',
+    savesale: 'Record the sale and add the profit to Money.',
+    cancelsale: 'Close this without recording a sale.',
+    invstatus: "Inventory means you still have it. Sold or traded it logs that it's gone.",
+    salecost: 'What you sold it for, and what it cost you.',
+    paidfrom: 'Tell me whether this came from your flip budget or extra money, so the books stay straight.',
+    reinvest: 'How much of this sale goes back into flipping, and how much you take home.',
+    addinvgo: 'Save this item and put it on the tree.',
+    // Chats (#65-#88)
+    finalrow: "A meetup that's ready. Tap it to plan the trip or mark it picked up.",
+    chatback: 'Go back to your chat list.',
+    legon: 'Include this leg in the trip.',
+    legveh: "Which vehicle you're taking for this leg.",
+    legmiles: 'Distance for this leg. You can correct my estimate.',
+    jgas: 'Current gas price, so I can estimate fuel.',
+    jrent: "Rental cost for this trip, if you're using a rental.",
+    jgo: 'Save this trip and start the mileage log.',
+    jpaid: 'Which budget this purchase comes out of.',
+    // Deals (#89-#135)
+    refresh: 'Check right now for new deal cards or meetups.',
+    newbatch: 'Start a new search batch. This only works after you finish the current Pursue deck.',
+    cardphoto: "That's the listing photo. On a bundle, tap to flip through the items.",
+    chooseitems: 'Tap to include or drop an item from this bundle before you pursue it.',
+    risk: "Why I flagged this deal's risk. I'll show the reasons.",
+    riskpop: 'These are the reasons for the risk color. Tap to close it.',
+    setoffer: 'Set the exact offer I may send when you swipe right.',
+    openlisting: 'Open the listing in the browser.',
+    cash: "A cash offer, or a question only if you haven't set a price.",
+    trade: 'Offer an item from your tree instead of cash.',
+    hybrid: 'Offer an item plus some cash.',
+    reasondone: 'Close this and go back to the card.',
+    cardtimes: "The times and places I'll offer on this deal. Tap Edit to change them for this card.",
+    timeplace: "A default time or place I'll offer the seller.",
+    deltimeplace: 'Remove this time or place.',
+    addtimeplace: 'Add another time or place.',
+    skip: "Skip this listing. I won't pursue it, and it leaves the deck.",
+    asis: 'Go after it at their asking price, no negotiation.',
+    pursue: "Pursue this listing. I'll use your Cash, Trade, or Hybrid offer when I message.",
+    offeramt: 'The exact cash offer I may send when you swipe right. Nothing else.',
+    useoffer: 'Save this amount as the offer for this card.',
+    askfirst: "Don't name a price yet. The first message will just ask if it's available.",
+    fintime: 'Pick the meetup time, or Other to type your own.',
+    finplace: 'Pick the meetup place, or Other to type your own.',
+    finother: "Type a time or place that wasn't in the list.",
+    addcal: "When this is on, I'll add this meetup to your Google Calendar after you Accept.",
+    increm: 'When this is on, the calendar event gets a reminder.',
+    remlead: 'How far ahead of the meetup the reminder should fire.',
+    decline: 'Turn this meetup down. It leaves Finalize.',
+    accept: 'Confirm this meetup with the time and place you picked. Confirming always needs your tap.',
+    tripbubble: 'Tap two places to add a driving leg. Add as many legs as you need.',
+    tripbase: 'Your (home) base, as a start or stop on this trip.',
+    rmleg: 'Delete this leg from the trip.',
+    triprent: "Turn this on and type the rental cost if you're using a rental for this trip.",
+    tripgas: 'Optional gas price, so I can estimate fuel.',
+    triprem: 'Set a calendar reminder for this meetup, and how far ahead it should fire.',
+    tripgo: 'Save this trip plan and log the mileage.',
+    tripskip: 'Confirm the meetup without planning the drive right now.',
+    // Meetup availability popup on Pursue (new, his style; times reuse #245)
+    maday: 'Pick the day for this meetup time: any day, a day of the week, or On a date for one specific date.',
+    madate: 'The one date this meetup time is for.',
+    matime: 'The start or end of this meeting window. Tap to pick a time.',
+    marm: 'Remove this meetup time.',
+    maadd: 'Add another meetup time.',
+    masave: 'When this is on, I save these meetup times to your default meetup availability in Settings.',
+    msnick: 'A short name for this place, and its address.',
+    msrm: 'Remove this meetup location.',
+    msadd: 'Add another meetup location.',
+    mssave: 'When this is on, I save these meetup locations to your important locations in Settings.',
+    meetgo: "Pursue this listing with these meetup times and locations. I'll use them when I message, and I never confirm a meetup without your tap.",
+    meetcancel: 'Close this without pursuing. The listing stays in your deck.',
+    // Map search (#136-#156)
+    mapzip: 'Type a 5 digit ZIP to search around, or use current location instead.',
+    mapgeo: 'Use your current location instead of typing a ZIP, then pick how far to search.',
+    mapradius: 'How far from that ZIP or your location to search, in miles. Stops are 5, 10, 15, and 20.',
+    mapgo: 'Search this ZIP, or your current location, for garage sales, or curb alerts when Free mode is on.',
+    pin: 'A sale or curb alert on the map. Tap it for the summary, photos, and directions.',
+    nextphoto: 'Show the next photo in this listing. It loops back to the first one.',
+    photoexpand: 'Open this photo full screen at its true size. The white X at the top left closes it.',
+    poilisting: 'Open the original listing on the site it came from.',
+    navigate: "Open directions. You'll pick Google Maps, Apple Maps, or Waze, then the map app takes the coordinates.",
+    navgoogle: 'Open this pin in Google Maps.',
+    navapple: 'Open this pin in Apple Maps.',
+    navwaze: 'Open this pin in Waze.',
+    photox: 'Close the full screen photo.',
+    // Money (#157-#189)
+    budget: 'Your flip budget on hand. Tap to edit the amount and say why.',
+    payself: 'Take money out of the flip budget for yourself. It gets a record in your books.',
+    editbudget: 'Change the budget amount and record why: paying it back, new investment, or fixing a mistake.',
+    profit: "Tap to switch between cash profit so far and growth as a percent of what you've invested.",
+    invest: "What you've put into flipping so far, from your records.",
+    profitinv: 'Cash profit plus what your unsold inventory is estimated to be worth.',
+    invvalue: 'The estimated range of what you own on the tree. Tap to see it item by item, and it is not in your budget until you sell.',
+    anomalies: 'Items whose estimated value looks off compared with the rest. Tap to list them.',
+    anomalyrow: 'Tap to open this item on the tree and fix or check its value.',
+    expenses: 'Your business expenses for tax records, and the average per month. Tap to open the full list.',
+    records: 'A running log of budget edits, pay yourself, purchases, and sales.',
+    exportmoney: 'Download your full money history as a spreadsheet file.',
+    bamt: 'The new budget total.',
+    breason: "Why you're changing the budget. I need a reason to save it.",
+    bsave: 'Save the new budget and write the reason in Records.',
+    pamt: 'How much to take out of the flip budget.',
+    pall: 'Fill in the whole remaining budget.',
+    pgo: 'Pay yourself this amount and keep a record.',
+    moneyback: 'Go back to Money.',
+    recordrow: 'One entry in your books: what happened, when, and the amount.',
+    addexp: 'Log a business expense, one time or recurring.',
+    vehicon: 'Mileage logged against this vehicle.',
+    exportcsv: 'Download your expenses as a spreadsheet file.',
+    exprow: 'Tap to open this expense and edit it, or log a payment.',
+    expfields: "The expense's name, amount, optional note or receipt link, and the dates it runs.",
+    expcat: 'What kind of expense this is, for your records.',
+    exprec: 'Turn this on if it repeats, then pick how often.',
+    logpay: 'Record that you paid this, or change a payment you already logged.',
+    expsave: 'Save this expense to your list.',
+    expdel: 'Remove this expense from your list.',
+    payfields: 'When you paid, how much, and an optional note or receipt.',
+    paysave: 'Save this payment on the expense.',
+    // Settings (#190-#262)
+    changepin: 'Change the 4 digit PIN that unlocks Paperflip on this profile.',
+    pinold: 'Type the 4 digit PIN you use now.',
+    pinnew: 'Type the new 4 digit PIN you want to use.',
+    pingo: 'Save the new PIN. You will use it to unlock Paperflip on this profile.',
+    zip: 'The ZIP I search from. Type it here, or use current location.',
+    usecur: 'Fill the ZIP from your current location.',
+    radius: 'How far from that ZIP I should search for deals, in miles.',
+    nichechip: "A niche you flip in. Tap the X to stop focusing on it.",
+    nichefield: 'Type a niche you like to flip, then tap the plus.',
+    addniche: 'Add this niche to your focus list.',
+    seekchip: "Something you're hoping to score. Tap the X to take it off the list.",
+    seekfield: "Type something you're looking for, then tap the plus.",
+    addseek: 'Add this to your wishlist.',
+    excludekw: 'Ignore listings with these keywords.',
+    excludechip: "A word I'll skip in listings. Tap the X to take it off.",
+    addexclude: 'Add this word to the exclude list.',
+    capswitch: 'Pick a flat dollar amount or a percent of your buying power.',
+    capusd: "I won't spend more than this on any one item.",
+    capcheck: 'Save this dollar cap so I can use it.',
+    cappct: "I won't spend more than this share of your buying power on any one item.",
+    agemin: 'Ignore brand new listings younger than this.',
+    ageminslider: "The minimum age a listing must be before I'll show it.",
+    agemax: 'Ignore listings older than this.',
+    agemaxslider: "The maximum age I'll consider.",
+    condfilter: 'Only show listings at or above a condition you pick.',
+    condslider: "The lowest condition I'll include.",
+    batch: 'How many new Pursue cards I search for in one batch. I wait to start the next batch until you tap New batch.',
+    itemlimit: 'When this is on, I skip items bigger than the size you pick.',
+    sizelimit: "The largest item size I'll search for, based on what fits your vehicle or storage.",
+    ignorelimit: 'Ignore the tighter limit this once, and use your actual cargo space instead.',
+    savedloc: 'A saved place. Tap Edit to change it, or X to remove it.',
+    editloc: 'Open this place to change the nickname, address, or type.',
+    delloc: 'Delete this saved place.',
+    nickaddr: 'A short name for this place, and its address.',
+    locbase: 'Check this if this place is your (home) base.',
+    locstorage: 'Check this if you store inventory here.',
+    locmeet: 'Check this if you meet buyers or sellers here.',
+    storsize: "The storage unit's height, width, and depth.",
+    rmstor: 'Remove this storage unit from the place.',
+    addstor: 'Add another storage unit at this same place.',
+    addloc: 'Save this place to your list.',
+    cancelloc: 'Close without saving changes to this place.',
+    activeveh: "The vehicle I'll use for fit and trip estimates, until you pick another.",
+    savedveh: 'A saved vehicle or trailer. Edit to change it, or X to remove it.',
+    vehname: 'The name of this vehicle or trailer.',
+    cargo: "Cargo space limits me from chasing listings you don't have room to haul.",
+    trailer: 'Turn this on if this is a trailer.',
+    addveh: 'Save this vehicle to your list.',
+    availset: 'Turn this on to set when you can usually meet. I only suggest times inside these hours.',
+    manual: 'Set your usual meeting days and hours yourself, without connecting a calendar.',
+    calendar: "Use Google Calendar, plus optional hours on top, so I don't suggest times that are already busy.",
+    gcal: 'Connect or disconnect Google Calendar. I never ask for a marketplace password here.',
+    deflead: 'The default reminder time for meetups I add to your calendar.',
+    calsuggest: 'When this is on, I may suggest meetup times that are free on your calendar.',
+    travelbuf: 'Padding I leave between meetups for drive time. Off means no extra padding.',
+    limiters: 'Extra meeting hours on top of Google Calendar. I only suggest times that are free and inside these hours.',
+    day: 'Days you can meet. Tap a day off to clear its hours, or on to add time blocks.',
+    blocktime: 'The start or end of this meeting window. Tap to pick a time.',
+    rmblock: 'Remove this meeting window, or cancel the change.',
+    okblock: 'Keep this meeting window.',
+    addblock: 'Add another meeting window on this day.',
+    wheel: 'Spin to the hour, minutes, and AM or PM.',
+    wset: 'Use this time and close the wheel.',
+    rmdateblock: 'Remove this date-specific meetup time.',
+    addplat: 'Connect another marketplace.',
+    market: "Whether I should look for deals on this site when I'm Active.",
+    pause: "Pause stops my work on this platform without disconnecting it. Resume starts it again, if I'm Active.",
+    relogin: "Ask me to sign in again or check that this account is still connected. You sign in on the site itself, never in Paperflip.",
+    disconnect: 'Remove this marketplace connection.',
+    light: 'Use the light theme.',
+    dark: 'Use the dark theme.',
+    rerun: 'Walk through setup again. Your existing answers stay until you change them.',
+    reset: 'Erase the data in this app for this profile and start setup over. Your person and PIN stay.',
+    scrim: 'Tap outside to close this sheet.',
+    grab: 'Drag down to close this sheet.',
+    close: 'Close this sheet.',
+    msgfield: 'Type your message or note here, then tap Send. If Bird is on, typing takes over as Me.',
+    markpicked: 'Log that you have the item, deduct the price, and plant a new tree seed for it.',
+    qcgo: 'Continue confirming this meetup. Check these things when you meet.',
+    qcskip: 'Skip the checklist for now and keep confirming this meetup.'
+  };
+  window.TIPS_335 = H;
+  function lab335(el) { return ((el.getAttribute && (el.getAttribute('aria-label') || '')) + ' ' + (el.textContent || '')).replace(/\s+/g, ' ').trim(); }
+  function tipOverride335(el, raw) {
+    if (!el || !el.getAttribute) return '';
+    const act = el.getAttribute('data-act') || '';
+    const v = el.getAttribute('data-v') || '';
+    const id = el.id || '';
+    const cl = el.classList;
+    const L = lab335(el);
+    const inn = (sel) => !!(el.closest && el.closest(sel));
+    const dc = el.getAttribute('data-cost') || '';
+    if (dc === 'back') return H.moneyback;
+    if (dc === 'add') return H.addexp;
+    if (dc === 'edit' || inn('.cost-row')) return H.exprow;
+    if (id === 'list-price') return H.startprice;
+    if (id === 'qc-go') return H.qcgo;
+    if (id === 'qc-skip') return H.qcskip;
+    if (id === 'cmp') return H.msgfield;
+    if (id === 'ml-name') return H.itemname;
+    if (id === 'ml-em' && typeof CLIPPY_TIPS_33 !== 'undefined') return CLIPPY_TIPS_33.emoji;
+    if ((id === 'ml-lo' || id === 'ml-hi') && typeof CLIPPY_TIPS_33 !== 'undefined') return CLIPPY_TIPS_33.valrange;
+    if (/^ml-(gas|other|miles)$/.test(id)) return H.pickupcost;
+    if (id === 'ml-paid') return 'What you paid for this item, in dollars.';
+    if (el.getAttribute('data-mltab') != null) return 'Pick which item from this meetup you are logging.';
+    if (id === 'ml-go' || act === 'markpicked') return H.markpicked;
+    if (act === 'platstatus' && /re-?check|re-?login|sign/i.test(L)) return H.relogin;
+    // Tree
+    if (id === 'new-inv') return H.newinv;
+    if (id === 'tree-niche' || el.getAttribute('data-tip') === 'treeniche') return H.treeniche;
+    if (act === 'recenter') return H.recenter;
+    if (act === 'treemove') { const t = (typeof CLIPPY_TIPS_33 !== 'undefined' && CLIPPY_TIPS_33.treemove) || ''; return t; }
+    if (act === 'treemovecancel') return H.movecancel;
+    if (act === 'treemoveok') return H.moveok;
+    if (act === 'cancelbundle') return H.bundlecancel;
+    if (act === 'confirmbundle') return H.bundleok;
+    if (inn('.niche.root, .niche-lab, .tniche') || (cl && cl.contains('niche') && inn('#treevp, .tpage'))) return H.nichelabel;
+    if (inn('#treevp, .tpage') && !act && !inn('.node, .vein-pill, button') && /^(Furniture|Electronics|[A-Z][\w &/-]*)$/.test(L) && el.tagName === 'DIV' && !el.querySelector('.node')) return H.nichelabel;
+    // Item sheets
+    if (/^(eb|ab|ml)-name$/.test(id)) return H.itemname;
+    if (inn('.list-mode, .lfc-mode, [data-listmode]') && /^For (trade|sale)$/i.test(L)) return H.fortradesale;
+    if (el.tagName === 'BUTTON' && /^For (trade|sale)$/i.test(L)) return H.fortradesale;
+    if (/^(eb|ab)-sametrade$/.test(id)) return H.sametrade;
+    if (id === 'lfc-start') return H.startprice;
+    if (id === 'lfc-obo') return H.obo;
+    if (/^lfc-(drop|age|ages)$/.test(id)) return H.pricedrop;
+    if (/^(eb|ab)-lockmeet$/.test(id)) return H.lockmeet;
+    if (/^(eb|ab)-(gas|other|miles)$/.test(id)) return H.pickupcost;
+    if (act === 'pickinvreceipt' || act === 'viewinvreceipt' || act === 'delinvreceipt') return H.receipt;
+    if (id === 'eb-go') return H.saveitem;
+    if (id === 'eb-del') return H.delitem;
+    if (id === 'ms-sale') return H.soldprice;
+    if (id === 'ms-cost') return H.soldcost;
+    if (id === 'ms-go') return H.savesale;
+    if (id === 'ms-cancel') return H.cancelsale;
+    if (inn('#overlay') && el.tagName === 'BUTTON' && /^(Inventory|Sold\/traded it|Sold or traded it)$/i.test(L)) return H.invstatus;
+    if (id === 'ab-sold' || id === 'ab-cost') return H.salecost;
+    if ((inn('#overlay') && el.tagName === 'BUTTON' && /^(Flip budget|Extra money|Outside money|Budget)$/i.test(L))) return H.paidfrom;
+    if (/-made$/.test(id)) return H.soldprice;
+    if (el.getAttribute('data-split') || (inn('[data-splitbox]') && el.type === 'range')) return H.reinvest;
+    if (inn('.records-page .hr, .hist .hr')) return H.recordrow;
+    if (id === 'ab-go') return H.addinvgo;
+    // Chats
+    if (act === 'final' && inn('#view')) return H.finalrow;
+    if (inn('.pghdr') && el.tagName === 'BUTTON' && /^‹$|^Back$/.test(L)) {
+      if (document.querySelector('#page [data-act="addcost"], #page #cost-add-btn, #page [data-act="closerecords"]') || inn('.money-page, .records-page, .costs-page')) return H.moneyback;
+      return H.chatback;
+    }
+    if (act === 'closerecords') return H.moneyback;
+    if (cl && cl.contains('tt') && inn('.pghdr')) {
+      const tt = L.toLowerCase();
+      if (tt.indexOf('records') === 0) return H.records;
+      if (tt.indexOf('expenses') === 0) return H.expenses;
+    }
+    if (id === 'jgas') return H.jgas;
+    if (id === 'jrent') return H.jrent;
+    if (id === 'jgo') return H.jgo;
+    // Deals
+    if (act === 'refreshdeals') return H.refresh;
+    if (act === 'newbatch') return H.newbatch;
+    if (act === 'risk') return H.risk;
+    if (act === 'riskclose' || inn('.risk-pop')) return H.riskpop;
+    if (act === 'setoffer') return H.setoffer;
+    if (act === 'openlisting' || act === 'listing') return inn('#sale-pop, .poi') ? H.poilisting : H.openlisting;
+    if (act === 'offertab') return v === 'trade' ? H.trade : v === 'hybrid' ? H.hybrid : H.cash;
+    if (act === 'cardtimes') return H.cardtimes;
+    if (id === 'mt-new' || id === 'ms-new') return H.timeplace;
+    if (id === 'mt-add' || (id === 'ms-add' && !inn('.meet-pop-335'))) return H.addtimeplace;
+    if (inn('#overlay') && !inn('.meet-pop-335') && cl && cl.contains('x-black') && /remove|delete/i.test(L) && document.getElementById('mt-new')) return H.deltimeplace;
+    if (act === 'swipe') {
+      const d = el.getAttribute('data-d') || v;
+      const fin = inn('.final-card, [data-deck="finalize"]') || (typeof S !== 'undefined' && S.deck === 'finalize' && S.tab === 'deals');
+      if (fin) return d === 'left' ? H.decline : H.accept;
+      if (d === 'left') return H.skip;
+      if (d === 'up') return H.asis;
+      if (d === 'right') return H.pursue;
+    }
+    if (id === 'ofv') return H.offeramt;
+    if (id === 'of-go') return H.useoffer;
+    if (id === 'of-q') return H.askfirst;
+    if (id === 'fin-time') return H.fintime;
+    if (id === 'fin-place') return H.finplace;
+    if (/^fin-(time|place)-other$|^fin-other/.test(id)) return H.finother;
+    if (id === 'fin-addcal') return H.addcal;
+    if (id === 'fin-inc-rem') return H.increm;
+    if (id === 'fin-lead') return H.remlead;
+    if (id === 'trip-gas') return H.tripgas;
+    if (id === 'trip-rent' || id === 'trip-rentamt') return H.triprent;
+    if (id === 'trip-rem' || id === 'trip-lead') return H.triprem;
+    if (id === 'trip-go') return H.tripgo;
+    if (id === 'trip-skip') return H.tripskip;
+    // Meetup availability popup (new)
+    if (inn('.meet-pop-335')) {
+      if (cl && cl.contains('ma-day')) return H.maday;
+      if (cl && cl.contains('ma-date')) return H.madate;
+      if (cl && (cl.contains('ma-start') || cl.contains('ma-end'))) return H.matime;
+      if (cl && cl.contains('ma-rm')) return H.marm;
+      if (id === 'ma-add') return H.maadd;
+      if (id === 'ma-save' || inn('#ma-save')) return H.masave;
+      if (cl && (cl.contains('ms-nick') || cl.contains('ms-addr'))) return H.msnick;
+      if (cl && cl.contains('ms-rm')) return H.msrm;
+      if (id === 'ms-add') return H.msadd;
+      if (id === 'ms-save' || inn('#ms-save')) return H.mssave;
+      if (id === 'meet-go') return H.meetgo;
+      if (id === 'meet-cancel') return H.meetcancel;
+    }
+    // Map search
+    if (id === 'ms-zip') return H.mapzip;
+    if (act === 'usegeo') return H.mapgeo;
+    if (id === 'ms-radius') return H.mapradius;
+    if (act === 'msearch') return H.mapgo;
+    if (cl && cl.contains('pin') && inn('#sale-map, .sale-map, .map')) return H.pin;
+    if (act === 'nextphoto') return H.nextphoto;
+    if (act === 'photoexpand') return H.photoexpand;
+    if (act === 'navigate') return H.navigate;
+    if (act === 'navgoogle') return H.navgoogle;
+    if (act === 'navapple') return H.navapple;
+    if (act === 'navwaze') return H.navwaze;
+    if (act === 'photox') return H.photox;
+    // Money
+    if (act === 'balbreak') return /edit/i.test(L) ? H.editbudget : H.budget;
+    if (act === 'payself') return H.payself;
+    if (act === 'toggleprofit') return H.profit;
+    if (act === 'invbreak') return H.invvalue;
+    if (act === 'invanomalies') return H.anomalies;
+    if (act === 'openitem') return H.anomalyrow;
+    if (act === 'opencosts') return H.expenses;
+    if (act === 'openrecords') return H.records;
+    if (act === 'exportmoney') return H.exportmoney;
+    if (id === 'la') return H.bamt;
+    if (inn('#overlay') && el.tagName === 'BUTTON' && /^(Paying balance back|New investment|Fixing a mistake)$/i.test(L)) return H.breason;
+    if (id === 'lsave') return H.bsave;
+    if (id === 'pa') return H.pamt;
+    if (id === 'pall') return H.pall;
+    if (id === 'pgo') return H.pgo;
+    if (id === 'cost-add-btn' || act === 'addcost' || (inn('#page') && el.tagName === 'BUTTON' && /add expense/i.test(L))) return H.addexp;
+    if (inn('#page') && act === 'vehname') return H.vehicon;
+    if (inn('#page') && el.tagName === 'BUTTON' && /^Export CSV$/i.test(L)) return H.exportcsv;
+    if (/^c-(name|amt|start|end|note|receipt)$/.test(id)) return H.expfields;
+    if (id === 'c-cat' || inn('.c-cats')) return H.expcat;
+    if (id === 'c-recurring' || id === 'c-freq' || inn('#c-freq-lab')) return H.exprec;
+    if (id === 'c-save') return H.expsave;
+    if (id === 'c-del') return H.expdel;
+    if (/^p-(amt|note|on|receipt)$/.test(id)) return H.payfields;
+    if (id === 'p-save') return H.paysave;
+    // Settings
+    if (act === 'changepin') return H.changepin;
+    if (id === 'pin-old') return H.pinold;
+    if (id === 'pin-new') return H.pinnew;
+    if (id === 'pin-go') return H.pingo;
+    if (id === 'wz-zip' && inn('#view')) return H.zip;
+    if (act === 'usecurrent' || id === 'use-current-loc') return H.usecur;
+    if (el.getAttribute('data-rng') === 'radius') return H.radius;
+    if (act === 'delniche') return H.nichechip;
+    if (id === 'st-niche') return H.nichefield;
+    if (act === 'addniche') return H.addniche;
+    if (act === 'delseek') return H.seekchip;
+    if (id === 'seekin') return H.seekfield;
+    if (act === 'addseek') return H.addseek;
+    if (id === 'exclude-kw' || act === 'excludekw') return H.excludekw;
+    if (act === 'delexclude' || act === 'delkw') return H.excludechip;
+    if (act === 'addexclude' || act === 'addkw') return H.addexclude;
+    if (act === 'capmode') return H.capswitch;
+    if (id === 'cap-usd') return H.capusd;
+    if (act === 'capcheck') return H.capcheck;
+    if (id === 'cap-pct' || el.getAttribute('data-rng') === 'cappct') return H.cappct;
+    if (act === 'ageminon') return H.agemin;
+    if (el.getAttribute('data-rng') === 'agemin') return H.ageminslider;
+    if (act === 'agemaxon') return H.agemax;
+    if (el.getAttribute('data-rng') === 'age') return H.agemaxslider;
+    if (act === 'condfilteron' || act === 'condfilter') return H.condfilter;
+    if (el.getAttribute('data-rng') === 'condmin') return H.condslider;
+    if (el.getAttribute('data-rng') === 'batchvol') return H.batch;
+    if (act === 'itemlimit') return H.itemlimit;
+    if (id === 'sizestop-dd' || el.getAttribute('data-rng') === 'sizestop') return H.sizelimit;
+    if (act === 'ignorelimit') return H.ignorelimit;
+    if (act === 'editloc') return el.tagName === 'BUTTON' ? H.editloc : H.savedloc;
+    if (act === 'delloc') return H.delloc;
+    if (inn('#settings-locations') && el.tagName === 'INPUT' && /^(Nickname|Address)$/i.test(el.placeholder || '')) return H.nickaddr;
+    if (act === 'loctype') return v === 'home' ? H.locbase : v === 'storage' ? H.locstorage : H.locmeet;
+    if (act === 'addloc') return /^Save$/i.test(L) ? H.addloc : H.addloc;
+    if (act === 'canceleditloc') return H.cancelloc;
+    if (inn('#storage-size') && el.tagName === 'INPUT') return H.storsize;
+    if (act === 'rmstor' || act === 'delstor') return H.rmstor;
+    if (act === 'addstor' || id === 'stor-add-row') return H.addstor;
+    if (act === 'activeveh' || act === 'pickveh') return H.activeveh;
+    if (inn('#vehicles-settings') && el.tagName === 'INPUT' && el.type !== 'checkbox' && /name/i.test(el.placeholder || '')) return H.vehname;
+    if (inn('#vehicles-settings') && el.tagName === 'INPUT' && /^[HWD]$/.test(el.placeholder || '')) return H.cargo;
+    if (inn('#vehicles-settings') && el.type === 'checkbox') return H.trailer;
+    if (act === 'addvehrow' || act === 'addveh') return H.addveh;
+    if (act === 'availset') return H.availset;
+    if (act === 'availsrc') return v === 'calendar' ? H.calendar : H.manual;
+    if (act === 'calconnect') return H.gcal;
+    if (id === 'st-lead') return H.deflead;
+    if (act === 'calsuggest') return H.calsuggest;
+    if (el.getAttribute('data-rng') === 'travelbuf') return H.travelbuf;
+    if (act === 'limiters') return H.limiters;
+    if (act === 'day') return H.day;
+    if (act === 'edittime') return H.blocktime;
+    if (act === 'rmblock') return H.rmblock;
+    if (act === 'okblock') return H.okblock;
+    if (act === 'addblock') return H.addblock;
+    if (id === 'wh-h' || id === 'wh-m' || id === 'wh-ap' || id === 'tw') return H.wheel;
+    if (act === 'wset' || id === 'wh-go') return H.wset;
+    if (act === 'rmdateblock335') return H.rmdateblock;
+    if (act === 'addplat') return H.addplat;
+    if (act === 'market') return H.market;
+    if (act === 'platstatus' && /pause|resume/i.test(L)) return H.pause;
+    if (act === 'platrelogin') return H.relogin;
+    if (act === 'platdisc') return H.disconnect;
+    if (act === 'theme') return v === 'dark' ? H.dark : H.light;
+    if (act === 'rerunsetup') return H.rerun;
+    if (act === 'resetprofile') return H.reset;
+    // Sheet chrome
+    if (cl && cl.contains('scrim')) return H.scrim;
+    if (cl && cl.contains('grab')) return H.grab;
+    return '';
+  }
+  window.tipOverride335 = tipOverride335;
+  // Keep the shared tables in step with his wording; drop dead tips (pages, connecting, phone, capon, Inactive deck lock).
+  function syncTipTables335() {
+    if (typeof CLIPPY_TIPS_33 !== 'undefined') {
+      const t = CLIPPY_TIPS_33;
+      t.recenter = H.recenter;
+      if (t.treemove) t.treemove = t.treemove.replace(/\s*Drag one to the left or right side of the viewing window[^.]*\.\s*/, ' ').replace(/\s*Inventory icons cannot be dragged[^.]*\.\s*/, ' ').replace(/\s+/g, ' ').trim();
+      delete t.addpage; delete t.renamepage; delete t.pagedot;
+    }
+    const T4 = window.CLIPPY_TIPS_34;
+    if (T4) {
+      Object.assign(T4, { balbreak: H.budget, payself: H.payself, invbreak: H.invvalue, excludekw: H.excludekw, skipdeal: H.skip, asis: H.asis,
+        pursuenow: H.pursue, newbatch: H.newbatch, refreshdeals: H.refresh, newinv: H.newinv, risk: H.risk, cardtimes: H.cardtimes,
+        changepin: H.changepin, rerunsetup: H.rerun, resetprofile: H.reset, market: H.market, limiters: H.limiters, calsuggest: H.calsuggest,
+        itemlimit: H.itemlimit, ignorelimit: H.ignorelimit, capcheck: H.capcheck, availset: H.availset, addblock: H.addblock, rmblock: H.rmblock, okblock: H.okblock,
+        openrecords: H.records, opencosts: H.expenses, exportmoney: H.exportmoney, toggleprofit: H.profit, pickinvreceipt: H.receipt, final_accept: H.accept, final_decline: H.decline });
+      delete T4.newpage;
+    }
+    const T3 = window.TIPS_333;
+    if (T3) {
+      ['phone', 'capon', 'pagename', 'addpage_go', 'addinv_page', 'camefrom', 'moveask', 'moveconn', 'deal_inactive'].forEach((k) => { delete T3[k]; });
+      Object.assign(T3, { itemname: H.itemname, sametrade: H.sametrade, lockloc: H.lockmeet, saveitem: H.saveitem, deleteitem: H.delitem, addinv_go: H.addinvgo,
+        soldprice: H.soldprice, soldcost: H.soldcost, savesale: H.savesale, risk: H.risk, bp_amount: H.bamt, bp_payback: H.breason, bp_invest: H.breason, bp_fix: H.breason, bp_save: H.bsave,
+        locstorage: H.locstorage, locmeet: H.locmeet, mapzip: H.mapzip, mapradius: H.mapradius, mapgo: H.mapgo, pin: H.pin, scrim: H.scrim, grab: H.grab });
+    }
+  }
+  window.B335 = { flattenTree335, recenter335, meetNeeds335, availPopulated335, preferredSpots335, treeNiches335, restructureSettings335 };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install335);
+  else install335();
 })();
 </script>
 </body>
