@@ -1506,6 +1506,16 @@ ul.wont li::before { content: "×"; position: absolute; left: 0; color: var(--ba
 .meet-pop-335 .x-black.sm, .date-block-335 .x-black.sm { width: 32px; height: 32px; min-width: 32px; padding: 0; border-radius: 10px; font-size: 14px; }
 .meet-pop-335 .lh { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .meet-pop-335 .lh .k { font-weight: 650; }
+
+/* 33.4.3 Tree: faint side pluses grow the one canvas; bottom scroll bar; stems may sit past the first screen */
+#tw .tsvg { overflow: visible; }
+#tw .tree-ext335 { position: absolute; z-index: 9; width: 44px !important; height: 44px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; color: var(--dim); opacity: .42; font-size: 30px; font-weight: 300; line-height: 44px; text-align: center; cursor: pointer; touch-action: manipulation; }
+#tw .tree-ext335.l { left: 0; }
+#tw .tree-ext335.r { right: 0; }
+#tw .tree-ext335:active { opacity: .8; }
+#tw .tree-bar335 { position: absolute; z-index: 9; left: 14px; right: 14px; width: auto !important; height: 22px !important; min-height: 0 !important; padding: 9px 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; cursor: pointer; touch-action: none; }
+#tw .tree-track335 { position: relative; display: block; height: 4px; border-radius: 4px; background: var(--line); }
+#tw .tree-thumb335 { position: absolute; top: 0; height: 4px; border-radius: 4px; background: var(--dim); opacity: .7; }
 </style>
 </head>
 <body>
@@ -16128,6 +16138,8 @@ function handleMapTreeActs32(act, el) {
       if (!n || !TV.geo) return;
       const dx = e.clientX - last.x, dy = e.clientY - last.y;
       last = { x: e.clientX, y: e.clientY };
+      // 33.4.3: seeds slide on the bottom row with their whole tree; canvas bounds come from the tree data.
+      if (typeof window.treeDrag335 === 'function' && window.treeDrag335(p, n, dx / TV.geo.s, dy / TV.geo.s)) { if (typeof redrawEdges === 'function') redrawEdges(); return; }
       n.x = clamp(n.x + dx / TV.geo.s, 40, (typeof WW !== 'undefined' ? WW : 390) - 40);
       n.y = (typeof clampNodeY === 'function') ? clampNodeY(p, n, n.y + dy / TV.geo.s) : n.y + dy / TV.geo.s;
       node.style.left = n.x + 'px';
@@ -18131,8 +18143,10 @@ install33b();
     const midX = (W - worldW) / 2;
     const midY = (H - 30 - worldH) / 2;
     const margin = 72;
-    const minPx = (margin - worldW) - midX;
-    const maxPx = (W - margin) - midX;
+    // 33.4.3: the one canvas can be wider than the first screen (side pluses, trees built out on the row).
+    const rg = (typeof B335 !== 'undefined' && B335.treeRange335) ? B335.treeRange335() : { r0: 0, r1: WW };
+    const minPx = (margin - midX) - rg.r1 * s;
+    const maxPx = (W - margin) - midX - rg.r0 * s;
     const minPy = (margin - worldH) - midY;
     const maxPy = (H - margin) - midY;
     if (minPx <= maxPx) TV.px = Math.max(minPx, Math.min(maxPx, TV.px));
@@ -18254,7 +18268,7 @@ install33b();
           mode = 'hold';
           return;
         }
-        const edge = edgeSide(e.clientX, e.clientY);
+        const edge = TV.free335 ? 0 : edgeSide(e.clientX, e.clientY);
         // An edge swipe turns the page even when a zoomed node sits in the edge band.
         if (edge) {
           mode = 'pageswipe';
@@ -18263,7 +18277,7 @@ install33b();
         }
         const onCanvas = inStage(e.clientX, e.clientY) && !(e.target.closest && e.target.closest('.node, .tpop, button, input'));
         if (!onCanvas) { mode = null; return; }
-        mode = (TV.z > ZOOM_PAN) ? 'pan' : 'pageswipe';
+        mode = (TV.z > ZOOM_PAN || TV.free335) ? 'pan' : 'pageswipe';
         if (e.stopPropagation) e.stopPropagation();
       };
 
@@ -18302,7 +18316,8 @@ install33b();
         lx = e.clientX; ly = e.clientY;
         if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) moved = true;
         if (mode === 'pan') {
-          TV.px += dx; TV.py += dy;
+          // One canvas: at the normal zoom a drag scrolls it sideways; zoomed in it pans both ways as before.
+          TV.px += dx; if (TV.z > ZOOM_PAN || !TV.free335) TV.py += dy;
           applyView34();
           if (e.stopPropagation) e.stopPropagation();
         } else if (mode === 'pageswipe') {
@@ -18327,7 +18342,7 @@ install33b();
           if (pts.size === 1) {
             const rem = [...pts.values()][0];
             sx = lx = rem.x; sy = ly = rem.y;
-            mode = (TV.z > ZOOM_PAN) ? 'pan' : 'pageswipe';
+            mode = (TV.z > ZOOM_PAN || TV.free335) ? 'pan' : 'pageswipe';
             clearTrackShift34();
             applyView34();
             return;
@@ -18355,6 +18370,7 @@ install33b();
           }
         } else if (mode === 'pan') {
           applyView34();
+          if (!moved && TV.free335 && typeof drawPop === 'function') { TV.pop = null; drawPop(); }
         }
         if (pts.size === 0) mode = null;
       };
@@ -19688,12 +19704,134 @@ install33b();
   function hitsAny335(p, n) {
     return (p.nodes || []).some((o) => o !== n && placeHit335(p, n, o));
   }
-  function placeClear335(p, n) {
+  /* ---------- 33.4.3: seeds on the bottom row, one growing canvas, faint side pluses, bottom bar ---------- */
+  // The bottom row is the lowest spot an icon can sit (same cap Move already used).
+  function bottomY335() { return treeMaxY335(); }
+  function baseW335() { return (typeof WW === 'number' ? WW : 390); }
+  // Canvas bounds in tree units, kept in tree data so a reload keeps an extended canvas.
+  function treeCanvas335() {
+    const t = S.tree || {};
+    const c = t.canvas335 || {};
+    const x0 = Number.isFinite(c.x0) ? c.x0 : 0;
+    const x1 = Number.isFinite(c.x1) ? c.x1 : baseW335();
+    return { x0: Math.min(x0, 0), x1: Math.max(x1, baseW335()) };
+  }
+  // What the bottom bar scrolls over: the canvas, plus any trees built out past it.
+  function treeRange335() {
+    const c = treeCanvas335();
+    const p = S.tree && S.tree.pages && S.tree.pages[0];
+    let r0 = c.x0, r1 = c.x1;
+    ((p && p.nodes) || []).forEach((n) => {
+      if (!invIcon335(n)) return;
+      r0 = Math.min(r0, n.x - 48); r1 = Math.max(r1, n.x + 48);
+    });
+    return { r0, r1, x0: c.x0, x1: c.x1 };
+  }
+  // Trees come only from came-from data already kept (edges). No new links are made here.
+  function components335(p) {
+    const nodes = ((p && p.nodes) || []).filter((n) => n && n.st !== 'moved' && Number.isFinite(n.x) && Number.isFinite(n.y));
+    const by = new Map(nodes.map((n) => [n.id, n]));
+    const adj = new Map(nodes.map((n) => [n.id, []]));
+    const hasParent = new Set();
+    ((p && p.edges) || []).forEach((e) => {
+      if (!e || !by.has(e[0]) || !by.has(e[1]) || e[0] === e[1]) return;
+      adj.get(e[0]).push(e[1]); adj.get(e[1]).push(e[0]);
+      hasParent.add(e[1]);
+    });
+    const seen = new Set();
+    const comps = [];
+    nodes.forEach((start) => {
+      if (seen.has(start.id)) return;
+      const members = [];
+      const stack = [start.id];
+      seen.add(start.id);
+      while (stack.length) {
+        const id = stack.pop();
+        members.push(by.get(id));
+        adj.get(id).forEach((k) => { if (!seen.has(k)) { seen.add(k); stack.push(k); } });
+      }
+      const icons = members.filter(invIcon335);
+      if (!icons.length) return;
+      let seed = icons.find((n) => n.seed335);
+      if (!seed) {
+        const roots = icons.filter((n) => !hasParent.has(n.id));
+        const pool = roots.length ? roots : icons;
+        seed = pool.reduce((a, n) => (n.y > a.y ? n : a), pool[0]);
+      }
+      icons.forEach((n) => { if (n !== seed && n.seed335) delete n.seed335; });
+      seed.seed335 = true;
+      comps.push({ seed, members });
+    });
+    return comps;
+  }
+  function compOf335(p, n) {
+    const comps = components335(p);
+    return comps.find((c) => c.members.indexOf(n) >= 0) || null;
+  }
+  function isSeed335(p, n) {
+    const c = compOf335(p, n);
+    return !!(c && c.seed === n);
+  }
+  function compHits335(p, comp, test) {
+    const mine = new Set(comp.members);
+    const others = (p.nodes || []).filter((o) => invIcon335(o) && !mine.has(o));
+    return comp.members.some((m) => invIcon335(m) && others.some((o) => test(p, m, o)));
+  }
+  // Slide a whole tree along the bottom row until its seed clears the seeds already placed. Canvas spots first.
+  function slideComp335(p, comp, placed) {
+    const s = comp.seed;
+    const hitSeeds = (test) => placed.some((o) => o !== s && test(p, s, o));
+    if (!hitSeeds(actualHit335)) return false;
+    const c = treeCanvas335();
+    const icons = comp.members.filter(invIcon335);
+    const minX = Math.min(...icons.map((m) => m.x)), maxX = Math.max(...icons.map((m) => m.x));
+    const shift = (d) => comp.members.forEach((m) => { m.x += d; });
+    const tries = [];
+    for (let k = 1; k <= 120; k++) { tries.push(20 * k); tries.push(-20 * k); }
+    const fits = (d) => minX + d >= c.x0 + 40 && maxX + d <= c.x1 - 40;
+    const order = tries.filter(fits).concat(tries.filter((d) => !fits(d)));
+    for (let i = 0; i < order.length; i++) {
+      shift(order[i]);
+      if (!hitSeeds(placeHit335)) return true;
+      shift(-order[i]);
+    }
+    return false;
+  }
+  // Seeds end on the bottom row. A seed that is off the row comes down with its whole tree.
+  function lockSeeds335(p, resolveAll) {
+    const B = bottomY335();
+    const comps = components335(p);
+    const moved = [];
+    comps.forEach((comp) => {
+      const s = comp.seed;
+      if (s.y === B) return;
+      const dy = B - s.y;
+      comp.members.forEach((m) => {
+        if (m === s) return;
+        m.y += dy;
+        if (invIcon335(m)) m.y = Math.max(80, Math.min(B - 70, m.y));
+      });
+      s.y = B;
+      moved.push(comp);
+    });
+    // Seeds that now share a spot on the row: bigger trees stay, the smaller tree slides along the row.
+    const ids = new Set();
+    moved.forEach((comp) => comp.members.forEach((m) => ids.add(m.id)));
+    const order = comps.slice().sort((a, b) => (b.members.length - a.members.length) || (a.seed.x - b.seed.x));
+    const placed = [];
+    order.forEach((comp) => {
+      const mayMove = resolveAll || moved.indexOf(comp) >= 0;
+      if (mayMove && slideComp335(p, comp, placed)) comp.members.forEach((m) => ids.add(m.id));
+      placed.push(comp.seed);
+    });
+    return { moved: moved.length, ids };
+  }
+  function placeClear335(p, n, maxYIn) {
     if (!hitsAny335(p, n)) return false;
-    const x0 = n.x, y0 = n.y, maxY = treeMaxY335();
-    const W = (typeof WW === 'number' ? WW : 390);
+    const x0 = n.x, y0 = n.y, maxY = Number.isFinite(maxYIn) ? maxYIn : treeMaxY335();
+    const c = treeCanvas335();
     const tryAt = (x, y) => {
-      n.x = Math.max(40, Math.min(W - 40, x));
+      n.x = Math.max(c.x0 + 40, Math.min(c.x1 - 40, x));
       n.y = Math.max(80, Math.min(maxY, y));
       return !hitsAny335(p, n);
     };
@@ -19705,36 +19843,195 @@ install33b();
       }
     }
     for (let y = maxY; y >= 80; y -= 70) {
-      for (let x = 40; x <= W - 40; x += 50) {
+      for (let x = c.x0 + 40; x <= c.x1 - 40; x += 50) {
         if (tryAt(x, y)) return true;
       }
     }
     n.x = x0; n.y = y0;
     return false;
   }
-  function spreadOverlaps335() {
+  // Spread only icons that really overlap. Seeds never leave the row here; the other icon moves.
+  function spreadOverlaps335(onlyIds) {
     const p = S.tree && S.tree.pages && S.tree.pages[0];
     if (!p) return false;
+    const seeds = new Set(components335(p).map((c) => c.seed));
+    const B = bottomY335();
     let moved = false;
     for (let pass = 0; pass < 8; pass++) {
       const nodes = (p.nodes || []).filter(invIcon335);
       let passMoved = false;
       for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        const hit = nodes.some((o, j) => j < i && actualHit335(p, o, n));
-        if (!hit) continue;
-        const ox = n.x, oy = n.y;
-        placeClear335(p, n);
-        if (n.x !== ox || n.y !== oy) { moved = passMoved = true; }
+        for (let j = 0; j < i; j++) {
+          const a = nodes[j], b = nodes[i];
+          if (!actualHit335(p, a, b)) continue;
+          let mover = null;
+          if (!seeds.has(b) && (!onlyIds || onlyIds.has(b.id))) mover = b;
+          else if (!seeds.has(a) && (!onlyIds || onlyIds.has(a.id))) mover = a;
+          if (!mover) continue;
+          const ox = mover.x, oy = mover.y;
+          placeClear335(p, mover, B - 70);
+          if (mover.x !== ox || mover.y !== oy) { moved = passMoved = true; }
+        }
       }
       if (!passMoved) break;
     }
     return moved;
   }
+  // Next free spot along the bottom row for a new seed: canvas first, then the row builds out to the right.
+  function seedSlot335(page, nd) {
+    const p = page || (S.tree && S.tree.pages && S.tree.pages[0]) || { nodes: [] };
+    const B = bottomY335();
+    const c = treeCanvas335();
+    const probe = { id: '__probe335', label: (nd && nd.label) || 'New item', niche: (nd && nd.niche) || '', st: 'owned', x: c.x0 + 48, y: B };
+    const tmp = { nodes: (p.nodes || []).concat([probe]), edges: p.edges || [] };
+    const free = (x) => { probe.x = x; return !(p.nodes || []).some((o) => placeHit335(tmp, probe, o)); };
+    // Spots on the screen first (left to right), then the rest of the canvas nearest the screen, then build out right.
+    let v0 = c.x0, v1 = c.x1;
+    try { if (typeof TV !== 'undefined' && TV.geo && TV.geo.s) { const st = document.getElementById('ttrack'); const Wv = (st && st.clientWidth) || TV.geo.W; v0 = -TV.geo.ox / TV.geo.s; v1 = (Wv - TV.geo.ox) / TV.geo.s; } } catch (e) {}
+    const xs = [];
+    for (let x = c.x0 + 48; x <= c.x1 - 48; x += 31) xs.push(x);
+    const onScreen = (x) => x - 48 >= v0 && x + 48 <= v1;
+    const mid = (v0 + v1) / 2;
+    const order = xs.filter(onScreen).concat(xs.filter((x) => !onScreen(x)).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid)));
+    for (let i = 0; i < order.length; i++) if (free(order[i])) return { x: order[i], y: B };
+    const r = treeRange335();
+    for (let x = Math.max(c.x1 - 48, r.r1); x < r.r1 + 4000; x += 31) if (free(x)) return { x, y: B };
+    return { x: r.r1 + 48, y: B };
+  }
+  // Move mode. A seed slides only along the bottom row and its whole tree comes with it.
+  // Any other icon moves by itself, as before.
+  function setNodeDom335(n) {
+    const el = document.querySelector('.tpage.cur .node[data-node="' + (window.CSS && CSS.escape ? CSS.escape(n.id) : n.id) + '"]');
+    if (!el) return;
+    el.style.left = n.x + 'px';
+    el.style.top = (n.y - (n.st === 'trade' ? 14 : 30)) + 'px';
+  }
+  function treeDrag335(p, n, dwx, dwy) {
+    if (!p || !n || !Number.isFinite(dwx) || !Number.isFinite(dwy)) return false;
+    const c = treeCanvas335();
+    const comp = compOf335(p, n);
+    if (comp && comp.seed === n) {
+      const icons = comp.members.filter(invIcon335);
+      const minX = Math.min(...icons.map((m) => m.x)), maxX = Math.max(...icons.map((m) => m.x));
+      let lo = (c.x0 + 40) - minX, hi = (c.x1 - 40) - maxX;
+      lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+      const d = Math.max(lo, Math.min(hi, dwx));
+      comp.members.forEach((m) => { m.x += d; setNodeDom335(m); });
+      n.y = bottomY335();
+      setNodeDom335(n);
+      return true;
+    }
+    const lo = Math.min(c.x0 + 40, n.x), hi = Math.max(c.x1 - 40, n.x);
+    n.x = Math.max(lo, Math.min(hi, n.x + dwx));
+    n.y = (typeof clampNodeY === 'function') ? clampNodeY(p, n, n.y + dwy) : n.y + dwy;
+    setNodeDom335(n);
+    return true;
+  }
+  window.treeDrag335 = treeDrag335;
+  function viewUnits335() {
+    const st = document.getElementById('ttrack') || document.getElementById('tw');
+    const W = (st && st.clientWidth) || 390, H = (st && st.clientHeight) || 500;
+    const bs = Math.min(W / baseW335(), (H - 40) / (typeof WH === 'number' ? WH : 640)) || 1;
+    return Math.round(W / bs);
+  }
+  // Faint plus: grows the same one canvas by one default canvas width (the Tree viewport width). Nothing moves.
+  function extendCanvas335(side) {
+    if (!S.tree) return;
+    const c = treeCanvas335();
+    const w = viewUnits335();
+    if (side === 'left') c.x0 -= w; else c.x1 += w;
+    S.tree.canvas335 = { x0: c.x0, x1: c.x1 };
+    persist();
+    if (typeof layoutTree === 'function') layoutTree();
+  }
+  function paintBar335() {
+    const tw = document.getElementById('tw');
+    const bar = tw && tw.querySelector('.tree-bar335');
+    if (!bar || typeof TV === 'undefined' || !TV.geo) return;
+    const thumb = bar.querySelector('.tree-thumb335');
+    const g = TV.geo;
+    const st = document.getElementById('ttrack') || tw;
+    const W = st.clientWidth || g.W || 390;
+    const r = treeRange335();
+    const v0 = (0 - g.ox) / g.s, v1 = (W - g.ox) / g.s;
+    const a = Math.min(r.r0, v0), b = Math.max(r.r1, v1);
+    const span = Math.max(1, b - a);
+    const left = (v0 - a) / span, width = (v1 - v0) / span;
+    thumb.style.left = (left * 100).toFixed(3) + '%';
+    thumb.style.width = Math.max(4, width * 100).toFixed(3) + '%';
+    bar.dataset.r0 = String(Math.round(r.r0)); bar.dataset.r1 = String(Math.round(r.r1));
+    bar.dataset.x0 = String(Math.round(r.x0)); bar.dataset.x1 = String(Math.round(r.x1));
+    bar._span = span;
+  }
+  function placeChrome335() {
+    const tw = document.getElementById('tw');
+    const st = document.getElementById('ttrack');
+    if (!tw || !st || !(S.tab === 'tree')) return;
+    let l = tw.querySelector('.tree-ext335.l'), rgt = tw.querySelector('.tree-ext335.r'), bar = tw.querySelector('.tree-bar335');
+    if (!l) {
+      tw.insertAdjacentHTML('beforeend',
+        '<button type="button" class="tree-ext335 l" data-act="treeext" data-v="left" aria-label="Extend the canvas left">+</button>' +
+        '<button type="button" class="tree-ext335 r" data-act="treeext" data-v="right" aria-label="Extend the canvas right">+</button>' +
+        '<button type="button" class="tree-bar335" data-act="treebar" aria-label="Tree scroll bar"><span class="tree-track335"><span class="tree-thumb335"></span></span></button>');
+      l = tw.querySelector('.tree-ext335.l'); rgt = tw.querySelector('.tree-ext335.r'); bar = tw.querySelector('.tree-bar335');
+      bindBar335(bar);
+    }
+    const top = st.offsetTop, h = st.clientHeight;
+    const mid = Math.round(top + h / 2 - 22);
+    l.style.top = mid + 'px'; rgt.style.top = mid + 'px';
+    bar.style.top = Math.round(top + h - 26) + 'px';
+    paintBar335();
+    if (st._obs335 !== true && typeof MutationObserver === 'function') {
+      st._obs335 = true;
+      new MutationObserver(() => paintBar335()).observe(st, { subtree: true, attributes: true, attributeFilter: ['style'], childList: true });
+    }
+  }
+  function bindBar335(bar) {
+    if (!bar || bar._b335) return;
+    bar._b335 = true;
+    let drag = null;
+    const viewNow = () => {
+      if (typeof TV === 'undefined' || !TV.geo) return;
+      const g = TV.geo;
+      const world = document.querySelector('.tpage.cur .tworld');
+      const ox = (g.W - baseW335() * g.s) / 2 + TV.px;
+      if (world) world.style.transform = 'translate(' + ox + 'px,' + g.oy + 'px) scale(' + g.s + ')';
+      TV.geo = Object.assign({}, g, { ox });
+      paintBar335();
+    };
+    bar.addEventListener('pointerdown', (e) => {
+      if (S.ui && S.ui.tipTap) return;
+      e.preventDefault(); e.stopPropagation();
+      const track = bar.querySelector('.tree-track335');
+      const tr = track.getBoundingClientRect();
+      const thumb = bar.querySelector('.tree-thumb335').getBoundingClientRect();
+      if (e.clientX < thumb.left || e.clientX > thumb.right) {
+        // Tap on the bar: bring that part of the canvas into view.
+        const span = bar._span || 1, g = TV.geo;
+        const dxPx = e.clientX - (thumb.left + thumb.width / 2);
+        TV.px -= (dxPx / Math.max(1, tr.width)) * span * g.s;
+        viewNow();
+      }
+      drag = { x: e.clientX, w: Math.max(1, tr.width) };
+      try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    bar.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      e.preventDefault(); e.stopPropagation();
+      const span = bar._span || 1, g = TV.geo;
+      const d = e.clientX - drag.x; drag.x = e.clientX;
+      TV.px -= (d / drag.w) * span * g.s;
+      viewNow();
+    });
+    const end = (e) => { if (!drag) return; drag = null; e.stopPropagation(); if (typeof layoutTree === 'function') layoutTree(); };
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
+  }
   function flattenTree335() {
     if (!S.tree) return false;
     if (!Array.isArray(S.tree.pages) || !S.tree.pages.length) { S.tree.pages = [{ name: 'Tree', nodes: [], edges: [] }]; S.tree.page = 0; return true; }
     const P = S.tree.pages;
+    const merged = P.length > 1;
     const base = P[0];
     base.nodes = base.nodes || []; base.edges = base.edges || [];
     let changed = false;
@@ -19742,7 +20039,7 @@ install33b();
     base.nodes = base.nodes.filter((n) => n.st !== 'moved');
     if (base.nodes.length !== before) changed = true;
     const maxY = treeMaxY335();
-    if (P.length > 1) {
+    if (merged) {
       const seen = new Set(base.nodes.map((n) => n.id));
       for (let i = 1; i < P.length; i++) {
         const pg = P[i] || {};
@@ -19750,7 +20047,6 @@ install33b();
           if (!n || n.st === 'moved' || seen.has(n.id)) return;
           seen.add(n.id);
           if (typeof n.y === 'number' && (n.y > maxY || n.y < 80)) n.y = Math.min(maxY, Math.max(80, n.y));
-          if (invIcon335(n) && hitsAny335(base, n)) placeClear335(base, n);
           base.nodes.push(n);
         });
         (pg.edges || []).forEach((e) => { if (!base.edges.some((x) => x[0] === e[0] && x[1] === e[1])) base.edges.push([e[0], e[1]]); });
@@ -19759,12 +20055,19 @@ install33b();
       changed = true;
     }
     if (S.tree.page !== 0) { S.tree.page = 0; changed = true; }
-    // One-time spread of already-flattened overlaps (and of a just-merged tree).
-    // After spread335 is set, a later Move stays put — we do not rearrange on every load.
-    if (P.length > 1 || !S.tree.spread335) {
+    // One-time spread of overlaps (and of a just-merged tree). Seeds are never pulled off the row by it.
+    if (merged || !S.tree.spread335) {
       if (spreadOverlaps335()) changed = true;
       if (!S.tree.spread335) { S.tree.spread335 = 1; changed = true; }
     }
+    // Seeds locked to the bottom row. First time (or after a merge) also clear seeds that pile on each other.
+    // After that, only a seed that is off the row is touched, so a later Move stays put.
+    const firstLock = merged || !S.tree.seedRow335;
+    const before2 = JSON.stringify(base.nodes.map((n) => [n.id, n.x, n.y, !!n.seed335]));
+    const lr = lockSeeds335(base, firstLock);
+    if (lr.ids.size) spreadOverlaps335(lr.ids);
+    if (JSON.stringify(base.nodes.map((n) => [n.id, n.x, n.y, !!n.seed335])) !== before2) changed = true;
+    if (!S.tree.seedRow335) { S.tree.seedRow335 = 1; changed = true; }
     return changed;
   }
   function treeNiches335() {
@@ -19863,6 +20166,7 @@ install33b();
       const pt = document.getElementById('ptitle'); if (pt) pt.innerHTML = '';
       const pd = document.getElementById('pdots'); if (pd) pd.innerHTML = '';
       paintNiche335();
+      try { placeChrome335(); } catch (e) { console.warn('b335 tree chrome', e); }
       return out;
     };
     layoutTree._b335 = true;
@@ -19882,16 +20186,30 @@ install33b();
       };
     }
     if (typeof placeNewSeedNode === 'function') {
+      // A new item starts a new seed tree on the bottom row, in the next free spot along the row.
       placeNewSeedNode = function placeNewSeedNode335(nd) {
         flattenTree335();
         const p = S.tree.pages[0];
         nd.paid = nd.paid || 'Added by you';
-        const slot = (typeof seedSlot === 'function') ? seedSlot(p) : { x: 195, y: 500 };
+        const slot = seedSlot335(p, nd);
         nd.x = slot.x; nd.y = slot.y;
-        if (typeof clampNodeY === 'function') nd.y = clampNodeY(p, nd, nd.y);
-        if (typeof placeFree === 'function') placeFree(p, nd);
+        nd.seed335 = true;
         p.nodes.push(nd);
         S.tree.page = 0;
+      };
+    }
+    if (typeof seedSlot === 'function') seedSlot = function seedSlot3343(page) { return seedSlot335(page); };
+    if (typeof placeFree === 'function') {
+      // Same nudge as before, but it keeps to the canvas bounds instead of the first screen width.
+      placeFree = function placeFree3343(p, n) {
+        const c = treeCanvas335();
+        for (let k = 0; k < 24; k++) {
+          const hit = (p.nodes || []).find((o) => o !== n && Math.abs(o.x - n.x) < 78 && Math.abs(o.y - n.y) < 86);
+          if (!hit) return;
+          const dir = k % 2 ? -1 : 1;
+          n.x = Math.max(c.x0 + 40, Math.min(c.x1 - 40, n.x + dir * (k + 1) * 40));
+          if (k % 6 === 5 && typeof clampNodeY === 'function') n.y = clampNodeY(p, n, n.y - 60);
+        }
       };
     }
     if (flattenTree335()) persist();
@@ -20388,6 +20706,8 @@ install33b();
     const prev = handleAct;
     handleAct = function handleAct335(act, el) {
       if (act === 'addpage' || act === 'renamepage' || act === 'treepage') return; // one canvas
+      if (act === 'treeext') { extendCanvas335(el && el.getAttribute('data-v') === 'left' ? 'left' : 'right'); return; }
+      if (act === 'treebar') return;
       if (act === 'learnstyle335' || act === 'matchstyle' || act === 'learnstyle') {
         setLearn335(!learnOn335());
         if (typeof renderKeepingScroll === 'function') renderKeepingScroll(); else render();
@@ -21031,6 +21351,8 @@ install33b();
     if (act === 'freestuff' || inn('[data-act="freestuff"]')) return H.freestuff;
     if (act === 'tab' && H['tab_' + v]) return H['tab_' + v];
     // Tree
+    if (act === 'treeext') return 'Extends the canvas in that direction by one default canvas width.';
+    if (act === 'treebar' || inn('.tree-bar335')) return 'This scroll bar grows as the trees are built out laterally.';
     if (act === 'treemove') return H.treemove;
     if (act === 'groupitems') return H.groupitems;
     if (act === 'treeappraise' || act === 'appraise' || act === 'appraise-keep' || act === 'appraise-revert' || act === 'tree-appr-keep' || act === 'tree-appr-revert' || id === 'ab-appraise') return H.appraise;
@@ -21408,7 +21730,7 @@ install33b();
         locstorage: H.locstorage, locmeet: H.locmeet, mapzip: H.mapzip, mapradius: H.mapradius, mapgo: H.mapgo, pin: H.pin, scrim: H.scrim, grab: H.grab });
     }
   }
-  window.B335 = { flattenTree335, recenter335, meetNeeds335, availPopulated335, preferredSpots335, treeNiches335, restructureSettings335, spreadOverlaps335, actualHit335, invIcon335 };
+  window.B335 = { flattenTree335, recenter335, meetNeeds335, availPopulated335, preferredSpots335, treeNiches335, restructureSettings335, spreadOverlaps335, actualHit335, invIcon335, components335, lockSeeds335, treeCanvas335, treeRange335, extendCanvas335, seedSlot335, treeDrag335, viewUnits335 };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install335);
   else install335();
 })();
