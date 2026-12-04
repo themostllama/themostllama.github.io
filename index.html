@@ -19599,6 +19599,138 @@ install33b();
      TREE: one canvas, no pages, no connecting lines, niche highlight
      ===================================================================== */
   function curInv(n) { return n && n.st !== 'sold' && n.st !== 'trade' && n.st !== 'moved'; }
+  function invIcon335(n) {
+    return !!(n && n.st !== 'moved' && n.st !== 'trade' && Number.isFinite(n.x) && Number.isFinite(n.y));
+  }
+  function treeMaxY335() {
+    const wh = (typeof WH === 'number' ? WH - 50 : 590);
+    const seed = (typeof TREE_SEED_MAX_Y_32 !== 'undefined' ? TREE_SEED_MAX_Y_32 : 510);
+    return Math.min(wh, seed);
+  }
+  function textW335(text, kind) {
+    const s = String(text || '');
+    try {
+      let box = textW335.el;
+      if (!box) {
+        box = document.createElement('div');
+        box.setAttribute('aria-hidden', 'true');
+        textW335.el = box;
+      }
+      if (document.body && !box.parentNode) document.body.appendChild(box);
+      box.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;margin:0;padding:0;border:0';
+      if (kind === 'niche') {
+        box.style.font = '700 11px Inter, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif';
+        box.style.letterSpacing = '0.04em';
+        box.style.textTransform = 'uppercase';
+      } else {
+        box.style.font = '640 12px Inter, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif';
+        box.style.letterSpacing = '0';
+        box.style.textTransform = 'none';
+      }
+      box.textContent = s;
+      const w = box.getBoundingClientRect().width;
+      if (w) return w;
+    } catch (e) {}
+    return (kind === 'niche' ? s.length * 8.2 : s.length * 7.2);
+  }
+  function nicheAnchor335(p, n) {
+    if (!invIcon335(n) || !p) return false;
+    const k = n.niche || 'Other';
+    let bot = null;
+    (p.nodes || []).forEach((o) => {
+      if (!invIcon335(o) || (o.niche || 'Other') !== k) return;
+      if (!bot || o.y > bot.y) bot = o;
+    });
+    return !!(bot && (bot === n || bot.id === n.id));
+  }
+  function labelRects335(n, p) {
+    const nameW = Math.max(8, textW335(n.label || '', 'name'));
+    const rects = [
+      { l: n.x - 30, t: n.y - 30, r: n.x + 30, b: n.y + 30, kind: 'bub' },
+      { l: n.x - nameW / 2, t: n.y + 35, r: n.x + nameW / 2, b: n.y + 35 + 14, kind: 'name' }
+    ];
+    if (nicheAnchor335(p, n)) {
+      const nw = textW335(n.niche || 'Other', 'niche');
+      rects.push({ l: n.x - nw / 2, t: n.y + 52, r: n.x + nw / 2, b: n.y + 52 + 14, kind: 'niche' });
+    }
+    return rects;
+  }
+  function rectsHit335(a, b, pad) {
+    const p = pad || 0;
+    return a.l < b.r + p && b.l < a.r + p && a.t < b.b + p && b.t < a.b + p;
+  }
+  // True when two inventory icons' circles or name/niche labels overlap.
+  function actualHit335(p, a, b) {
+    if (!invIcon335(a) || !invIcon335(b) || a === b) return false;
+    if (Math.hypot(a.x - b.x, a.y - b.y) < 62) return true;
+    const A = labelRects335(a, p), B = labelRects335(b, p);
+    for (let i = 0; i < A.length; i++) {
+      for (let j = 0; j < B.length; j++) {
+        if (A[i].kind === 'bub' && B[j].kind === 'bub') continue;
+        if (rectsHit335(A[i], B[j], 2)) return true;
+      }
+    }
+    return false;
+  }
+  function iconBox335(n, p) {
+    // Placement box: actual bubble + labels, at least placeFree's 78×86 so a future flatten cannot pile.
+    const pad = 4;
+    let l = n.x - 39, r = n.x + 39, t = n.y - 43, b = n.y + 43;
+    labelRects335(n, p).forEach((box) => {
+      l = Math.min(l, box.l); r = Math.max(r, box.r); t = Math.min(t, box.t); b = Math.max(b, box.b);
+    });
+    return { l: l - pad, t: t - pad, r: r + pad, b: b + pad };
+  }
+  function placeHit335(p, a, b) {
+    if (!invIcon335(a) || !invIcon335(b) || a === b) return false;
+    return rectsHit335(iconBox335(a, p), iconBox335(b, p), 0);
+  }
+  function hitsAny335(p, n) {
+    return (p.nodes || []).some((o) => o !== n && placeHit335(p, n, o));
+  }
+  function placeClear335(p, n) {
+    if (!hitsAny335(p, n)) return false;
+    const x0 = n.x, y0 = n.y, maxY = treeMaxY335();
+    const W = (typeof WW === 'number' ? WW : 390);
+    const tryAt = (x, y) => {
+      n.x = Math.max(40, Math.min(W - 40, x));
+      n.y = Math.max(80, Math.min(maxY, y));
+      return !hitsAny335(p, n);
+    };
+    const dirs = [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]];
+    for (let rad = 1; rad <= 18; rad++) {
+      const hx = 40 * rad, vy = 70 * rad;
+      for (let i = 0; i < dirs.length; i++) {
+        if (tryAt(x0 + dirs[i][0] * hx, y0 + dirs[i][1] * vy)) return true;
+      }
+    }
+    for (let y = maxY; y >= 80; y -= 70) {
+      for (let x = 40; x <= W - 40; x += 50) {
+        if (tryAt(x, y)) return true;
+      }
+    }
+    n.x = x0; n.y = y0;
+    return false;
+  }
+  function spreadOverlaps335() {
+    const p = S.tree && S.tree.pages && S.tree.pages[0];
+    if (!p) return false;
+    let moved = false;
+    for (let pass = 0; pass < 8; pass++) {
+      const nodes = (p.nodes || []).filter(invIcon335);
+      let passMoved = false;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const hit = nodes.some((o, j) => j < i && actualHit335(p, o, n));
+        if (!hit) continue;
+        const ox = n.x, oy = n.y;
+        placeClear335(p, n);
+        if (n.x !== ox || n.y !== oy) { moved = passMoved = true; }
+      }
+      if (!passMoved) break;
+    }
+    return moved;
+  }
   function flattenTree335() {
     if (!S.tree) return false;
     if (!Array.isArray(S.tree.pages) || !S.tree.pages.length) { S.tree.pages = [{ name: 'Tree', nodes: [], edges: [] }]; S.tree.page = 0; return true; }
@@ -19609,25 +19741,30 @@ install33b();
     const before = base.nodes.length;
     base.nodes = base.nodes.filter((n) => n.st !== 'moved');
     if (base.nodes.length !== before) changed = true;
+    const maxY = treeMaxY335();
     if (P.length > 1) {
       const seen = new Set(base.nodes.map((n) => n.id));
       for (let i = 1; i < P.length; i++) {
-        const p = P[i] || {};
-        (p.nodes || []).forEach((n) => {
+        const pg = P[i] || {};
+        (pg.nodes || []).forEach((n) => {
           if (!n || n.st === 'moved' || seen.has(n.id)) return;
           seen.add(n.id);
-          // Keep its position. Only nudge an item that would sit right on top of another one.
-          if (typeof n.y === 'number' && (n.y > 500 || n.y < 80)) n.y = Math.min(500, Math.max(80, n.y));
-          const hit = base.nodes.find((o) => Math.abs(o.x - n.x) < 30 && Math.abs(o.y - n.y) < 30);
-          if (hit && typeof placeFree === 'function') placeFree(base, n);
+          if (typeof n.y === 'number' && (n.y > maxY || n.y < 80)) n.y = Math.min(maxY, Math.max(80, n.y));
+          if (invIcon335(n) && hitsAny335(base, n)) placeClear335(base, n);
           base.nodes.push(n);
         });
-        (p.edges || []).forEach((e) => { if (!base.edges.some((x) => x[0] === e[0] && x[1] === e[1])) base.edges.push([e[0], e[1]]); });
+        (pg.edges || []).forEach((e) => { if (!base.edges.some((x) => x[0] === e[0] && x[1] === e[1])) base.edges.push([e[0], e[1]]); });
       }
       S.tree.pages = [base];
       changed = true;
     }
     if (S.tree.page !== 0) { S.tree.page = 0; changed = true; }
+    // One-time spread of already-flattened overlaps (and of a just-merged tree).
+    // After spread335 is set, a later Move stays put — we do not rearrange on every load.
+    if (P.length > 1 || !S.tree.spread335) {
+      if (spreadOverlaps335()) changed = true;
+      if (!S.tree.spread335) { S.tree.spread335 = 1; changed = true; }
+    }
     return changed;
   }
   function treeNiches335() {
@@ -21271,7 +21408,7 @@ install33b();
         locstorage: H.locstorage, locmeet: H.locmeet, mapzip: H.mapzip, mapradius: H.mapradius, mapgo: H.mapgo, pin: H.pin, scrim: H.scrim, grab: H.grab });
     }
   }
-  window.B335 = { flattenTree335, recenter335, meetNeeds335, availPopulated335, preferredSpots335, treeNiches335, restructureSettings335 };
+  window.B335 = { flattenTree335, recenter335, meetNeeds335, availPopulated335, preferredSpots335, treeNiches335, restructureSettings335, spreadOverlaps335, actualHit335, invIcon335 };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install335);
   else install335();
 })();
